@@ -316,6 +316,20 @@
   .modal .waiting-row input{width:56px;margin-left:auto;padding:4px 6px;border-radius:6px;border:1px solid var(--border);
     background:var(--bg-elev);color:var(--text);font-size:13px;text-align:right;}
   .modal .waiting-hint{font-size:11px;color:var(--text-dim);margin-top:10px;line-height:1.4;}
+  /* 숫자 칸의 − / + 버튼은 터치 기기에서만 보인다. 마우스 환경은 브라우저의 화살표를 그대로 쓴다 */
+  .stepper{display:contents;}
+  .stepper .stepbtn{display:none;}
+  @media (pointer:coarse){
+    .modal .waiting-row{flex-wrap:wrap;row-gap:6px;}
+    .modal .stepper{display:flex;align-items:center;gap:6px;flex:1 0 100%;}
+    .modal .stepper .stepbtn{display:block;flex:0 0 42px;height:40px;padding:0;border-radius:9px;border:1px solid var(--border);
+      background:var(--bg-elev);color:var(--text);font-size:22px;font-weight:600;line-height:1;}
+    .modal .stepper .stepbtn:active{background:var(--accent);border-color:var(--accent);color:#fff;}
+    .modal .stepper input[type=number]{flex:1;width:0;min-width:0;height:40px;margin:0;padding:4px 0;text-align:center;
+      -moz-appearance:textfield;appearance:textfield;}
+    .modal .stepper input::-webkit-inner-spin-button, .modal .stepper input::-webkit-outer-spin-button{
+      -webkit-appearance:none;margin:0;}
+  }
   .headcount-line{font-size:10.5px;color:var(--text-dim);white-space:nowrap;}
   .item .headcount-line{margin:-3px 0 6px;}
   summary .headcount-line{margin-top:2px;font-size:11px;}
@@ -707,7 +721,7 @@
     var rows = item.colors.map(function(c){
       var meta = colorMeta(c);
       return '<div class="waiting-row"><span class="sw" style="background:' + meta.hex + '"></span>' + esc(c) +
-        '<input type="number" min="0" inputmode="numeric" class="waitingInput" data-color="' + esc(c) + '" value="' + getWait(item.id,c) + '"></div>';
+        stepperHtml('<input type="number" min="0" inputmode="numeric" class="waitingInput" data-color="' + esc(c) + '" value="' + getWait(item.id,c) + '">', c) + '</div>';
     }).join('');
     var body = '<div class="waiting-grid">' + rows + '</div>' +
       '<div class="waiting-hint">이 데코로 태어나기로 정해졌지만 아직 완성되지 않은, 색상별 대기 중 피크민 마릿수예요.</div>';
@@ -954,6 +968,22 @@
     document.addEventListener('click', guard, true);
     setTimeout(function(){ document.removeEventListener('click', guard, true); }, 400);
   }
+  // 터치 기기용 − / + 버튼: 입력값만 바꾸고, 저장을 눌러야 반영된다
+  function stepperHtml(inputHtml, label){
+    function btn(step, sign, word){
+      return '<button type="button" class="stepbtn" data-step="' + step + '" aria-label="' + esc(label + ' ' + word) + '">' + sign + '</button>';
+    }
+    return '<div class="stepper">' + btn(-1, '−', '줄이기') + inputHtml + btn(1, '+', '늘리기') + '</div>';
+  }
+  document.getElementById('modalRoot').addEventListener('click', function(e){
+    var btn = e.target.closest('.stepbtn');
+    if(!btn) return;
+    var input = btn.parentNode.querySelector('input');
+    var v = parseInt(input.value, 10);
+    input.value = Math.max(0, (isNaN(v) ? 0 : v) + Number(btn.getAttribute('data-step')));
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+
   function openModal(titleText, bodyHtml, opts){
     opts = opts || {};
     var root = document.getElementById('modalRoot');
@@ -2330,7 +2360,7 @@
     var found = findItemAndList(key.split('::')[0]);
     var title = (found ? found.item.name + ' · ' : '') + key.split('::')[1];
     var body = '<label>보유 마릿수 (5세트 목표 ' + CATALOG.goal + '마리)</label>' +
-      '<div class="row"><input type="number" min="0" inputmode="numeric" id="fExactCount" value="' + cur + '"></div>' +
+      '<div class="row">' + stepperHtml('<input type="number" min="0" inputmode="numeric" id="fExactCount" value="' + cur + '">', '보유 마릿수') + '</div>' +
       '<label class="seenRow"><input type="checkbox" id="fExactSeen"' + (seen ? ' checked' : '') + '> 수집함</label>' +
       '<div class="waiting-hint">수집함은 돌려보내서 0마리가 돼도 남아요. 보유가 1마리 이상이면 항상 수집함이에요. 잘못 표시했다면 마릿수를 0으로 두고 체크를 해제하세요.</div>';
     swallowReleaseClick();
