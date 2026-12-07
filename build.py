@@ -12,13 +12,19 @@ docs/ 폴더가 GitHub Pages로 공개되는 부분이다. 푸시해야 사용�
 MERGED_ITEMS에 옮길 규칙을 추가해야 한다.
 
 앱 안의 도움말은 도움말.md를 고치면 만들 때마다 자동으로 반영된다.
+도움말 그림은 assets/help/에 두고 도움말.md에 한 줄로 ![설명](assets/help/파일.webp)처럼 쓴다.
+배포할 때 docs/assets/help/로 복사된다.
+앱의 업데이트 기록은 업데이트.md에서 가져오며, 맨 위 날짜가 앱에 보이는 버전이 된다.
+새로 배포할 때는 맨 위에 "## 날짜" 항목을 추가한다. 같은 날 다시 배포할 때는 항목을 늘리지 않고
+제목의 번호만 올린다: "## 2026-12-08" -> "## 2026-12-08 (2)" -> "## 2026-12-08 (3)".
 """
 import base64
-import datetime
 import html
 import json
 import pathlib
 import re
+import shutil
+import struct
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -42,10 +48,14 @@ TARGETS = {
     'docs/index.html': ('user', '', ''),
     'index_admin.html': ('admin', '_admin', '관리자'),
 }
-ICONS = ROOT / 'assets' / 'icons' / 'original_v2'  # 직접 그린 아이콘
+ICONS = ROOT / 'assets' / 'icons' / 'material'  # Material Symbols와 직접 그린 아이콘(출처.txt)
 ICON_RE = re.compile(r'(<script id="icon-data" type="application/json">)(.*?)(</script>)', re.S)
 HELP = ROOT / '도움말.md'
+HELP_IMAGES = ROOT / 'assets' / 'help'  # 도움말 그림(2배율로 찍은 화면)
+IMAGE_RE = re.compile(r'!\[([^\]]*)\]\((assets/help/[^)\s]+)(?:\s+"(\d+)")?\)$')
 HELP_RE = re.compile(r'(<template id="help-content">)(.*?)(</template>)', re.S)
+CHANGELOG = ROOT / '업데이트.md'
+CHANGELOG_RE = re.compile(r'(<template id="changelog-content">)(.*?)(</template>)', re.S)
 CATALOG_RE = re.compile(r'(<script id="catalog-data" type="application/json">)(.*?)(</script>)', re.S)
 
 
@@ -72,9 +82,9 @@ def read_catalog(path):
 
 
 def icons_json():
-    """assets/icons/original_v2의 SVG를 {파일 이름: data URI}로 묶는다."""
+    """assets/icons/material의 SVG를 {파일 이름: data URI}로 묶는다."""
     if not ICONS.is_dir():
-        print('주의: assets/icons/original_v2 폴더가 없어 아이콘 없이 만듭니다.')
+        print('주의: assets/icons/material 폴더가 없어 아이콘 없이 만듭니다.')
         return '{}'
     data = {p.stem: 'data:image/svg+xml;base64,' + base64.b64encode(p.read_bytes()).decode()
             for p in sorted(ICONS.glob('*.svg'))}
@@ -89,8 +99,38 @@ def inline(text):
     return re.sub(r'\[([^\]]+)\]\(#(\d+)-[^)]*\)', r'<a href="#" data-goto="\2">\1</a>', text)
 
 
+def image_width(path):
+    """WebP 그림의 가로 픽셀 수(못 읽으면 None)."""
+    data = path.read_bytes()[:30]
+    if data[:4] != b'RIFF' or data[8:12] != b'WEBP':
+        return None
+    kind = data[12:16]
+    if kind == b'VP8 ':
+        return struct.unpack('<H', data[26:28])[0] & 0x3FFF
+    if kind == b'VP8L':
+        return (struct.unpack('<I', data[21:25])[0] & 0x3FFF) + 1
+    if kind == b'VP8X':
+        return int.from_bytes(data[24:27], 'little') + 1
+    return None
+
+
+def figure_html(match):
+    """![설명](assets/help/파일.webp "표시 너비") 한 줄을 그림과 설명으로 바꾼다."""
+    caption, src, width = match.groups()
+    path = ROOT / src
+    if not path.is_file():
+        sys.exit('도움말 그림이 없어요: %s' % src)
+    if not width:
+        pixels = image_width(path)
+        width = pixels // 2 if pixels else None  # 2배율로 찍었으니 절반이 화면 크기
+    size = ' width="%s"' % width if width else ''
+    return ('<figure class="help-fig"><img src="%s" alt="%s" loading="lazy" decoding="async"%s>%s</figure>'
+            % (html.escape(src), html.escape(re.sub(r'[*`]', '', caption)), size,
+               '<figcaption>%s</figcaption>' % inline(caption) if caption else ''))
+
+
 def help_to_html(markdown):
-    """도움말.md에서 쓰는 형식(제목, 표, 목록, 안내문, 질문과 답)만 HTML로 바꾼다."""
+    """도움말.md에서 쓰는 형식(제목, 표, 목록, 안내문, 그림, 질문과 답)만 HTML로 바꾼다."""
     lines = markdown.split('\n')
     out = []
     i = 0
@@ -111,6 +151,9 @@ def help_to_html(markdown):
             number = re.match(r'## (\d+)\. ', line)
             attr = ' id="help-%s"' % number.group(1) if number else ' class="help-toc-title"'
             out.append('<h2%s>%s</h2>' % (attr, inline(line[3:])))
+            i += 1
+        elif IMAGE_RE.match(line):
+            out.append(figure_html(IMAGE_RE.match(line)))
             i += 1
         elif line.startswith('### '):
             out.append('<h3>%s</h3>' % inline(line[4:]))
@@ -155,13 +198,21 @@ def main():
     source, found = HELP_RE.subn(lambda m: m.group(1) + content + m.group(3), source)
     if found != 1:
         sys.exit('원본에서 도움말 자리를 찾지 못했어요.')
+    log = CHANGELOG.read_text(encoding='utf-8')
+    latest = re.search(r'^## (\d{4}-\d{2}-\d{2}(?: \(\d+\))?)$', log, re.M)
+    if not latest:
+        sys.exit('업데이트.md에 "## 2026-01-01" 형식의 날짜 항목이 없어요.')
+    entries = '\n' + help_to_html(log) + '\n'
+    source, found = CHANGELOG_RE.subn(lambda m: m.group(1) + entries + m.group(3), source)
+    if found != 1:
+        sys.exit('원본에서 업데이트 기록 자리를 찾지 못했어요.')
     SOURCE.write_text(source, encoding='utf-8')
     for name, (mode, suffix, label) in TARGETS.items():
         if admin_only and mode != 'admin':
             continue
         out = replace_exact(source, "var APP_MODE = 'beta';", "var APP_MODE = '%s';" % mode, 1)
         out = replace_exact(out, "var APP_VERSION = 'dev';",
-                            "var APP_VERSION = '%s';" % datetime.date.today().isoformat(), 1)
+                            "var APP_VERSION = '%s';" % latest.group(1), 1)
         out = replace_exact(out, "var FEEDBACK_URL = '';",
                             "var FEEDBACK_URL = %s;" % (json.dumps(FEEDBACK_URL) if FEEDBACK_URL else "''"), 1)
         out = replace_exact(out, "'pikminDecoTheme_v1_beta'", "'pikminDecoTheme_v1%s'" % suffix, 1)
@@ -177,6 +228,12 @@ def main():
             (path.parent / 'manifest.webmanifest').write_text(
                 json.dumps(MANIFEST, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             (path.parent / '.nojekyll').touch()
+            # 도움말 그림은 배포본 옆에도 같은 경로로 둔다
+            target = path.parent / 'assets' / 'help'
+            if target.exists():
+                shutil.rmtree(target)
+            if HELP_IMAGES.is_dir():
+                shutil.copytree(HELP_IMAGES, target, ignore=shutil.ignore_patterns('.*'))
         path.write_text(out, encoding='utf-8')
         print('만듦:', name)
 

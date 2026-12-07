@@ -44,6 +44,7 @@
 | `docs/index.html` | 배포본 (빌드로 생성, GitHub Pages가 공개) |
 | `build.py` | 빌드 스크립트 |
 | `도움말.md` | 앱 안의 도움말 원문 |
+| `업데이트.md` | 앱의 업데이트 기록. 맨 위 제목이 버전이 되며, 같은 날 다시 배포하면 `(2)`처럼 번호를 올림 |
 
 ```bash
 python3 build.py --admin

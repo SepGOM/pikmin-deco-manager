@@ -1,0 +1,4 @@
+Google Material Symbols (Rounded, fill) - Apache License 2.0
+https://github.com/google/material-design-icons
+표시 크기를 맞추려고 viewBox를 조정했다.
+직접 그린 것: Bakery, Bridge, Curry_Restaurant, Korean_Restaurant, Makeup, Mexican_Restaurant, Park, Rainy_Day, Stationery_Store, Sushi_Restaurant, Zoo
