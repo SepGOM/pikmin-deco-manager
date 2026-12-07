@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""index_beta.html(개발 원본)에서 관리자용 파일과 웹 배포본(docs/)을 만든다.
+
+    python3 build.py --admin          # 개발 중: 관리자용만 다시 만들기
+    python3 build.py                  # 배포: 관리자용과 docs/index.html 모두 다시 만들기
+    python3 build.py 백업.json         # 백업의 구성을 기본값으로 넣고 둘 다 만들기
+
+docs/ 폴더가 GitHub Pages로 공개되는 부분이다. 푸시해야 사용자에게 반영된다.
+
+백업에서는 카테고리 구성만 가져오며, 보유 수 같은 개인 기록은 넣지 않는다.
+이미 배포한 데코를 합치거나 지우면 기록이 끊기므로, 그때는 index_beta.html의
+MERGED_ITEMS에 옮길 규칙을 추가해야 한다.
+
+앱 안의 도움말은 도움말.md를 고치면 만들 때마다 자동으로 반영된다.
+"""
+import base64
+import datetime
+import html
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent
+SOURCE = ROOT / 'index_beta.html'
+TITLE = '데코 도감'
+FEEDBACK_URL = 'https://forms.gle/fq5nugGGC56oWCoC9'  # 의견 보내기 구글 폼 주소. 비어 있으면 버튼을 숨긴다
+# 웹 배포본에만 넣는 홈 화면용 설정(아이콘 PNG는 docs/에 둔다)
+WEB_HEAD = '''<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="%s">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f5f2eb">
+''' % TITLE
+MANIFEST = {
+    'name': TITLE, 'short_name': TITLE, 'lang': 'ko', 'start_url': './', 'scope': './',
+    'display': 'standalone', 'background_color': '#f5f2eb', 'theme_color': '#f5f2eb',
+    'icons': [{'src': 'icon-%d.png' % n, 'sizes': '%dx%d' % (n, n), 'type': 'image/png'} for n in (192, 512)],
+}
+TARGETS = {
+    'docs/index.html': ('user', '', ''),
+    'index_admin.html': ('admin', '_admin', '관리자'),
+}
+ICONS = ROOT / 'assets' / 'icons' / 'original_v2'  # 직접 그린 아이콘
+ICON_RE = re.compile(r'(<script id="icon-data" type="application/json">)(.*?)(</script>)', re.S)
+HELP = ROOT / '도움말.md'
+HELP_RE = re.compile(r'(<template id="help-content">)(.*?)(</template>)', re.S)
+CATALOG_RE = re.compile(r'(<script id="catalog-data" type="application/json">)(.*?)(</script>)', re.S)
+
+
+def replace_exact(text, old, new, count):
+    found = text.count(old)
+    if found != count:
+        sys.exit('원본에서 "%s"가 %d번이어야 하는데 %d번 있어요.' % (old, count, found))
+    return text.replace(old, new)
+
+
+def read_catalog(path):
+    data = json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
+    source = data.get('catalog', data)
+    catalog = {k: source[k] for k in ('version', 'colors', 'goal', 'locations', 'specialGroups')}
+    for section in ('locations', 'specialGroups'):
+        for group in catalog[section]:
+            group.pop('pinned', None)  # 사용자 고정은 개인 기록이라 기본값에 넣지 않는다
+            for item in group['items']:
+                item.pop('images', None)
+    text = json.dumps(catalog, ensure_ascii=False, separators=(',', ':'))
+    if '</' in text:
+        sys.exit('구성의 이름에 "</"가 들어 있어 넣을 수 없어요.')
+    return text
+
+
+def icons_json():
+    """assets/icons/original_v2의 SVG를 {파일 이름: data URI}로 묶는다."""
+    if not ICONS.is_dir():
+        print('주의: assets/icons/original_v2 폴더가 없어 아이콘 없이 만듭니다.')
+        return '{}'
+    data = {p.stem: 'data:image/svg+xml;base64,' + base64.b64encode(p.read_bytes()).decode()
+            for p in sorted(ICONS.glob('*.svg'))}
+    return json.dumps(data, separators=(',', ':'))
+
+
+def inline(text):
+    """한 줄 안의 `코드`, **굵게**, [링크](#번호-제목)를 바꾼다."""
+    text = html.escape(text, quote=False)
+    text = re.sub(r'`([^`]+)`', r'<code>\1</code>', text)
+    text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
+    return re.sub(r'\[([^\]]+)\]\(#(\d+)-[^)]*\)', r'<a href="#" data-goto="\2">\1</a>', text)
+
+
+def help_to_html(markdown):
+    """도움말.md에서 쓰는 형식(제목, 표, 목록, 안내문, 질문과 답)만 HTML로 바꾼다."""
+    lines = markdown.split('\n')
+    out = []
+    i = 0
+
+    def take(pattern):
+        nonlocal i
+        found = []
+        while i < len(lines) and re.match(pattern, lines[i]):
+            found.append(lines[i])
+            i += 1
+        return found
+
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip() or line == '---' or line.startswith('# '):
+            i += 1
+        elif line.startswith('## '):
+            number = re.match(r'## (\d+)\. ', line)
+            attr = ' id="help-%s"' % number.group(1) if number else ' class="help-toc-title"'
+            out.append('<h2%s>%s</h2>' % (attr, inline(line[3:])))
+            i += 1
+        elif line.startswith('### '):
+            out.append('<h3>%s</h3>' % inline(line[4:]))
+            i += 1
+        elif line.startswith('|'):
+            rows = [[c.strip() for c in r.strip('|').split('|')] for r in take(r'\|')]
+            head = ''.join('<th>%s</th>' % inline(c) for c in rows[0])
+            body = ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % inline(c) for c in r) for r in rows[2:])
+            out.append('<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (head, body))
+        elif line.startswith('> '):
+            out.append('<div class="note">%s</div>' % ' '.join(inline(q[2:]) for q in take(r'> ')))
+        elif re.match(r'\d+\. |- ', line):
+            tag, pattern = ('ul', r'- ') if line.startswith('- ') else ('ol', r'\d+\. ')
+            items = ''.join('<li>%s</li>' % inline(re.sub('^' + pattern, '', x)) for x in take(pattern))
+            out.append('<%s>%s</%s>' % (tag, items, tag))
+        elif line.startswith('**Q. '):
+            i += 1
+            answer = take(r'(?!\*\*Q\. ).+')
+            out.append('<details class="faq"><summary>%s</summary><p>%s</p></details>'
+                       % (inline(line.strip('*')), '<br>'.join(inline(a) for a in answer)))
+        else:
+            out.append('<p>%s</p>' % inline(line))
+            i += 1
+    return '\n'.join(out)
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != '--admin']
+    admin_only = '--admin' in sys.argv[1:]
+    source = SOURCE.read_text(encoding='utf-8')
+    if args:
+        catalog = read_catalog(args[0])
+        source, found = CATALOG_RE.subn(lambda m: m.group(1) + catalog + m.group(3), source)
+        if found != 1:
+            sys.exit('원본에서 기본 구성 자리를 찾지 못했어요.')
+        SOURCE.write_text(source, encoding='utf-8')
+    icons = icons_json()
+    source, found = ICON_RE.subn(lambda m: m.group(1) + icons + m.group(3), source)
+    if found != 1:
+        sys.exit('원본에서 아이콘 자리를 찾지 못했어요.')
+    content = '\n' + help_to_html(HELP.read_text(encoding='utf-8')) + '\n'
+    source, found = HELP_RE.subn(lambda m: m.group(1) + content + m.group(3), source)
+    if found != 1:
+        sys.exit('원본에서 도움말 자리를 찾지 못했어요.')
+    SOURCE.write_text(source, encoding='utf-8')
+    for name, (mode, suffix, label) in TARGETS.items():
+        if admin_only and mode != 'admin':
+            continue
+        out = replace_exact(source, "var APP_MODE = 'beta';", "var APP_MODE = '%s';" % mode, 1)
+        out = replace_exact(out, "var APP_VERSION = 'dev';",
+                            "var APP_VERSION = '%s';" % datetime.date.today().isoformat(), 1)
+        out = replace_exact(out, "var FEEDBACK_URL = '';",
+                            "var FEEDBACK_URL = %s;" % (json.dumps(FEEDBACK_URL) if FEEDBACK_URL else "''"), 1)
+        out = replace_exact(out, "'pikminDecoTheme_v1_beta'", "'pikminDecoTheme_v1%s'" % suffix, 1)
+        # 브라우저 탭 제목과 화면 제목 아래의 작은 표시(유저용은 표시 없음)
+        title = '%s (%s)' % (TITLE, label) if label else TITLE
+        tag = '<small class="mode-tag">%s</small>' % label if label else ''
+        out = replace_exact(out, '<title>%s (베타)</title>' % TITLE, '<title>%s</title>' % title, 1)
+        out = replace_exact(out, '<small class="mode-tag">베타</small>', tag, 1)
+        path = ROOT / name
+        path.parent.mkdir(exist_ok=True)
+        if mode == 'user':
+            out = replace_exact(out, '</head>', WEB_HEAD + '</head>', 1)
+            (path.parent / 'manifest.webmanifest').write_text(
+                json.dumps(MANIFEST, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            (path.parent / '.nojekyll').touch()
+        path.write_text(out, encoding='utf-8')
+        print('만듦:', name)
+
+
+if __name__ == '__main__':
+    main()

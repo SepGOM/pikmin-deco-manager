@@ -6,3 +6,14 @@
 
 # Unused legacy data file (catalog is embedded directly in index.html)
 data/
+
+# 내 컴퓨터에서만 쓰는 파일
+.claude/
+index_admin.html
+index_user.html
+
+# 배포에 쓰지 않는 아이콘 작업 폴더(location은 공식 이미지)와 미리보기
+assets/icons/location/
+assets/icons/original/
+assets/icons/app/
+미리보기.html
