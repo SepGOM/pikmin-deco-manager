@@ -14,9 +14,10 @@ MERGED_ITEMS에 옮길 규칙을 추가해야 한다.
 앱 안의 도움말은 도움말.md를 고치면 만들 때마다 자동으로 반영된다.
 도움말 그림은 assets/help/에 두고 도움말.md에 한 줄로 ![설명](assets/help/파일.webp)처럼 쓴다.
 배포할 때 docs/assets/help/로 복사된다.
-앱의 업데이트 기록은 업데이트.md에서 가져오며, 맨 위 제목이 앱에 보이는 버전이 된다.
-새로 배포할 때는 맨 위에 "## 날짜 시:분:초" 항목(예: "## 2026-12-09 14:30:00")을 추가하고,
-지난 항목은 지우거나 고치지 않는다.
+앱의 업데이트 기록은 업데이트.md에서 가져오며, 맨 위 제목의 버전 번호가 앱에 보이는 버전이 된다.
+새로 배포할 때는 맨 위에 "## 버전 (날짜)" 항목(예: "## 1.1.1 (2026-12-09)")을 추가하고,
+지난 항목은 지우거나 고치지 않는다. 버전은 큰 개편이면 앞자리, 새 기능이면 가운데, 수정·다듬기면
+끝자리를 올리고 뒷자리는 0으로 돌린다.
 """
 import base64
 import html
@@ -201,8 +202,9 @@ def main():
     log = CHANGELOG.read_text(encoding='utf-8')
     # 맨 위 항목이 형식에 어긋나면 지난 항목이 버전이 되므로, 첫 "## " 줄을 검사한다
     latest = re.search(r'^## (.*)$', log, re.M)
-    if not latest or not re.fullmatch(r'\d{4}-\d{2}-\d{2} (\d{2}:\d{2}:\d{2}|\(\d+\))', latest.group(1)):
-        sys.exit('업데이트.md 맨 위 항목은 "## 2026-01-01 09:30:00" 형식이어야 해요.')
+    version = latest and re.fullmatch(r'(\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)', latest.group(1))
+    if not version:
+        sys.exit('업데이트.md 맨 위 항목은 "## 1.0.0 (2026-01-01)" 형식이어야 해요.')
     entries = '\n' + help_to_html(log) + '\n'
     source, found = CHANGELOG_RE.subn(lambda m: m.group(1) + entries + m.group(3), source)
     if found != 1:
@@ -213,7 +215,7 @@ def main():
             continue
         out = replace_exact(source, "var APP_MODE = 'beta';", "var APP_MODE = '%s';" % mode, 1)
         out = replace_exact(out, "var APP_VERSION = 'dev';",
-                            "var APP_VERSION = '%s';" % latest.group(1), 1)
+                            "var APP_VERSION = '%s';" % version.group(1), 1)
         out = replace_exact(out, "var FEEDBACK_URL = '';",
                             "var FEEDBACK_URL = %s;" % (json.dumps(FEEDBACK_URL) if FEEDBACK_URL else "''"), 1)
         out = replace_exact(out, "'pikminDecoTheme_v1_beta'", "'pikminDecoTheme_v1%s'" % suffix, 1)

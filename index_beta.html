@@ -33,7 +33,8 @@
     padding:calc(10px + env(safe-area-inset-top)) 14px 10px;}
   h1{font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:8px;justify-content:space-between;}
   h1 .title{display:flex;align-items:center;gap:8px;}
-  h1 .app-icon{width:30px;height:30px;flex-shrink:0;}
+  h1 .app-icon{width:40px;height:40px;flex-shrink:0;} /* 제목과 아랫줄을 합친 높이 */
+  .title-text{display:flex;flex-direction:column;gap:2px;}
   .credit{padding:0 16px 18px;text-align:center;font-size:10.5px;line-height:1.6;color:var(--text-dim);}
   .credit p{margin:0;}
   .credit a{color:inherit;}
@@ -50,7 +51,7 @@
   .head-btns{margin-left:auto;}
   .app-name{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap;}
   .mode-tag{font-size:10px;font-weight:600;color:var(--text-dim);}
-  .sub-line{display:flex;align-items:baseline;gap:5px;flex-basis:100%;margin:-7px 0 0 38px;line-height:1.3;}
+  .sub-line{display:flex;align-items:baseline;gap:5px;line-height:1.3;white-space:nowrap;}
   #accountLine{font-size:10px;font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums;}
   #accountLine .need{color:var(--danger);}
   #accountLine:empty{display:none;}
@@ -428,6 +429,8 @@
   .modal .unsure-guide{max-height:62vh;margin-top:0;}
   .waitItemBtn, .unsureBtn{flex-shrink:0;border:1px solid var(--border);background:var(--bg-elev);color:var(--text-dim);
     border-radius:8px;padding:2px 5px;font-size:10.5px;line-height:1.3;font-weight:700;}
+  .allPlusBtn{flex-shrink:0;border:1px solid var(--accent);background:var(--bg-elev);color:var(--accent);
+    border-radius:8px;padding:2px 7px;font-size:10.5px;line-height:1.3;font-weight:700;white-space:nowrap;} /* 높이는 알 버튼과 같게 */
   .item-name{font-size:12.5px;font-weight:600;line-height:1.25;flex:1;min-width:60px;}
   .edit-btns{display:flex;gap:3px;}
   .edit-btns button{width:20px;height:20px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elev);
@@ -589,6 +592,8 @@
     max-height:85vh;overflow-y:auto;}
   @media (min-width:560px){ .modal{border-radius:16px;} }
   .modal h3{margin:0 0 12px;font-size:15px;}
+  .modal h3.has-note{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .modal h3 .h3-note{font-size:11px;font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums;}
   .modal label{display:block;font-size:12px;color:var(--text-dim);margin:10px 0 4px;}
   .modal input[type=text],.modal input[type=number]{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);
     background:var(--bg);color:var(--text);font-size:14px;}
@@ -662,9 +667,8 @@
 <header>
   <div class="fold"><div>
   <h1>
-    <span class="title"><img class="app-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2Ij48cmVjdCB4PSIxMSIgeT0iNjMiIHdpZHRoPSI3NCIgaGVpZ2h0PSIzMCIgcng9IjgiIGZpbGw9IiMyZjVkM2EiLz48cmVjdCB4PSIyNCIgeT0iNzYiIHdpZHRoPSI1NyIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNmZmY4ZTYiLz48cGF0aCBkPSJNMjggODJoNDkiIHN0cm9rZT0iI2Q4Y2ZiNCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMTUiIHk9IjY3IiB3aWR0aD0iNjYiIGhlaWdodD0iNyIgcng9IjMiIGZpbGw9IiM0Y2E4NWEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NiA2NSkgc2NhbGUoMC45KSI+PHBhdGggZD0iTS0xOSAwQy0xOS0xMS0xMi0xNC03LTE3Qy0zLTIwLTMtMjYtMi41LTM0Qy0yLTQyLTEtNDcgMS01Mkw3LTUxQzUtNDUgNC41MDAtNDAgNC41MDAtMzNDNC41MDAtMjUgNC0yMCA4LTE3QzEzLTE0IDE5LTExIDE5IDBDMTIgNS0xMiA1LTE5IDBaIiBmaWxsPSIjZTg0MDJjIiBzdHJva2U9IiM4ZjI0MTgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTS0xMi01Qy0xMC05LTctMTEtNC0xMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5YTg2IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyIDIxKSBzY2FsZSgxLjA1KSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMmY1ZDNhIiBzdHJva2Utd2lkdGg9IjMiPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48ZWxsaXBzZSBjeD0iMCIgY3k9Ii04LjUiIHJ4PSI2LjIiIHJ5PSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48ZWxsaXBzZSBjeD0iMCIgY3k9Ii04LjUiIHJ4PSI2LjIiIHJ5PSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIi8+PC9nPjxjaXJjbGUgcj0iNS41IiBmaWxsPSIjZjZiODFmIi8+PC9nPjwvc3ZnPgo=" alt="" width="30" height="30"><span class="app-name">데코 도감</span></span>
+    <span class="title"><img class="app-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2Ij48cmVjdCB4PSIxMSIgeT0iNjMiIHdpZHRoPSI3NCIgaGVpZ2h0PSIzMCIgcng9IjgiIGZpbGw9IiMyZjVkM2EiLz48cmVjdCB4PSIyNCIgeT0iNzYiIHdpZHRoPSI1NyIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNmZmY4ZTYiLz48cGF0aCBkPSJNMjggODJoNDkiIHN0cm9rZT0iI2Q4Y2ZiNCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMTUiIHk9IjY3IiB3aWR0aD0iNjYiIGhlaWdodD0iNyIgcng9IjMiIGZpbGw9IiM0Y2E4NWEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NiA2NSkgc2NhbGUoMC45KSI+PHBhdGggZD0iTS0xOSAwQy0xOS0xMS0xMi0xNC03LTE3Qy0zLTIwLTMtMjYtMi41LTM0Qy0yLTQyLTEtNDcgMS01Mkw3LTUxQzUtNDUgNC41MDAtNDAgNC41MDAtMzNDNC41MDAtMjUgNC0yMCA4LTE3QzEzLTE0IDE5LTExIDE5IDBDMTIgNS0xMiA1LTE5IDBaIiBmaWxsPSIjZTg0MDJjIiBzdHJva2U9IiM4ZjI0MTgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTS0xMi01Qy0xMC05LTctMTEtNC0xMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5YTg2IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyIDIxKSBzY2FsZSgxLjA1KSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMmY1ZDNhIiBzdHJva2Utd2lkdGg9IjMiPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48ZWxsaXBzZSBjeD0iMCIgY3k9Ii04LjUiIHJ4PSI2LjIiIHJ5PSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48ZWxsaXBzZSBjeD0iMCIgY3k9Ii04LjUiIHJ4PSI2LjIiIHJ5PSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIi8+PC9nPjxjaXJjbGUgcj0iNS41IiBmaWxsPSIjZjZiODFmIi8+PC9nPjwvc3ZnPgo=" alt="" width="40" height="40"><span class="title-text"><span class="app-name">데코 도감</span><span class="sub-line"><small class="mode-tag">베타</small><small id="accountLine"></small></span></span></span>
     <span class="head-btns"><button type="button" class="round-btn" id="accountBtn" title="계정 전환" aria-label="계정 전환" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button><button type="button" id="helpBtn" title="도움말" aria-label="도움말"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.45-1.5 1.2-1.5 2.2v.4"/><path d="M12 18.5h.01"/></svg></button><button type="button" class="round-btn" id="settingsBtn" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.8"/></svg></button><button id="editToggle">편집</button></span>
-    <span class="sub-line"><small class="mode-tag">베타</small><small id="accountLine"></small></span>
   </h1>
   </div></div>
   <div class="overview">
@@ -767,11 +771,13 @@
   </div>
 </div>
 <template id="changelog-content">
-<h2 class="help-toc-title">2026-12-08 16:24:35</h2>
+<h2 class="help-toc-title">1.2.0 (2026-12-08)</h2>
+<ul><li>초기 설정에 데코별 '전체 +1' 버튼을 추가해, 보유한 데코를 더 빠르게 입력할 수 있습니다.</li><li>총 종류 수에 희귀 데코가 포함되지 않아, 진행도가 높아 보이는 버그를 수정했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
+<h2 class="help-toc-title">1.1.0 (2026-12-08)</h2>
 <ul><li>🎉 부계정 기능을 추가했습니다! 🎉 설정에서 관리할 수 있으며, 부계정 기록은 본계정 백업 파일에 함께 저장됩니다.</li><li>설정 창을 새로 만들어, 흩어져 있던 기능과 부계정 관리를 한곳에 모았습니다.</li><li>제단과 사찰, 공원, 비오는날처럼 구분이 어려운 일반 피크민을 적는 '불확실' 칸을 만들었습니다.</li><li>‼️ 비오는날·테마파크·전자제품 매장의 일부 일반 피크민 기록은 '불확실'로 옮겨지니 확인해 주세요. ‼️</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
-<h2 class="help-toc-title">2026-12-08 (2)</h2>
+<h2 class="help-toc-title">1.0.1 (2026-12-08)</h2>
 <ul><li>홈 화면 추가 안내와 초기 설정 바로가기를 추가했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
-<h2 class="help-toc-title">2026-12-08</h2>
+<h2 class="help-toc-title">1.0.0 (2026-12-08)</h2>
 <ul><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 </template>
 <template id="help-content">
@@ -797,7 +803,7 @@
 <div class="note"><b>안내</b> 기록은 사용 중인 기기의 브라우저(또는 앱) 안에만 저장되며, 서버로 전송되지 않습니다. 중요한 기록은 <a href="#" data-goto="11">내보내기</a>로 백업해 주세요.</div>
 <p>데코의 종류, 순서, 배치는 제공되는 구성을 그대로 사용하며 직접 변경할 수 없습니다.</p>
 <h2 id="help-2">2. 초기 설정</h2>
-<p>초기 설정은 <b>게임에서 이미 획득한 피크민</b>을 옮겨 적는 화면입니다. 초기 설정 중에는 일반 피크민이나 희귀 선물상자가 없어도 확인 창 없이 입력됩니다. 실수로 해금되는 것을 막기 위해, 희귀를 직접 해금하거나 해금을 취소하는 것도 초기 설정에서만 할 수 있습니다.</p>
+<p>초기 설정은 <b>게임에서 이미 획득한 피크민</b>을 옮겨 적는 화면입니다. 초기 설정 중에는 일반 피크민이나 희귀 선물상자가 없어도 확인 창 없이 입력됩니다. 또한 <b>+</b>나 <b>−</b>를 눌러도 누른 칩의 마릿수만 바뀌며, 일반 피크민·같은 이름의 일반 데코·희귀 포인트는 바뀌지 않습니다. (희귀를 입력한 마릿수만큼 레벨은 올라가며, <b>−</b>로 줄여도 레벨은 내려가지 않습니다.) 실수로 해금되는 것을 막기 위해, 희귀를 직접 해금하거나 해금을 취소하는 것도 초기 설정에서만 할 수 있습니다.</p>
 <p>처음 방문하면 초기 설정을 안내해 드립니다. 나중에는 상단의 <b>설정(⚙)</b>에서 <b>초기 설정 시작</b>을 눌러 언제든지 열 수 있습니다. 열 때마다 간단한 사용 안내가 나오며, <b>다시 보지 않음</b>을 체크한 뒤에도 설정의 <b>안내 보기</b>로 다시 볼 수 있습니다.</p>
 <h3>희귀 해금 표시하기</h3>
 <ol><li>상단의 <b>설정</b>에서 <b>초기 설정 시작</b>을 누릅니다.</li><li>🔒 표시가 있는 카테고리를 펼칩니다.</li><li><b>이미 해금했어요</b>를 누릅니다.</li><li>일반 데코를 함께 수집함으로 표시할지 선택하고 <b>해금</b>을 누릅니다. 보유 마릿수는 바뀌지 않습니다.</li><li>모두 표시했다면 <b>설정 완료</b>를 누릅니다.</li></ol>
@@ -807,7 +813,7 @@
 <table><thead><tr><th>취소하면 되돌아가는 항목</th><th>그대로 유지되는 항목</th></tr></thead><tbody><tr><td>해금할 때 함께 표시한 수집 기록</td><td>직접 입력한 일반 데코 기록</td></tr><tr><td>해당 카테고리의 희귀 데코 기록</td><td>이미 줄어든 일반 데코 마릿수</td></tr><tr><td>해당 카테고리의 희귀 레벨 포인트</td><td>다른 카테고리의 기록</td></tr></tbody></table>
 <p>일반 데코를 모두 수집해 열린 카테고리는 취소할 수 없습니다.</p>
 <h3>이미 가지고 있는 피크민 입력하기</h3>
-<table><thead><tr><th>상황</th><th>방법</th></tr></thead><tbody><tr><td>여러 마리를 보유한 색상</td><td>칩을 길게 누르고 마릿수를 입력합니다.</td></tr><tr><td>수집한 적은 있으나 지금은 없는 색상</td><td>칩을 길게 누르고 <b>수집함</b>만 선택합니다.</td></tr><tr><td>일반 피크민</td><td>데코 이름 옆의 <b>🥚</b> 버튼에서 입력합니다.</td></tr><tr><td>열지 않은 희귀 선물상자</td><td>🔓 카테고리의 <b>🎁 선물상자</b> 칸에서 입력합니다. (<a href="#" data-goto="7">희귀 선물상자</a> 참고)</td></tr></tbody></table>
+<table><thead><tr><th>상황</th><th>방법</th></tr></thead><tbody><tr><td>모든 색을 한 번에 1마리씩</td><td>데코 이름 옆의 <b>전체 +1</b>을 누릅니다. 색상 필터를 켠 상태에서는 보이는 색만 늘어나고, 잘못 눌렀다면 <b>되돌리기</b>를 누릅니다.</td></tr><tr><td>여러 마리를 보유한 색상</td><td>칩을 길게 누르고 마릿수를 입력합니다.</td></tr><tr><td>수집한 적은 있으나 지금은 없는 색상</td><td>칩을 길게 누르고 <b>수집함</b>만 선택합니다.</td></tr><tr><td>일반 피크민</td><td>데코 이름 옆의 <b>🥚</b> 버튼에서 입력합니다.</td></tr><tr><td>열지 않은 희귀 선물상자</td><td>🔓 카테고리의 <b>🎁 선물상자</b> 칸에서 입력합니다. (<a href="#" data-goto="7">희귀 선물상자</a> 참고)</td></tr></tbody></table>
 <h2 id="help-3">3. 화면 구성</h2>
 <figure class="help-fig"><img src="assets/help/screen.webp" alt="첫 화면. 빨간 번호는 아래 표의 번호입니다." loading="lazy" decoding="async" width="300"><figcaption>첫 화면. 빨간 번호는 아래 표의 번호입니다.</figcaption></figure>
 <table><thead><tr><th>영역</th><th>내용</th></tr></thead><tbody><tr><td>① <b>종류 수집</b></td><td>전체 종류 중 한 번이라도 수집한 종류의 비율</td></tr><tr><td>① <b>5마리 달성</b></td><td>전체 종류 중 5마리 이상 보유한 종류의 비율</td></tr><tr><td>① <b>총 보유 피크민</b></td><td>데코 피크민과 일반 피크민을 합한 마릿수</td></tr><tr><td>② <b>색상 버튼</b></td><td>색상별 보유 마릿수. 누르면 해당 색상만 표시</td></tr><tr><td>③ <b>위치별</b></td><td>장소별 데코</td></tr><tr><td>③ <b>스페셜</b></td><td>이벤트 데코</td></tr><tr><td>③ <b>현황판</b></td><td>색상별 통계와 미완성 목록</td></tr><tr><td>④ <b>상단 버튼</b></td><td>도움말(?), 설정(⚙). 부계정을 사용하면 계정 전환(⇄) 버튼이 함께 표시</td></tr><tr><td>⑤ <b>클리어 예정 / 통계</b></td><td>검색창 아래 박스. 위치별 탭에서 7초마다 번갈아 보이고 옆으로 밀어도 넘어감. PC처럼 넓은 화면에서는 나란히 보임</td></tr><tr><td>⑥ <b>카테고리 현황</b></td><td>위치별 탭 오른쪽 아래의 ▦ 버튼. 모든 카테고리의 진행 상황</td></tr><tr><td>⑦ <b>하단 메뉴</b></td><td>되돌리기, 내보내기, 가져오기, 초기화</td></tr></tbody></table>
@@ -844,7 +850,7 @@
 <figure class="help-fig"><img src="assets/help/unsure-date.svg" alt="날짜는 예시입니다. 11/4가 9/4보다 최근인데 오른쪽에 있으므로 둘은 다른 분류입니다. 11/4와 11/1은 최근 것이 왼쪽이라 같은 분류일 수 있습니다." loading="lazy" decoding="async"><figcaption>날짜는 예시입니다. 11/4가 9/4보다 최근인데 오른쪽에 있으므로 둘은 다른 분류입니다. 11/4와 11/1은 최근 것이 왼쪽이라 같은 분류일 수 있습니다.</figcaption></figure>
 <div class="note">두 분류의 색과 날짜 순서가 우연히 이어지면 경계가 보이지 않을 수 있습니다.</div>
 <h2 id="help-6">6. 완료 표시 확인하기</h2>
-<table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td>✅</td><td>카테고리의 모든 종류를 수집함</td></tr><tr><td>🏅</td><td>카테고리의 모든 종류를 5마리 이상 보유함</td></tr><tr><td>완료까지 N종</td><td>수집을 시작한 <b>위치별</b> 카테고리에서 남은 종류가 3개 이하일 때 안내. 남은 데코가 칩으로 나옴</td></tr><tr><td>🎁 Lv · P</td><td>카테고리 제목 옆의 희귀 레벨</td></tr><tr><td>🎁 숫자</td><td>희귀 데코 카드 오른쪽 위의 <b>열지 않은 희귀 선물상자</b> 수</td></tr><tr><td>🎫</td><td>모으지 않아도 카테고리 완료로 인정되는 데코</td></tr></tbody></table>
+<table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td>✅</td><td>카테고리의 모든 종류를 수집함</td></tr><tr><td>🏅</td><td>카테고리의 모든 종류를 5마리 이상 보유함</td></tr><tr><td>완료까지 N종</td><td>수집을 시작한 <b>위치별</b> 카테고리에서 남은 종류가 3개 이하일 때 안내. 남은 데코가 칩으로 나옴. 희귀 해금 전에는 <b>해금까지 N종</b>으로 표시되며 일반 데코만 셈</td></tr><tr><td>🎁 Lv · P</td><td>카테고리 제목 옆의 희귀 레벨</td></tr><tr><td>🎁 숫자</td><td>희귀 데코 카드 오른쪽 위의 <b>열지 않은 희귀 선물상자</b> 수</td></tr><tr><td>🎫</td><td>모으지 않아도 카테고리 완료로 인정되는 데코</td></tr></tbody></table>
 <div class="note">칩 하나가 데코 하나이고, 칩 안의 색 점이 아직 모으지 못한 색입니다. 같은 색이 여러 칸 남았으면 점 옆에 <code>×2</code>처럼 표시되고, 데코가 4개를 넘으면 나머지는 <code>+N</code>으로 줄여 보여 줍니다. 칩을 누르면 카테고리가 펼쳐지고 그 데코로 이동합니다.</div>
 <figure class="help-fig"><img src="assets/help/almost.webp" alt="빨간 테두리 안이 완료까지 남은 데코 칩입니다." loading="lazy" decoding="async" width="382"><figcaption>빨간 테두리 안이 완료까지 남은 데코 칩입니다.</figcaption></figure>
 <h3>클리어 예정 카테고리</h3>
@@ -862,11 +868,11 @@
 <p>아이콘을 누르면 해당 카테고리로 이동해 펼쳐집니다. 검색이나 필터에 가려진 카테고리를 누르면 필터가 해제됩니다.</p>
 <h2 id="help-7">7. 희귀 데코</h2>
 <h3>해금 조건</h3>
-<p>희귀 데코가 있는 카테고리는 <b>일반 데코를 모든 색상까지 수집하면</b> 해금됩니다. 🎫 표시 데코는 조건에서 제외됩니다. 해금 전에는 희귀 데코가 표시되지 않고, 종류 수에도 포함되지 않습니다.</p>
+<p>희귀 데코가 있는 카테고리는 <b>일반 데코를 모든 색상까지 수집하면</b> 해금됩니다. 🎫 표시 데코는 조건에서 제외됩니다. 해금 전에는 희귀 데코가 표시되지 않지만, 종류 수에는 처음부터 포함됩니다. (해금 여부와 상관없이 전체 종류 수가 같습니다.).</p>
 <h3>이미 게임에서 해금한 경우</h3>
 <p><a href="#" data-goto="2">초기 설정</a>에서 <b>이미 해금했어요</b>로 표시해 주세요. 희귀 데코의 기록이 이미 있는 카테고리는 자동으로 해금됩니다. 한 번 해금하면 계속 유지되며, 취소도 초기 설정에서 할 수 있습니다.</p>
 <h3>희귀 데코 기록하기</h3>
-<ul><li>희귀 칩을 누르면 <b>같은 이름의 일반 데코가 1마리 줄어듭니다.</b> (일반 데코가 희귀 데코로 바뀐 것으로 처리합니다.)</li></ul>
+<ul><li>희귀 칩을 누르면 <b>같은 이름의 일반 데코가 1마리 줄어듭니다.</b> (일반 데코가 희귀 데코로 바뀐 것으로 처리합니다. <a href="#" data-goto="2">초기 설정</a> 중에는 줄지 않습니다.)</li></ul>
 <h3>희귀 선물상자</h3>
 <p>희귀 레벨이 1 오를 때마다 희귀 선물상자가 1개씩 누적된다고 보고, 열지 않은 상자 수를 희귀 데코 카드 오른쪽 위에 <code>🎁 숫자</code> 칩으로 보여 줍니다. 상자가 없으면 칩은 나타나지 않습니다.</p>
 <figure class="help-fig"><img src="assets/help/rare.webp" alt="빨간 테두리: 열지 않은 희귀 선물상자 수" loading="lazy" decoding="async" width="380"><figcaption>빨간 테두리: 열지 않은 희귀 선물상자 수</figcaption></figure>
@@ -908,7 +914,7 @@
 <p>백업한 적이 없으면 3일 뒤, 백업한 지 14일이 지나면 상단에 알림이 나타납니다. <b>백업하기</b>를 누르면 백업 파일이 저장됩니다. <b>나중에</b>를 누르면 3일 동안 숨깁니다.</p>
 <p>백업 파일은 <b>파일</b> 앱이나 클라우드 저장소처럼 따로 보관해 주세요.</p>
 <h3>업데이트</h3>
-<p>새 버전은 같은 링크에 자동으로 반영되며, 기록은 그대로 유지됩니다. 바뀐 내용이 보이지 않으면 앱을 완전히 닫았다가 다시 열어 주세요. 사용 중인 버전은 도움말 맨 아래에서 확인할 수 있고, 그 옆의 <b>업데이트 기록</b>을 누르면 바뀐 내용을 볼 수 있습니다. 새로 추가된 내용이 있는 업데이트는 앱을 처음 열 때 안내 창으로 한 번 알려 드립니다. 안내 창을 받고 싶지 않으면 창의 <b>업데이트 소식 보지 않기</b>를 선택해 주세요. 다시 받으려면 <b>업데이트 기록</b> 화면에서 선택을 해제하면 됩니다.</p>
+<p>새 버전은 같은 링크에 자동으로 반영되며, 기록은 그대로 유지됩니다. 바뀐 내용이 보이지 않으면 앱을 완전히 닫았다가 다시 열어 주세요. 사용 중인 버전은 도움말 맨 아래에서 확인할 수 있고, 그 옆의 <b>업데이트 기록</b>을 누르면 바뀐 내용을 볼 수 있습니다. 새로 추가된 내용이 있는 업데이트는 앱을 처음 열 때 안내 창으로 한 번 알려 드립니다. 안내 창을 받고 싶지 않으면 창의 <b>업데이트 소식 보지 않기</b>를 선택해 주세요. 다시 받으려면 <b>설정(⚙)</b>의 <b>알림</b>에서 선택을 해제하면 됩니다.</p>
 <h3>다른 기기에서 이어서 사용하기</h3>
 <p>기록은 기기 간에 자동으로 동기화되지 않습니다. 사용하던 기기에서 <b>내보내기</b>한 파일을 다른 기기에서 <b>가져오기</b> 해 주세요.</p>
 <h2 id="help-12">12. 화면 설정과 단축키</h2>
@@ -926,7 +932,7 @@
 <details class="faq"><summary>Q. 칩을 잘못 눌렀습니다.</summary><p>바로 <b>되돌리기</b>를 눌러 주세요. 이미 다른 내용을 수정했다면 칩을 길게 눌러 마릿수를 고쳐 주세요. 희귀 레벨 포인트가 반영된 경우에는 레벨 표시를 눌러 함께 확인해 주세요.</p></details>
 <details class="faq"><summary>Q. 0마리인데 초록 테두리가 남아 있습니다.</summary><p>수집 기록이 남아 있는 상태입니다. 잘못 표시한 것이라면 칩을 길게 눌러 <b>수집함</b>을 해제해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 데코가 보이지 않습니다.</summary><p>아직 해금되지 않은 상태입니다. <a href="#" data-goto="7">해금 조건</a>을 확인하거나, 게임에서 이미 해금했다면 <b>초기 설정</b>에서 표시해 주세요.</p></details>
-<details class="faq"><summary>Q. 희귀 데코를 입력했더니 일반 데코가 줄었습니다.</summary><p>일반 데코가 희귀 데코로 바뀐 것으로 처리하기 때문입니다. 의도한 입력이 아니라면 <b>되돌리기</b>를 눌러 주세요.</p></details>
+<details class="faq"><summary>Q. 희귀 데코를 입력했더니 일반 데코가 줄었습니다.</summary><p>일반 데코가 희귀 데코로 바뀐 것으로 처리하기 때문입니다. 의도한 입력이 아니라면 <b>되돌리기</b>를 눌러 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적는 중이라면 <b>초기 설정</b>을 켜고 입력해 주세요.</p></details>
 <details class="faq"><summary>Q. 칩을 눌렀더니 "일반 피크민이 없어요" 창이 뜹니다.</summary><p>그 칸의 일반 피크민이 기록되어 있지 않을 때 잘못 누른 것인지 확인하는 창입니다. 잘못 눌렀다면 <b>입력 취소</b>를, 큰 모종처럼 일반 피크민을 거치지 않고 바로 데코가 되었다면 <b>입력</b>을 눌러 주세요. 일반 피크민을 <b>🥚</b> 버튼으로 미리 입력해 두면 창이 뜨지 않습니다. 가지고 있던 피크민을 옮겨 적거나 기록을 고치는 중이라면 창의 <b>초기 설정</b>을 눌러 주세요. 초기 설정 중에는 이 창이 뜨지 않습니다.</p></details>
 <details class="faq"><summary>Q. 희귀 데코를 입력할 수 없다는 창이 뜹니다.</summary><p>열지 않은 <a href="#" data-goto="7">희귀 선물상자</a>가 없기 때문입니다. 게임에서 희귀 레벨이 올랐다면 카테고리 제목 옆의 🎁 Lv 표시를 눌러 레벨을 맞춰 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적는 경우에는 <b>초기 설정</b>에서 입력해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 해금을 잘못 눌렀습니다.</summary><p>바로 <b>되돌리기</b>를 누르거나, <a href="#" data-goto="2">초기 설정</a>에서 해당 카테고리의 <b>해금 취소</b>를 눌러 주세요.</p></details>
@@ -1616,6 +1622,7 @@
   // 칩 −(데코를 입은 피크민 돌려보내기) 한 번에 쌓이는 인게임 포인트
   var RARE_RELEASE_POINT = 20;
   function addReleasePoints(group){
+    if(setupMode) return; // 초기 설정의 −는 잘못 옮겨 적은 것을 고치는 것이라 포인트가 없다
     if(groupHasRare(group) && isRareUnlocked(group)) setRarePoints(group, getRarePoints(group) + RARE_RELEASE_POINT);
   }
 
@@ -1800,15 +1807,16 @@
       return it.isRare && itemCombos(it).some(function(cb){ return isCollected(cb.key); });
     });
   }
-  // 해금 전 희귀는 게임처럼 감추고, 종류 수 합계(분모)에도 넣지 않는다.
+  // 해금 전 희귀는 게임처럼 화면에서 감추지만, 종류 수 합계(분모)에는 항상 넣는다(releasedItems).
+  // obtainableItems는 지금 모을 수 있는 것만: 해금까지 안내, 클리어 예정, 미완성 목록에 쓴다.
   function rareLocked(group){ return groupHasRare(group) && !isRareUnlocked(group); }
-  function visibleItems(group){
+  function obtainableItems(group){
     var items = releasedItems(group);
     return rareLocked(group) ? items.filter(function(it){ return !it.isRare; }) : items;
   }
   function countableItems(){
     var out = [];
-    CATALOG.locations.concat(CATALOG.specialGroups).forEach(function(g){ out = out.concat(visibleItems(g)); });
+    CATALOG.locations.concat(CATALOG.specialGroups).forEach(function(g){ out = out.concat(releasedItems(g)); });
     return out;
   }
   // 자동 판정과 무관하게 사용자가 직접 희귀 해금 상태를 켜고 끈다 - 게임사가 나중에
@@ -2035,7 +2043,8 @@
     modalBack = opts.back || null;
     document.documentElement.classList.add('modal-open');
     root.innerHTML = '<div class="overlay" id="ovl"><div class="modal' + (opts.x ? ' has-x' : '') + '">' +
-      '<h3>' + esc(titleText) + (opts.x ? '<button type="button" class="modal-x" id="mX" aria-label="닫기">×</button>' : '') + '</h3>' +
+      '<h3' + (opts.note ? ' class="has-note"' : '') + '>' + esc(titleText) +
+        (opts.note ? '<small class="h3-note">' + esc(opts.note) + '</small>' : '') + (opts.x ? '<button type="button" class="modal-x" id="mX" aria-label="닫기">×</button>' : '') + '</h3>' +
       '<div id="modalBody">' + bodyHtml + '</div>' +
       '<div class="actions">' +
         (opts.danger && !opts.delMiddle ? delBtn : '') +
@@ -2781,13 +2790,15 @@
   // 카테고리 클리어까지 정확히 몇 마리 남았는지, 마지막 하나면 어떤 색/아이템인지 찾는다
   var ALMOST_THRESHOLD = 3;
   function groupClearGap(group){
-    var owned=0, total=0, missingMap={}, missingOrder=[];
-    visibleItems(group).forEach(function(it){
+    var owned=0, total=0, remaining=0, missingMap={}, missingOrder=[];
+    var locked = rareLocked(group);
+    releasedItems(group).forEach(function(it){
       if(it.optional) return; // 획득 인정 안 함 - 없어도 카테고리 완료로 친다
       itemCombos(it).forEach(function(cb){
         var got = isCollected(cb.key) ? 1 : 0;
         owned += got; total += 1;
-        if(got < 1){
+        if(got < 1 && !(locked && it.isRare)){
+          remaining += 1;
           var mkey = it.name + '|' + cb.color;
           if(!missingMap[mkey]){ missingMap[mkey] = {id: it.id, name: it.name, color: cb.color, deficit: 0}; missingOrder.push(mkey); }
           missingMap[mkey].deficit += 1;
@@ -2795,15 +2806,14 @@
       });
     });
     var missingList = missingOrder.map(function(k){ return missingMap[k]; });
-    var remaining = total - owned;
     // 아무것도 안 모은 카테고리(종류가 적은 비/눈 오는 날 등)에는 안내를 띄우지 않는다
     var withinThreshold = owned > 0 && remaining > 0 && remaining <= ALMOST_THRESHOLD;
-    return {owned:owned, total:total, remaining:remaining, missing: withinThreshold ? missingList : null};
+    return {owned:owned, total:total, remaining:remaining, locked:locked, missing: withinThreshold ? missingList : null};
   }
-  // 클리어 안내: "완료까지 N종" 아래에 남은 데코를 칩으로 보여 준다(칩 하나 = 데코 하나, 안의 점 = 남은 색).
+  // 클리어 안내: "완료까지 N종"(희귀 해금 전에는 "해금까지 N종") 아래에 남은 데코를 칩으로 보여 준다(칩 하나 = 데코 하나, 안의 점 = 남은 색).
   // 칩을 누르면 그 카테고리를 펼치고 해당 데코로 이동한다. 칩은 최대 4개까지, 나머지는 +N으로 줄인다.
   var ALMOST_CHIP_MAX = 4;
-  function almostBannerHtml(missingList){
+  function almostBannerHtml(missingList, toUnlock){
     if(!missingList || !missingList.length) return '';
     var meta = colorMeta(missingList[0].color);
     var order = [], byItem = {}, remaining = 0;
@@ -2824,7 +2834,7 @@
         '<span class="la-name">' + esc(d.name) + '</span>' + dots + '</button>';
     }).join('');
     var more = order.length > ALMOST_CHIP_MAX ? '<span class="la-more">+' + (order.length - ALMOST_CHIP_MAX) + '</span>' : '';
-    return '<div class="loc-almost" style="--ac:' + meta.hex + '"><div class="la-label">완료까지 <b>' + remaining + '종</b></div>' +
+    return '<div class="loc-almost" style="--ac:' + meta.hex + '"><div class="la-label">' + (toUnlock ? '해금까지' : '완료까지') + ' <b>' + remaining + '종</b></div>' +
       '<div class="la-chips">' + shown + more + '</div></div>';
   }
 
@@ -2880,7 +2890,7 @@
     var groups = kind === 'special' ? CATALOG.specialGroups : CATALOG.locations;
     var deco=0, wait=0, existOwned=0, existTotal=0;
     groups.forEach(function(g){
-      visibleItems(g).forEach(function(it){
+      releasedItems(g).forEach(function(it){
         itemCombos(it).forEach(function(cb){
           if(colorFilter && cb.color !== colorFilter) return;
           var n = getCount(cb.key);
@@ -2903,19 +2913,19 @@
   // 위치(비희귀)/위치 희귀/이벤트(스페셜)/전체 4개 구간을 색상별로 집계.
   function allLocItems(){
     var out = [];
-    CATALOG.locations.forEach(function(g){ visibleItems(g).forEach(function(it){ out.push(it); }); });
+    CATALOG.locations.forEach(function(g){ releasedItems(g).forEach(function(it){ out.push(it); }); });
     return out;
   }
   // "위치(희귀 포함)" 집계와는 별개로, 희귀 종류만 따로 떼서 참고용으로 보여주는
   // 섹션에 쓴다 - 전체 합계에는 중복으로 더하지 않는다(이미 위치 집계에 포함됨).
   function locRareItems(){
     var out = [];
-    CATALOG.locations.forEach(function(g){ visibleItems(g).forEach(function(it){ if(it.isRare) out.push(it); }); });
+    CATALOG.locations.forEach(function(g){ releasedItems(g).forEach(function(it){ if(it.isRare) out.push(it); }); });
     return out;
   }
   function specialAllItems(){
     var out = [];
-    CATALOG.specialGroups.forEach(function(g){ visibleItems(g).forEach(function(it){ out.push(it); }); });
+    CATALOG.specialGroups.forEach(function(g){ releasedItems(g).forEach(function(it){ out.push(it); }); });
     return out;
   }
   function colorScopeTotals(items, includeWait){
@@ -2986,7 +2996,7 @@
     return groups.map(function(g){
       var gap = groupClearGap(g);
       if(!(gap.total>0 && gap.owned<gap.total)) return null;
-      var items = visibleItems(g).filter(function(it){ return !it.optional && itemMissingColors(it).length > 0; });
+      var items = obtainableItems(g).filter(function(it){ return !it.optional && itemMissingColors(it).length > 0; });
       return items.length ? {id:g.id, name:g.name, items:items} : null;
     }).filter(Boolean);
   }
@@ -3090,7 +3100,7 @@
     var st = {deco:0, wait:0, existOwned:0, existTotal:0, groups:0};
     groups.forEach(function(g){
       var any = false;
-      visibleItems(g).forEach(function(it){
+      (searchQuery || onlyIncomplete ? obtainableItems(g) : releasedItems(g)).forEach(function(it){
         if(searchQuery && !evalQueryAst(searchQuery.ast, it, g)) return;
         var combos = itemCombos(it);
         if(onlyIncomplete && combos.length > 0 && combos.every(function(cb){ return isCollected(cb.key); })) return;
@@ -3127,9 +3137,9 @@
     var list = [];
     CATALOG.locations.forEach(function(g, order){
       var st = groupStatus(g);
-      if(st.complete || st.owned === 0 || st.total - st.owned > ALMOST_LIST_MAX) return;
+      if(st.complete || st.owned === 0 || st.remaining > ALMOST_LIST_MAX) return;
       var missing = 0, ready = 0, unsettled = 0;
-      visibleItems(g).forEach(function(it){
+      obtainableItems(g).forEach(function(it){
         if(it.optional) return;
         itemCombos(it).forEach(function(cb){
           if(isCollected(cb.key)) return;
@@ -3139,7 +3149,7 @@
         });
       });
       // 불확실을 쓰는 곳은 남은 칸을 모두 확실한 일반 피크민으로 채울 수 있을 때만 올린다
-      if(unsettled > 0) return;
+      if(g.unsure && unsettled > 0) return;
       list.push({group:g, missing:missing, ready:ready, order:order});
     });
     list.sort(function(a, b){
@@ -3313,7 +3323,9 @@
     var waitTotal = itemHasWait(item, kind) ? itemWaitTotal(item) : 0;
     var waitBtn = itemHasWait(item, kind) ? '<button class="waitItemBtn" data-item-id="' + item.id + '" title="일반 피크민">🥚' +
       (waitTotal>0 ? waitTotal : '') + '</button>' : '';
-    var editBtns = editMode ? '<div class="edit-btns"><button class="moveItemBtn" data-dir="-1">▲</button>' +
+    var allPlusBtn = setupMode && !editMode && combos.length > 1 ?
+      '<button type="button" class="allPlusBtn" title="보이는 색을 모두 1마리씩 늘리기">전체 +1</button>' : '';
+    var editBtns =editMode ? '<div class="edit-btns"><button class="moveItemBtn" data-dir="-1">▲</button>' +
       '<button class="moveItemBtn" data-dir="1">▼</button><button class="editItemBtn">✏️</button>' +
       '<button class="dupItemBtn" title="복제">⧉</button>' +
       (kind==='special' ? '<button class="relocateItemBtn" title="다른 분류로 옮기기" aria-label="다른 분류로 옮기기">📂</button>' : '') +
@@ -3321,7 +3333,7 @@
     return '<div class="item' + (complete?' complete':'') + (allMet?' goalmet':'') + (item.isRare?' rare-item':'') + '" data-item-id="' + item.id + '" data-search="' +
       esc(item.name.toLowerCase()) + '" data-complete="' + (complete?'1':'0') + '" data-colors="' +
       esc(item.colors.join(' ')) + '">' +
-      '<div class="item-head"><div class="item-name">' + esc(item.name) + customBadge + optionalBadge + '</div>' + rareBoxSlot + waitBtn + editBtns + '</div>' +
+      '<div class="item-head"><div class="item-name">' + esc(item.name) + customBadge + optionalBadge + '</div>' + rareBoxSlot + allPlusBtn + waitBtn + editBtns + '</div>' +
       itemHeadcountHtml(item, kind) +
       '<div class="chips' + (layout?' rows':'') + '">' + chipsHtml + '</div></div>';
   }
@@ -3330,7 +3342,7 @@
     var gap = groupClearGap(group);
     var owned = gap.owned, total = gap.total;
     var goalTotal=0, met=0;
-    visibleItems(group).forEach(function(it){
+    releasedItems(group).forEach(function(it){
       if(it.optional) return;
       itemCombos(it).forEach(function(cb){
         var n = getCount(cb.key);
@@ -3349,7 +3361,7 @@
       (userPin ? '<span class="loc-badge pin-badge" title="상단 고정됨">📌</span>' : '');
     var hasRare = kind==='loc' && groupHasRare(group) && isRareUnlocked(group);
     var rareBadge = hasRare ? rareBadgeHtml(group) : '';
-    var almost = kind==='loc' ? almostBannerHtml(gap.missing) : '';
+    var almost = kind==='loc' ? almostBannerHtml(gap.missing, gap.locked) : '';
     // 편집 모드에서는 잠긴 희귀도 보여 구성을 고칠 수 있게 한다
     var hasLockUi = kind==='loc' && !editMode && groupHasRare(group);
     var hideRare = hasLockUi && rareLocked(group);
@@ -3894,6 +3906,18 @@
     openModal('일반 피크민이 없어요', body, {okLabel: '입력', cancelLabel: '입력 취소', onSubmit: onAdd,
       midLabel: '초기 설정', onMid: startSetup});
   }
+  // 초기 설정의 "전체 +1": 데코 하나의 색(색상 필터 중이면 보이는 색)을 모두 1마리씩 늘린다.
+  // 같은 틱의 저장은 묶이므로 되돌리기 한 번에 함께 취소된다.
+  document.getElementById('main').addEventListener('click', function(e){
+    var btn = e.target.closest('.allPlusBtn');
+    if(!btn || !setupMode) return;
+    var found = findItemAndList(btn.closest('.item').getAttribute('data-item-id'));
+    if(!found) return;
+    itemCombos(found.item).forEach(function(cb){
+      if(colorPassesFilters(cb.color)) setCount(cb.key, getCount(cb.key) + 1);
+    });
+    render();
+  });
   document.getElementById('main').addEventListener('click', function(e){
     var minusBtn = e.target.closest('.chip-minus');
     var plusBtn = e.target.closest('.chip-plus');
@@ -3937,9 +3961,9 @@
     if(item && item.isRare && found0.kind === 'loc'){
       if(minusBtn){
         addReleasePoints(found0.group);
-      } else {
+      } else if(!setupMode){
         // 희귀 칩 +: 일반 데코가 희귀로 바뀐 것이므로 같은 이름의 일반 데코를 하나 줄인다.
-        // 이 변화 자체는 포인트를 만들지 않는다.
+        // 이 변화 자체는 포인트를 만들지 않는다. 초기 설정(옮겨 적는 중)에는 누른 칩만 올린다.
         var pair = findRarePair(item, found0.group);
         if(pair){
           var pkey = primaryComboKeyFor(pair, clickedColor);
@@ -3952,7 +3976,8 @@
 
     if(item && found0.kind === 'loc' && minusBtn){
       addReleasePoints(found0.group);
-    } else if(item && itemHasWait(item, found0.kind)){
+    } else if(item && !setupMode && itemHasWait(item, found0.kind)){
+      // 초기 설정에는 일반 피크민과 포인트를 건드리지 않는다.
       // 색상 칩을 등록하면 대기 중이던 피크민 하나가 데코로 자란 걸로 보고 대기 수를
       // 그만큼 줄인다(0 밑으로는 안 내려감 - 큰 모종으로 대기 없이 바로 데코가 된
       // 경우엔 그냥 무시됨).
@@ -3995,7 +4020,7 @@
       if(locHcEl) locHcEl.outerHTML = groupHeadcountHtml(loc, loKind);
       var gap = groupClearGap(loc);
       var lOwned = gap.owned, lTotal = gap.total, lMet=0, lGoalTotal=0;
-      visibleItems(loc).forEach(function(it){ if(it.optional) return; itemCombos(it).forEach(function(cb){
+      releasedItems(loc).forEach(function(it){ if(it.optional) return; itemCombos(it).forEach(function(cb){
         var n = getCount(cb.key);
         lMet += (n>=CATALOG.goal ? 1 : 0); lGoalTotal += 1;
       }); });
@@ -4018,7 +4043,7 @@
       Array.prototype.forEach.call(locEl.querySelectorAll('.loc-almost'), function(el){ el.remove(); });
       if(loKind === 'loc' && gap.missing){
         var wrap = document.createElement('div');
-        wrap.innerHTML = almostBannerHtml(gap.missing);
+        wrap.innerHTML = almostBannerHtml(gap.missing, gap.locked);
         locEl.insertBefore(wrap.firstChild.cloneNode(true), locEl.querySelector('.items'));
         locEl.querySelector('summary').insertBefore(wrap.firstChild, locEl.querySelector('.loc-progress'));
       }
@@ -4848,6 +4873,7 @@
   function isGuideOff(){ try{ return localStorage.getItem(GUIDE_OFF_KEY) === '1'; }catch(e){ return false; } }
   var SETUP_TIPS = [
     ['칩 누르기', '누를 때마다 1마리씩 늘고, <b>−</b>로 줄여요.'],
+    ['전체 +1', '아이템 오른쪽 위의 <b>전체 +1</b>을 누르면 모든 색이 1마리씩 늘어요.'],
     ['칩 길게 누르기', '여러 마리를 숫자로 한 번에 입력해요. 지금은 0마리여도 모은 적이 있으면 <b>수집함</b>을 체크해요.'],
     ['일반 피크민', '아직 데코를 안 입은 피크민은 아이템 오른쪽 위의 <b>🥚</b> 버튼에 입력해요.'],
     ['희귀 해금', '일반 데코를 모두 모으면 자동으로 열려요. 게임에서 이미 해금했다면 카드를 펼쳐 <b>이미 해금했어요</b>를 눌러요.'],
@@ -4891,7 +4917,7 @@
   var helpPanel = document.getElementById('helpPanel'), helpBody = document.getElementById('helpBody');
   // 도움말 창 안에서 도움말과 업데이트 기록(업데이트.md)을 바꿔 본다
   var logBody = document.getElementById('logBody');
-  // "업데이트 소식 보지 않기": 업데이트 안내 창에서 켜고, 업데이트 기록 창에서 다시 끌 수 있다
+  // "업데이트 소식 보지 않기": 업데이트 안내 창에서 켜고, 설정 창에서 다시 끌 수 있다
   var NOTICE_OFF_KEY = 'pikminDecoNoUpdateNotice' + KEY_SUFFIX;
   function isNoticeOff(){ try{ return localStorage.getItem(NOTICE_OFF_KEY) === '1'; }catch(e){ return false; } }
   function noticeOffHtml(){
@@ -4904,9 +4930,7 @@
   function showLog(on){
     if(on && !logBody.firstChild){
       logBody.appendChild(document.getElementById('changelog-content').content.cloneNode(true));
-      logBody.insertAdjacentHTML('afterbegin', noticeOffHtml());
     }
-    if(on) logBody.querySelector('.noticeOff').checked = isNoticeOff();
     logBody.hidden = !on;
     helpBody.hidden = on;
     document.getElementById('helpTitle').textContent = on ? '업데이트 기록' : '도움말';
@@ -5138,11 +5162,11 @@
   }
   function groupStatus(group){
     var gap = groupClearGap(group), met = 0, goalTotal = 0;
-    visibleItems(group).forEach(function(it){
+    releasedItems(group).forEach(function(it){
       if(it.optional) return;
       itemCombos(it).forEach(function(cb){ goalTotal += 1; if(getCount(cb.key) >= CATALOG.goal) met += 1; });
     });
-    return {owned:gap.owned, total:gap.total, pct:gap.total ? gap.owned / gap.total : 0,
+    return {owned:gap.owned, total:gap.total, remaining:gap.remaining, pct:gap.total ? gap.owned / gap.total : 0,
       complete:gap.total > 0 && gap.owned >= gap.total, goal:goalTotal > 0 && met >= goalTotal};
   }
   function ringHtml(pct, color){
@@ -5384,6 +5408,7 @@
     }catch(e){ return; }
     if(!returning || isNoticeOff() || list.children.length < 2) return;
     openModal('업데이트 안내', '<div class="help-body home-guide">' + list.outerHTML + '</div>' + noticeOffHtml(), {
+      note: '버전 ' + APP_VERSION,
       onSubmit: function(){},
       afterOpen: function(){ document.getElementById('mCancel').style.display = 'none'; }
     });
