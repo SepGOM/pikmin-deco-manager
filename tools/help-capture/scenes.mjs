@@ -55,6 +55,7 @@ export const seedJs = `(() => {
   localStorage.setItem('pikminDecoWait_v1', JSON.stringify(wait));
   localStorage.setItem('pikminDecoSetupAsked', '1');
   localStorage.setItem('pikminDecoSetupGuideOff_v1', '1');
+  localStorage.setItem('pikminDecoNoUpdateNotice', '1');
   localStorage.setItem('pikminDecoBackup_v1', JSON.stringify({since: now, last: now}));
   localStorage.setItem('pikminDecoTheme_v1', 'light');
   return Object.keys(state).length;
@@ -98,7 +99,7 @@ const card = (id) => `document.querySelector('#main details.loc[data-group-id="$
 const Q = (s) => `document.querySelector(${JSON.stringify(s)})`;
 const M = markLib + `(() => { const st = document.createElement('style'); st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.head.appendChild(st); })();`;
 const later = (ms, body) => `new Promise(r => setTimeout(() => { ${body} }, ${ms}))`;
-const SETUP_ONLY_LOCK = `${Q('#setupBtn')}.click(); (() => { const st = document.createElement('style'); st.textContent = '#main details.loc .item{display:none!important}'; document.head.appendChild(st); })();`;
+const SETUP_ONLY_LOCK = `${Q('#settingsBtn')}.click(); ${Q('[data-act=setup]')}.click(); (() => { const st = document.createElement('style'); st.textContent = '#main details.loc .item{display:none!important}'; document.head.appendChild(st); })();`;
 
 // 그림 속 빨간 번호는 도움말.md의 표 번호(①…)나 단계 번호(1. 2. …)와 같아야 한다.
 // 번호가 없는 곳은 테두리만 그린다(__mark(el, null)).
@@ -119,13 +120,13 @@ export const shots = [
     const chips = it.querySelectorAll('.chip');
     __mark(chips[0], 1, {pad:3}); __mark(chips[1], 2, {pad:3, side:'tr'}); __mark(chips[2], 3, {pad:3, side:'tr'}); __mark(chips[3], 4, {pad:3});
     return __rect([it], 6); })()` },
-  // 5. 마릿수 입력하기: 단계 2(입력), 3(저장)
+  // 5. 마릿수 입력하기: 단계 2(칩), 3(닫기)
   { name: 'wait', setup: M + ONLY(['3']) + OPEN('3') + `(() => {
     ${card('3')}.querySelector('.item .waitItemBtn').click();
     return ` + later(300, `
       const m = document.querySelector('#modalRoot .modal');
-      __mark(m.querySelector('.waiting-grid'), 2, {pad:4, radius:14});
-      __mark([...m.querySelectorAll('button')].find(b => b.textContent.trim() === '저장'), 3, {pad:3, radius:14, side:'tr'});
+      __mark(m.querySelector('.egg-chips'), 2, {pad:10, radius:14});
+      __mark([...m.querySelectorAll('button')].find(b => b.id === 'mOk'), 3, {pad:3, radius:14, side:'tr'});
       const b = m.getBoundingClientRect();
       r({x:0, y:b.top, width:innerWidth, height:innerHeight - b.top});`) + `; })()` },
   // 6. 완료까지 N종: 번호 없음
@@ -149,12 +150,14 @@ export const shots = [
     __mark(c.querySelector('.rare-box'), null, {pad:2, radius:14});
     return __rect([c.querySelector('summary'), c.querySelector('.item')], 8); })()` },
   // 2. 희귀 해금 표시하기: 단계 3(이미 해금했어요)
-  { name: 'setup', height: 1400, setup: M + SETUP_ONLY_LOCK + ONLY(['2']) + OPEN('2') + later(500, `
+  { name: 'setup', height: 1400, setup: M + SETUP_ONLY_LOCK + ONLY(['2']) + later(500, `
+    ${card('2')}.open = true;
     const a = ${card('2')};
     __mark(a.querySelector('.rareUnlockBtn'), 3, {pad:2, radius:12});
     r(__rect([a], 8));`) },
   // 7. 희귀 선물상자: 초기 설정의 상자 칸에 테두리
-  { name: 'setup-box', height: 1400, setup: M + SETUP_ONLY_LOCK + ONLY(['1']) + OPEN('1') + later(500, `
+  { name: 'setup-box', height: 1400, setup: M + SETUP_ONLY_LOCK + ONLY(['1']) + later(500, `
+    ${card('1')}.open = true;
     const b = ${card('1')};
     __mark(b.querySelector('.rareBoxEdit'), null, {pad:3, radius:10});
     r(__rect([b], 8));`) },
@@ -176,4 +179,25 @@ export const shots = [
       const parts = [d2.querySelector('summary')]; if (ev2) parts.push(ev2.closest('details.loc').querySelector('summary'));
       r(__rect(parts, 10));
     }, 400);`) },
+  // 12. 설정 창: 번호 없음
+  { name: 'settings', height: 1400, setup: M + `${Q('#settingsBtn')}.click();` + later(300, `
+    document.querySelectorAll('#settingsBox .noticeOff, #settingsBox .guideOff').forEach(x => x.checked = false); // 처음 상태로 보인다
+    const b = document.querySelector('#modalRoot .modal').getBoundingClientRect();
+    r({x:0, y:b.top, width:innerWidth, height:innerHeight - b.top});`) },
+  // 11. 부계정: 단계 1(부계정 사용), 2(+ 부계정 추가), 3(전환).
+  // 계정 설정이 저장돼 뒤 장면에 남으므로 맨 끝에 둔다
+  { name: 'account', height: 1400, setup: M + `${Q('#settingsBtn')}.click();` + later(300, `
+    const box = document.querySelector('#settingsBox');
+    box.querySelector('.multiToggle').click();
+    ['새싹', '열매'].forEach((name, i) => {
+      const input = box.querySelectorAll('.accName')[i];
+      input.value = name;
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+    const sec = box.querySelector('.set-sec');
+    __mark(sec.querySelector('.multiToggle').closest('label'), 1, {pad:3, radius:8, side:'tr'});
+    __mark(sec.querySelector('[data-act=add]'), 2, {pad:3, radius:12, side:'tr'});
+    __mark(sec.querySelector('[data-act=switch]:not([disabled])'), 3, {pad:3, radius:12});
+    const m = document.querySelector('#modalRoot .modal').getBoundingClientRect(), s = sec.getBoundingClientRect();
+    r({x:0, y:m.top, width:innerWidth, height:s.bottom - m.top + 8});`) },
 ];

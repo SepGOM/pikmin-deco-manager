@@ -20,7 +20,7 @@ const only = process.argv.slice(2);
 
 // 1) 임시 폴더에 유저용 화면 만들기(원본 폴더는 건드리지 않는다)
 const work = mkdtempSync(join(tmpdir(), 'help-capture-'));
-for (const p of ['index_beta.html', 'build.py', '도움말.md', 'assets/icons/original_v2', 'assets/help'])
+for (const p of ['index_beta.html', 'build.py', '도움말.md', '업데이트.md', 'assets/icons/material', 'assets/icons/app', 'assets/help'])
   cpSync(join(ROOT, p), join(work, p), { recursive: true });
 execFileSync('python3', ['build.py'], { cwd: work, stdio: 'ignore' });
 const PAGE = pathToFileURL(join(work, 'docs', 'index.html')).href;

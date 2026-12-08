@@ -14,9 +14,9 @@ MERGED_ITEMS에 옮길 규칙을 추가해야 한다.
 앱 안의 도움말은 도움말.md를 고치면 만들 때마다 자동으로 반영된다.
 도움말 그림은 assets/help/에 두고 도움말.md에 한 줄로 ![설명](assets/help/파일.webp)처럼 쓴다.
 배포할 때 docs/assets/help/로 복사된다.
-앱의 업데이트 기록은 업데이트.md에서 가져오며, 맨 위 날짜가 앱에 보이는 버전이 된다.
-새로 배포할 때는 맨 위에 "## 날짜" 항목을 추가하고, 지난 항목은 지우거나 고치지 않는다.
-같은 날 다시 배포할 때도 번호를 붙여 따로 추가한다: "## 2026-12-08 (2)" -> "## 2026-12-08 (3)".
+앱의 업데이트 기록은 업데이트.md에서 가져오며, 맨 위 제목이 앱에 보이는 버전이 된다.
+새로 배포할 때는 맨 위에 "## 날짜 시:분:초" 항목(예: "## 2026-12-09 14:30:00")을 추가하고,
+지난 항목은 지우거나 고치지 않는다.
 """
 import base64
 import html
@@ -199,9 +199,10 @@ def main():
     if found != 1:
         sys.exit('원본에서 도움말 자리를 찾지 못했어요.')
     log = CHANGELOG.read_text(encoding='utf-8')
-    latest = re.search(r'^## (\d{4}-\d{2}-\d{2}(?: \(\d+\))?)$', log, re.M)
-    if not latest:
-        sys.exit('업데이트.md에 "## 2026-01-01" 형식의 날짜 항목이 없어요.')
+    # 맨 위 항목이 형식에 어긋나면 지난 항목이 버전이 되므로, 첫 "## " 줄을 검사한다
+    latest = re.search(r'^## (.*)$', log, re.M)
+    if not latest or not re.fullmatch(r'\d{4}-\d{2}-\d{2} (\d{2}:\d{2}:\d{2}|\(\d+\))', latest.group(1)):
+        sys.exit('업데이트.md 맨 위 항목은 "## 2026-01-01 09:30:00" 형식이어야 해요.')
     entries = '\n' + help_to_html(log) + '\n'
     source, found = CHANGELOG_RE.subn(lambda m: m.group(1) + entries + m.group(3), source)
     if found != 1:
