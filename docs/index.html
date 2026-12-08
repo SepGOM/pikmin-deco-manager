@@ -612,6 +612,8 @@
   .modal .actions{display:flex;gap:8px;margin-top:16px;}
   .modal .actions button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);
     background:var(--bg);color:var(--text);font-size:13.5px;font-weight:600;}
+  .modal .actions button.on{border-color:var(--accent);color:var(--accent);}
+  .modal .home-guide{flex:none;max-height:44vh;margin-top:10px;padding:0 2px;}
   .modal .actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
   .modal .actions button.danger{background:var(--danger);border-color:var(--danger);color:#fff;}
 </style>
@@ -732,8 +734,8 @@
   </div>
 </div>
 <template id="changelog-content">
-<h2 class="help-toc-title">2026-12-08</h2>
-<ul><li>사용성을 개선하고 사소한 버그를 수정했습니다.</li></ul>
+<h2 class="help-toc-title">2026-12-08 (2)</h2>
+<ul><li>홈 화면 추가 안내와 초기 설정 바로가기를 추가했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 </template>
 <template id="help-content">
 <p><b>데코 도감</b>은 보유한 데코 피크민을 기록하고, 아직 모으지 못한 종류를 확인할 수 있는 비공식 팬 도구입니다.</p>
@@ -742,7 +744,7 @@
 <h2 id="help-1">1. 시작하기</h2>
 <ol><li>전달받은 링크를 <b>Safari</b> 또는 <b>Chrome</b>에서 열어 주세요. 카카오톡 등 메신저 안의 화면에서는 기록이 따로 저장되므로, 브라우저로 열어 주세요.</li><li><b>위치별</b> 또는 <b>스페셜</b> 탭에서 카테고리를 눌러 펼쳐 주세요.</li><li>보유한 색상의 칩을 누르면 마릿수가 기록됩니다.</li></ol>
 <h3>홈 화면에 추가하기 (휴대폰, 태블릿)</h3>
-<p>홈 화면에 추가하면 앱처럼 열 수 있습니다. <b>기록을 입력하기 전에 먼저 추가해 주세요.</b></p>
+<p>홈 화면에 추가하면 앱처럼 열 수 있습니다. <b>기록을 입력하기 전에 먼저 추가해 주세요.</b> 휴대폰이나 태블릿에서 처음 열면 이 방법을 안내하는 창이 나타납니다.</p>
 <p><b>iPhone, iPad (Safari)</b></p>
 <ol><li>아래쪽의 <b>공유</b> 버튼을 누릅니다. 보이지 않으면 주소창 옆의 <b>···</b> 버튼을 누른 뒤 <b>공유</b>를 누릅니다.</li><li><b>홈 화면에 추가</b>를 누릅니다.</li></ol>
 <figure class="help-fig"><img src="assets/help/home-ios.webp" alt="iPhone Safari에서 홈 화면에 추가하기" loading="lazy" decoding="async" width="382"><figcaption>iPhone Safari에서 홈 화면에 추가하기</figcaption></figure>
@@ -851,7 +853,7 @@
 <p>백업한 적이 없으면 3일 뒤, 백업한 지 14일이 지나면 상단에 알림이 나타납니다. <b>백업하기</b>를 누르면 백업 파일이 저장됩니다. <b>나중에</b>를 누르면 3일 동안 숨깁니다.</p>
 <p>백업 파일은 <b>파일</b> 앱이나 클라우드 저장소처럼 따로 보관해 주세요.</p>
 <h3>업데이트</h3>
-<p>새 버전은 같은 링크에 자동으로 반영되며, 기록은 그대로 유지됩니다. 바뀐 내용이 보이지 않으면 앱을 완전히 닫았다가 다시 열어 주세요. 사용 중인 버전은 도움말 맨 아래에서 확인할 수 있고, 그 옆의 <b>업데이트 기록</b>을 누르면 바뀐 내용을 볼 수 있습니다.</p>
+<p>새 버전은 같은 링크에 자동으로 반영되며, 기록은 그대로 유지됩니다. 바뀐 내용이 보이지 않으면 앱을 완전히 닫았다가 다시 열어 주세요. 사용 중인 버전은 도움말 맨 아래에서 확인할 수 있고, 그 옆의 <b>업데이트 기록</b>을 누르면 바뀐 내용을 볼 수 있습니다. 새로 추가된 내용이 있는 업데이트는 앱을 처음 열 때 안내 창으로 한 번 알려 드립니다.</p>
 <h3>다른 기기에서 이어서 사용하기</h3>
 <p>기록은 기기 간에 자동으로 동기화되지 않습니다. 사용하던 기기에서 <b>내보내기</b>한 파일을 다른 기기에서 <b>가져오기</b> 해 주세요.</p>
 <h2 id="help-12">12. 화면 설정과 단축키</h2>
@@ -866,7 +868,7 @@
 <details class="faq"><summary>Q. 0마리인데 초록 테두리가 남아 있습니다.</summary><p>수집 기록이 남아 있는 상태입니다. 잘못 표시한 것이라면 칩을 길게 눌러 <b>수집함</b>을 해제해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 데코가 보이지 않습니다.</summary><p>아직 해금되지 않은 상태입니다. <a href="#" data-goto="7">해금 조건</a>을 확인하거나, 게임에서 이미 해금했다면 <b>초기 설정</b>에서 표시해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 데코를 입력했더니 일반 데코가 줄었습니다.</summary><p>일반 데코가 희귀 데코로 바뀐 것으로 처리하기 때문입니다. 의도한 입력이 아니라면 <b>되돌리기</b>를 눌러 주세요.</p></details>
-<details class="faq"><summary>Q. 칩을 눌렀더니 "일반 피크민이 없어요" 창이 뜹니다.</summary><p>같은 색의 일반 피크민이 기록되어 있지 않을 때 잘못 누른 것인지 확인하는 창입니다. 잘못 눌렀다면 <b>입력 취소</b>를, 큰 모종처럼 일반 피크민을 거치지 않고 바로 데코가 되었다면 <b>입력</b>을 눌러 주세요. 일반 피크민을 <b>🥚</b> 버튼으로 미리 입력해 두면 창이 뜨지 않습니다.</p></details>
+<details class="faq"><summary>Q. 칩을 눌렀더니 "일반 피크민이 없어요" 창이 뜹니다.</summary><p>같은 색의 일반 피크민이 기록되어 있지 않을 때 잘못 누른 것인지 확인하는 창입니다. 잘못 눌렀다면 <b>입력 취소</b>를, 큰 모종처럼 일반 피크민을 거치지 않고 바로 데코가 되었다면 <b>입력</b>을 눌러 주세요. 일반 피크민을 <b>🥚</b> 버튼으로 미리 입력해 두면 창이 뜨지 않습니다. 가지고 있던 피크민을 옮겨 적거나 기록을 고치는 중이라면 창의 <b>초기 설정</b>을 눌러 주세요. 초기 설정 중에는 이 창이 뜨지 않습니다.</p></details>
 <details class="faq"><summary>Q. 희귀 데코를 입력할 수 없다는 창이 뜹니다.</summary><p>열지 않은 <a href="#" data-goto="7">희귀 선물상자</a>가 없기 때문입니다. 게임에서 희귀 레벨이 올랐다면 카테고리 제목 옆의 🎁 Lv 표시를 눌러 레벨을 맞춰 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적는 경우에는 <b>초기 설정</b>에서 입력해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 해금을 잘못 눌렀습니다.</summary><p>바로 <b>되돌리기</b>를 누르거나, <a href="#" data-goto="2">초기 설정</a>에서 해당 카테고리의 <b>해금 취소</b>를 눌러 주세요.</p></details>
 <details class="faq"><summary>Q. 도움말과 초기 설정 버튼이 보이지 않습니다.</summary><p>휴대폰에서 상단이 접힌 상태일 수 있습니다. <b>접기</b> 버튼을 누르거나 맨 위에서 화면을 아래로 당겨 주세요.</p></details>
@@ -884,7 +886,7 @@
   //   beta: 개발용 사본 / admin: 구성 편집과 관리자 고정 / user: 배포용(구성 고정, 편집 없음)
   var APP_MODE = 'user';
   // 아래 두 값은 build.py가 만들 때 채운다
-  var APP_VERSION = '2026-12-08';
+  var APP_VERSION = '2026-12-08 (2)';
   var FEEDBACK_URL = "https://forms.gle/fq5nugGGC56oWCoC9";
   var IS_USER = APP_MODE === 'user';
   // 유저용은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 나머지는 따로 저장하며,
@@ -1786,14 +1788,22 @@
         (opts.danger && !opts.delMiddle ? delBtn : '') +
         '<button id="mCancel">' + (opts.cancelLabel||'취소') + '</button>' +
         (opts.danger && opts.delMiddle ? delBtn : '') +
+        (opts.midLabel ? '<button id="mMid">' + opts.midLabel + '</button>' : '') +
         '<button id="mOk" class="primary">' + (opts.okLabel||'확인') + '</button>' +
       '</div></div></div>';
     document.getElementById('ovl').addEventListener('click', function(e){ if(e.target.id==='ovl') closeModal(); });
-    document.getElementById('mCancel').addEventListener('click', closeModal);
+    document.getElementById('mCancel').addEventListener('click', function(){
+      if(opts.onCancel && opts.onCancel() === false) return; // false면 창을 둔다
+      closeModal();
+    });
     document.getElementById('mOk').addEventListener('click', function(){
       if(opts.onSubmit) { var ok = opts.onSubmit(); if(ok !== false) closeModal(); }
     });
     if(opts.afterOpen) opts.afterOpen();
+    if(opts.midLabel) document.getElementById('mMid').addEventListener('click', function(){
+      if(!opts.midKeeps) closeModal();
+      opts.onMid();
+    });
     if(opts.danger){
       document.getElementById('mDel').addEventListener('click', function(){
         if(opts.onDelete && opts.onDelete() === false) return; // 확인에서 취소하면 창을 둔다
@@ -3603,8 +3613,11 @@
   var noWaitOkKey = null; // 확인 창에서 "입력"을 고른 칩은 한 번 그냥 통과시킨다
   function showNoWaitPopup(item, color, onAdd){
     var body = '<div class="waiting-hint"><b>' + esc(item.name) + ' · ' + esc(color) + '</b> 일반 피크민이 없어요.' +
-      '<br><br>잘못 눌렀다면 취소하세요. 큰 모종처럼 바로 데코가 된 경우라면 입력하면 돼요.</div>';
-    openModal('일반 피크민이 없어요', body, {okLabel: '입력', cancelLabel: '입력 취소', onSubmit: onAdd});
+      '<br><br>잘못 눌렀다면 취소하세요. 큰 모종처럼 바로 데코가 된 경우라면 입력하면 돼요.' +
+      '<br><br>가지고 있던 피크민을 옮겨 적거나 기록을 고치는 중이라면 <b>초기 설정</b>을 켜세요. 켜져 있는 동안에는 이 창이 뜨지 않아요.</div>';
+    // 가운데 "초기 설정"은 켜기만 하고 누른 칩은 올리지 않는다
+    openModal('일반 피크민이 없어요', body, {okLabel: '입력', cancelLabel: '입력 취소', onSubmit: onAdd,
+      midLabel: '초기 설정', onMid: startSetup});
   }
   document.getElementById('main').addEventListener('click', function(e){
     var minusBtn = e.target.closest('.chip-minus');
@@ -4788,21 +4801,76 @@
   updateBackupBar();
 
   // 기록이 하나도 없는 첫 방문에는 초기 설정을 한 번 안내한다
+  // 홈 화면에 추가하는 방법. 설명과 그림은 도움말(도움말.md)의 것을 그대로 가져온다
+  var HOME_GUIDES = {android: ['home-chrome', 'home-samsung'], ios: ['home-ios']};
+  function homeGuideHtml(os){
+    var help = document.getElementById('help-content').content;
+    var html = HOME_GUIDES[os].map(function(name){
+      var img = help.querySelector('img[src*="' + name + '"]');
+      if(!img) return '';
+      var steps = img.closest('figure').previousElementSibling, title = steps.previousElementSibling;
+      return title.outerHTML + steps.outerHTML + '<figure class="help-fig">' + img.outerHTML + '</figure>';
+    }).join('');
+    return html + (os === 'ios' ? '<div class="note">추가한 뒤에는 <b>홈 화면 아이콘으로만</b> 열어 주세요. Safari와 기록이 따로 저장돼요.</div>' : '');
+  }
+  function openHomeGuide(next){
+    function show(os, btnId){
+      return function(){
+        var box = document.getElementById('homeGuide');
+        box.innerHTML = homeGuideHtml(os);
+        box.hidden = false;
+        box.scrollTop = 0;
+        ['mCancel','mMid'].forEach(function(id){ document.getElementById(id).classList.toggle('on', id === btnId); });
+        return false;
+      };
+    }
+    openModal('홈 화면에 추가해 주세요', '<div class="waiting-hint">바로가기를 만들면 앱처럼 열 수 있어요. <b>기록을 입력하기 전에</b> 먼저 추가해 주세요. ' +
+      '쓰는 기기를 누르면 방법이 보여요.</div><div class="help-body home-guide" id="homeGuide" hidden></div>', {
+      cancelLabel: '안드로이드', midLabel: '아이폰', okLabel: '시작하기',
+      onCancel: show('android', 'mCancel'), onMid: show('ios', 'mMid'), midKeeps: true,
+      onSubmit: function(){ setTimeout(next, 0); } // 이 창이 닫힌 뒤에 다음 창을 연다
+    });
+  }
+  // 업데이트 안내: 최신 기록에 마무리 문구 말고도 알릴 내용이 있을 때(두 줄 이상) 처음 한 번만 띄운다.
+  // 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
+  function showUpdateNotice(returning){
+    var log = document.getElementById('changelog-content').content;
+    var title = log.querySelector('h2'), list = log.querySelector('ul');
+    if(!title || !list) return;
+    var key = 'pikminDecoSeenUpdate' + KEY_SUFFIX;
+    try{
+      if(localStorage.getItem(key) === title.textContent) return;
+      localStorage.setItem(key, title.textContent);
+    }catch(e){ return; }
+    if(!returning || list.children.length < 2) return;
+    openModal('업데이트 안내', '<div class="help-body home-guide">' + list.outerHTML + '</div>', {
+      onSubmit: function(){},
+      afterOpen: function(){ document.getElementById('mCancel').style.display = 'none'; }
+    });
+  }
   (function(){
     var key = 'pikminDecoSetupAsked' + KEY_SUFFIX;
-    try{
-      if(localStorage.getItem(key)) return;
-      localStorage.setItem(key, '1');
-    }catch(e){ return; }
+    function markAsked(){ try{ localStorage.setItem(key, '1'); }catch(e){} }
+    var asked;
+    try{ asked = localStorage.getItem(key); }catch(e){ return; }
     var hasRecord = Object.keys(waitState).length || Object.keys(state).some(function(k){
       return k.indexOf('migrated::') !== 0 && k.indexOf('pin::') !== 0;
     });
-    if(hasRecord) return;
-    openModal('처음 오셨나요?', '<div class="waiting-hint">게임에서 이미 획득한 피크민이 있다면 초기 설정에서 입력해 주세요. 희귀 해금 표시도 여기에서 해요. ' +
-      '나중에 상단의 "초기 설정" 버튼으로도 할 수 있어요.</div>', {
-      okLabel: '초기 설정 시작', cancelLabel: '나중에',
-      onSubmit: function(){ startSetup(); }
-    });
+    var returning = !!(asked || hasRecord);
+    showUpdateNotice(returning);
+    if(returning){ markAsked(); return; }
+    function askSetup(){
+      markAsked();
+      openModal('처음 오셨나요?', '<div class="waiting-hint">게임에서 이미 획득한 피크민이 있다면 초기 설정에서 입력해 주세요. 희귀 해금 표시도 여기에서 해요. ' +
+        '나중에 상단의 "초기 설정" 버튼으로도 할 수 있어요.</div>', {
+        okLabel: '초기 설정 시작', cancelLabel: '나중에',
+        onSubmit: function(){ startSetup(); }
+      });
+    }
+    // 휴대폰·태블릿 브라우저에서는 홈 화면 추가부터 알린다(홈 화면 앱으로 열었으면 건너뛴다).
+    // 안드로이드는 홈 화면 앱과 브라우저가 저장소를 같이 쓰므로, "시작하기"를 누르기 전에는 본 것으로 치지 않는다.
+    var installed = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+    if(window.matchMedia('(pointer:coarse)').matches && !installed) openHomeGuide(askSetup); else askSetup();
   })();
 })();
 </script>
