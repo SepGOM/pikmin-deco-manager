@@ -13,7 +13,7 @@
     --radius:14px; --modal-bg:#ffffff; --overlay:rgba(20,18,12,.45);
     color-scheme:light;
   }
-  /* 화면 모드는 상단 버튼으로 고른다(라이트 / 다크 / 자동=기기 설정 따라감) */
+  /* 화면 모드는 상단 버튼이나 설정에서 고른다(라이트 / 다크 / 자동=기기 설정 따라감) */
   :root[data-theme="dark"]{
     --bg:#1b1a17; --bg-elev:#252420; --text:#efece3; --text-dim:#a39c8c;
     --border:#3a372f; --accent:#4cbf76; --accent-dim:#1f3a2a; --met:#e0b64a; --pin:#5b9dff; --admin:#ff9a45;
@@ -39,6 +39,8 @@
   .credit p{margin:0;}
   .credit a{color:inherit;}
   .head-btns{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+  /* 접어 둔 채 맨 위에서 당길 때 안드로이드 크롬의 '당겨서 새로고침'이 끼어들어 상단이 안 펼쳐지는 것을 막는다 */
+  html.fold-hold{overscroll-behavior-y:contain;}
   #editToggle{border:1px solid var(--border);background:var(--bg-elev);color:var(--text-dim);
     border-radius:9px;padding:5px 9px;font-size:12px;font-weight:600;}
   #editToggle.on{background:var(--met);border-color:var(--met);color:#fff;}
@@ -52,7 +54,13 @@
   .app-name{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap;}
   .mode-tag{font-size:10px;font-weight:600;color:var(--text-dim);}
   .sub-line{display:flex;align-items:baseline;gap:5px;line-height:1.3;white-space:nowrap;}
-  #accountLine{font-size:10px;font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums;}
+  #accountLine{display:flex;align-items:baseline;gap:4px;font-size:10px;font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums;}
+  /* 닉네임이 길어도 줄바꿈이 안 생기게 줄이고, 좁은 폰에서 부계정 버튼까지 있으면 날짜의 연도를 뺀다 */
+  #accountLine .al-name{max-width:60px;overflow:hidden;text-overflow:ellipsis;}
+  @media (max-width:400px){
+    header:has(#accountBtn:not([hidden])) #accountLine .yr{display:none;}
+    header:has(#accountBtn:not([hidden])) #accountLine .al-name{max-width:54px;}
+  }
   #accountLine .need{color:var(--danger);}
   #accountLine:empty{display:none;}
   .round-btn{width:32px;height:32px;flex-shrink:0;padding:0;border-radius:50%;border:1px solid var(--border);
@@ -688,7 +696,7 @@
   <div class="fold"><div>
   <h1>
     <span class="title"><img class="app-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2Ij48cmVjdCB4PSIxMSIgeT0iNjMiIHdpZHRoPSI3NCIgaGVpZ2h0PSIzMCIgcng9IjgiIGZpbGw9IiMyZjVkM2EiLz48cmVjdCB4PSIyNCIgeT0iNzYiIHdpZHRoPSI1NyIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNmZmY4ZTYiLz48cGF0aCBkPSJNMjggODJoNDkiIHN0cm9rZT0iI2Q4Y2ZiNCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMTUiIHk9IjY3IiB3aWR0aD0iNjYiIGhlaWdodD0iNyIgcng9IjMiIGZpbGw9IiM0Y2E4NWEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NiA2NSkgc2NhbGUoMC45KSI+PHBhdGggZD0iTS0xOSAwQy0xOS0xMS0xMi0xNC03LTE3Qy0zLTIwLTMtMjYtMi41LTM0Qy0yLTQyLTEtNDcgMS01Mkw3LTUxQzUtNDUgNC41MDAtNDAgNC41MDAtMzNDNC41MDAtMjUgNC0yMCA4LTE3QzEzLTE0IDE5LTExIDE5IDBDMTIgNS0xMiA1LTE5IDBaIiBmaWxsPSIjZTg0MDJjIiBzdHJva2U9IiM4ZjI0MTgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTS0xMi01Qy0xMC05LTctMTEtNC0xMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5YTg2IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyIDIxKSBzY2FsZSgxLjA1KSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMmY1ZDNhIiBzdHJva2Utd2lkdGg9IjMiPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48ZWxsaXBzZSBjeD0iMCIgY3k9Ii04LjUiIHJ4PSI2LjIiIHJ5PSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48ZWxsaXBzZSBjeD0iMCIgY3k9Ii04LjUiIHJ4PSI2LjIiIHJ5PSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIi8+PC9nPjxjaXJjbGUgcj0iNS41IiBmaWxsPSIjZjZiODFmIi8+PC9nPjwvc3ZnPgo=" alt="" width="40" height="40"><span class="title-text"><span class="app-name">데코 도감</span><span class="sub-line"><small class="mode-tag">베타</small><small id="accountLine"></small></span></span></span>
-    <span class="head-btns"><button type="button" class="round-btn" id="accountBtn" title="계정 전환" aria-label="계정 전환" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button><button type="button" id="helpBtn" title="도움말" aria-label="도움말"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.45-1.5 1.2-1.5 2.2v.4"/><path d="M12 18.5h.01"/></svg></button><button type="button" class="round-btn" id="settingsBtn" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.8"/></svg></button><button id="editToggle">편집</button></span>
+    <span class="head-btns"><button type="button" class="round-btn" id="accountBtn" title="계정 전환" aria-label="계정 전환" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button><button type="button" class="round-btn" id="themeToggle"></button><button type="button" id="helpBtn" title="도움말" aria-label="도움말"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.45-1.5 1.2-1.5 2.2v.4"/><path d="M12 18.5h.01"/></svg></button><button type="button" class="round-btn" id="settingsBtn" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.8"/></svg></button><button id="editToggle">편집</button></span>
   </h1>
   </div></div>
   <div class="overview">
@@ -791,6 +799,8 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.3.2 (2026-12-09)</h2>
+<ul><li>안드로이드 기기에서 상단을 펼치는 제스처를 쓰면 화면이 새로고침되고 펼쳐지지 않던 버그를 수정했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.3.1 (2026-12-09)</h2>
 <ul><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.3.0 (2026-12-09)</h2>
@@ -848,8 +858,8 @@
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="4">데코 피크민 기록하기</a><a href="#" data-goto="5">일반 피크민 관리하기</a><a href="#" data-goto="7">희귀 데코</a></nav>
 <h2 id="help-3">3. 화면 구성</h2>
 <figure class="help-fig"><img src="assets/help/screen.webp" alt="첫 화면. 빨간 번호는 아래 표의 번호입니다." loading="lazy" decoding="async" width="300"><figcaption>첫 화면. 빨간 번호는 아래 표의 번호입니다.</figcaption></figure>
-<table><thead><tr><th>영역</th><th>내용</th></tr></thead><tbody><tr><td>① <b>종류 수집</b></td><td>전체 종류 중 한 번이라도 수집한 종류의 비율</td></tr><tr><td>① <b>5마리 달성</b></td><td>전체 종류 중 5마리 이상 보유한 종류의 비율</td></tr><tr><td>① <b>총 보유 피크민</b></td><td>데코 피크민과 일반 피크민을 합한 마릿수</td></tr><tr><td>② <b>색상 버튼</b></td><td>색상별 보유 마릿수. 누르면 해당 색상만 표시</td></tr><tr><td>③ <b>위치별</b></td><td>장소별 데코</td></tr><tr><td>③ <b>스페셜</b></td><td>이벤트 데코</td></tr><tr><td>③ <b>현황판</b></td><td>색상별 통계와 미완성 목록</td></tr><tr><td>④ <b>상단 버튼</b></td><td>도움말(?), 설정(⚙). 부계정을 사용하면 계정 전환(⇄) 버튼이 함께 표시</td></tr><tr><td>⑤ <b>클리어 예정 / 통계</b></td><td>검색창 아래 박스. 위치별 탭에서 7초마다 번갈아 보이고 옆으로 밀어도 넘어감. PC처럼 넓은 화면에서는 나란히 보임</td></tr><tr><td>⑥ <b>카테고리 현황</b></td><td>위치별 탭 오른쪽 아래의 ▦ 버튼. 모든 카테고리의 진행 상황</td></tr><tr><td>⑦ <b>하단 메뉴</b></td><td>되돌리기, 내보내기, 가져오기, 초기화</td></tr></tbody></table>
-<p>제목 아래에는 <b>닉네임</b>(설정에서 입력했거나 부계정을 쓸 때)과 <b>마지막으로 백업한 시각</b>이 표시됩니다. 백업한 뒤에 기록이 바뀌면 <b>백업 필요</b>가 나타납니다.</p>
+<table><thead><tr><th>영역</th><th>내용</th></tr></thead><tbody><tr><td>① <b>종류 수집</b></td><td>전체 종류 중 한 번이라도 수집한 종류의 비율</td></tr><tr><td>① <b>5마리 달성</b></td><td>전체 종류 중 5마리 이상 보유한 종류의 비율</td></tr><tr><td>① <b>총 보유 피크민</b></td><td>데코 피크민과 일반 피크민을 합한 마릿수</td></tr><tr><td>② <b>색상 버튼</b></td><td>색상별 보유 마릿수. 누르면 해당 색상만 표시</td></tr><tr><td>③ <b>위치별</b></td><td>장소별 데코</td></tr><tr><td>③ <b>스페셜</b></td><td>이벤트 데코</td></tr><tr><td>③ <b>현황판</b></td><td>색상별 통계와 미완성 목록</td></tr><tr><td>④ <b>상단 버튼</b></td><td>화면 모드(달·해·A), 도움말(?), 설정(⚙). 부계정을 사용하면 계정 전환(⇄) 버튼이 함께 표시</td></tr><tr><td>⑤ <b>클리어 예정 / 통계</b></td><td>검색창 아래 박스. 위치별 탭에서 7초마다 번갈아 보이고 옆으로 밀어도 넘어감. PC처럼 넓은 화면에서는 나란히 보임</td></tr><tr><td>⑥ <b>카테고리 현황</b></td><td>위치별 탭 오른쪽 아래의 ▦ 버튼. 모든 카테고리의 진행 상황</td></tr><tr><td>⑦ <b>하단 메뉴</b></td><td>되돌리기, 내보내기, 가져오기, 초기화</td></tr></tbody></table>
+<p>제목 아래에는 <b>닉네임</b>(설정에서 입력했거나 부계정을 쓸 때)과 <b>마지막으로 백업한 시각</b>이 표시됩니다. 백업한 뒤에 기록이 바뀌면 시각 대신 <b>백업 필요</b>가 나타나고, 다시 백업하면 시각으로 돌아옵니다.</p>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="10">현황판</a><a href="#" data-goto="12">화면 설정과 단축키</a></nav>
 <h2 id="help-4">4. 데코 피크민 기록하기</h2>
 <h3>칩 사용 방법</h3>
@@ -964,7 +974,7 @@
 <figure class="help-fig"><img src="assets/help/settings.webp" alt="설정 창" loading="lazy" decoding="async" width="300"><figcaption>설정 창</figcaption></figure>
 <table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td><b>계정</b></td><td>닉네임, 부계정 사용 (<a href="#" data-goto="11">부계정</a> 참고)</td></tr><tr><td><b>화면 모드</b></td><td>라이트, 다크, 자동</td></tr><tr><td><b>초기 설정</b></td><td>초기 설정 시작과 사용 안내</td></tr><tr><td><b>알림</b></td><td>업데이트 소식과 초기 설정 안내 보지 않기</td></tr><tr><td><b>정보</b></td><td>버전, 업데이트 기록, 이용 약관, 의견 보내기</td></tr><tr><td><b>전체 초기화</b></td><td>모든 계정의 기록과 설정 지우기</td></tr></tbody></table>
 <h3>화면 모드</h3>
-<p><b>설정</b>의 <b>화면 모드</b>에서 <b>라이트, 다크, 자동</b> 중에 고릅니다. 자동은 기기 설정을 따릅니다.</p>
+<p>상단의 <b>화면 모드</b> 버튼(달·해·A)을 누를 때마다 <b>라이트(달) → 다크(해) → 자동(A)</b> 순서로 바뀝니다. <b>설정</b>의 <b>화면 모드</b>에서 바로 고를 수도 있습니다. 자동은 기기 설정을 따릅니다.</p>
 <h3>상단 접기 (휴대폰)</h3>
 <p>아래로 스크롤하면 상단이 색상 버튼과 탭만 남도록 접힙니다. 다시 펼치려면 <b>접기</b> 버튼을 누르거나, 맨 위에서 화면을 <b>한 번 더 아래로 당겨</b> 주세요. 접힌 상태에서 되돌릴 내용이 있으면 왼쪽 아래에 되돌리기 버튼이 나타납니다.</p>
 <h3>키보드 단축키</h3>
@@ -991,18 +1001,18 @@
   "use strict";
   var DEFAULT_CATALOG = JSON.parse(document.getElementById('catalog-data').textContent);
   // 이 파일의 종류. build.py가 index_beta.html로 관리자용/유저용 파일을 만들 때 바꾼다.
-  //   beta: 개발용 사본 / admin: 구성 편집과 관리자 고정 / user: 배포용(구성 고정, 편집 없음)
+  //   beta: 개발용 사본(유저용과 같은 기능, 저장만 따로) / admin: 구성 편집과 관리자 고정 / user: 배포용(구성 고정, 편집 없음)
   var APP_MODE = 'beta';
   // 아래 두 값은 build.py가 만들 때 채운다
   var APP_VERSION = 'dev';
   var FEEDBACK_URL = '';
-  var IS_USER = APP_MODE === 'user';
+  // 구성 편집 같은 관리자 기능은 관리자용 파일에서만 켠다. 베타는 유저용과 똑같이 동작한다.
+  var IS_USER = APP_MODE !== 'admin';
   // 유저용은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 나머지는 따로 저장하며,
   // 처음 열 때만(해당 키가 비어 있을 때) 같은 브라우저의 원본 데이터를 복사해 온다.
-  var KEY_SUFFIX = IS_USER ? '' : '_' + APP_MODE;
+  var KEY_SUFFIX = APP_MODE === 'user' ? '' : '_' + APP_MODE;
   if(KEY_SUFFIX){
     var seedKeys = ['pikminDecoState_v2','pikminDecoWait_v1','pikminDecoDashView_v1','pikminDecoFold_v1'];
-    if(APP_MODE === 'beta') seedKeys.push('pikminDecoCatalog_v2'); // 관리자용은 파일의 구성에서 시작
     seedKeys.forEach(function(k){
       try{
         if(localStorage.getItem(k + KEY_SUFFIX) === null){
@@ -4206,22 +4216,33 @@
     });
   }
 
-  // 화면 모드: 설정에서 라이트·다크·자동(기기 설정 따라감) 중에 고르며 기기에 저장한다.
-  // 기본은 라이트. 처음 적용은 head의 theme-boot가 한다.
+  // 화면 모드: 상단 버튼을 누를 때마다 라이트 → 다크 → 자동(A, 기기 설정 따라감) 순으로 바뀌고,
+  // 설정에서도 고를 수 있다. 기기에 저장하며 기본은 라이트. 처음 적용은 head의 theme-boot가 한다.
   var THEME_KEY = 'pikminDecoTheme_v1' + KEY_SUFFIX;
+  var themeBtn = document.getElementById('themeToggle');
   var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   var themeMode = 'light';
   try { var savedTheme = localStorage.getItem(THEME_KEY); if(savedTheme === 'dark' || savedTheme === 'auto') themeMode = savedTheme; } catch(e){}
+  var MOON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var SUN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/>' +
+    '<path d="M12 2v2M12 20v2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2 12h2M20 12h2M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg>';
+  var AUTO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 19.5 12 4.5l6.5 15M8.2 14h7.6"/></svg>';
+  var THEME_NEXT = {light:'dark', dark:'auto', auto:'light'};
+  var THEME_LABEL = {light:'다크 모드로 바꾸기', dark:'자동 모드(기기 설정)로 바꾸기', auto:'자동 모드 사용 중 · 라이트 모드로 바꾸기'};
   function applyTheme(){
     var dark = themeMode === 'dark' || (themeMode === 'auto' && darkQuery.matches);
     if(dark) document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
+    themeBtn.innerHTML = themeMode === 'auto' ? AUTO_ICON : themeMode === 'dark' ? SUN_ICON : MOON_ICON;
+    themeBtn.title = THEME_LABEL[themeMode];
+    themeBtn.setAttribute('aria-label', THEME_LABEL[themeMode]);
   }
   function setTheme(mode){
     themeMode = mode;
     try { localStorage.setItem(THEME_KEY, themeMode); } catch(e){}
     applyTheme();
   }
+  themeBtn.addEventListener('click', function(){ setTheme(THEME_NEXT[themeMode]); this.blur(); });
   // 자동 모드에서는 기기 설정이 바뀌면 바로 따라간다
   if(darkQuery.addEventListener) darkQuery.addEventListener('change', applyTheme);
   else darkQuery.addListener(applyTheme);
@@ -4566,15 +4587,16 @@
     var d = new Date(time);
     function two(n){ return ('0' + n).slice(-2); }
     return d.getFullYear() + '.' + two(d.getMonth()+1) + '.' + two(d.getDate()) + ' ' +
-      two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+      two(d.getHours()) + ':' + two(d.getMinutes());
   }
-  // 제목 아래 줄: 계정 이름 • 마지막 백업 시각 • 백업 필요
+  // 제목 아래 줄: 계정 이름 • 마지막 백업 시각. 백업한 뒤 기록이 바뀌면 시각 자리에 "백업 필요"가 뜬다
   function updateAccountLine(){
-    var me = currentAccount(), parts = [];
-    if(accounts.multi || me.name) parts.push(esc(accountName(me)));
-    if(backupInfo.last) parts.push(stampText(backupInfo.last));
-    if((backupInfo.last || hasRecord()) && backupInfo.sig !== recordSignature()) parts.push('<span class="need">백업 필요</span>');
-    document.getElementById('accountLine').innerHTML = parts.join(' • ');
+    var me = currentAccount(), parts = [], right = '';
+    if(accounts.multi || me.name) parts.push('<span class="al-name">' + esc(accountName(me)) + '</span>');
+    if((backupInfo.last || hasRecord()) && backupInfo.sig !== recordSignature()) right = '<span class="need">백업 필요</span>';
+    else if(backupInfo.last) right = '<span>' + stampText(backupInfo.last).replace(/^(\d{4}\.)/, '<span class="yr">$1</span>') + '</span>';
+    if(right) parts.push(right);
+    document.getElementById('accountLine').innerHTML = parts.join('<span class="al-sep">•</span>');
   }
   function markBackup(time){
     backupInfo.last = typeof time === 'number' ? time : Date.now();
@@ -4818,9 +4840,19 @@
     hdr.classList.toggle('compact', on);
     document.body.classList.toggle('hdr-compact', on); // 하단 바와 플로팅 버튼이 따라간다
   }
+  // 접어 둔 동안만 당겨서 새로고침을 끈다. 끌 때는 당기는 손을 뗄 때까지 잠깐 기다린다.
+  var holdClassTimer = null;
+  function syncHoldClass(){
+    clearTimeout(holdClassTimer);
+    if(holdCompact()) document.documentElement.classList.add('fold-hold');
+    else holdClassTimer = setTimeout(function(){
+      if(!holdCompact()) document.documentElement.classList.remove('fold-hold');
+    }, 800);
+  }
   function syncFoldBtn(){
     foldBtn.classList.toggle('on', foldLocked);
     foldBtn.setAttribute('aria-pressed', foldLocked ? 'true' : 'false');
+    syncHoldClass();
   }
   foldBtn.addEventListener('click', function(){
     var oldPad = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
@@ -4911,7 +4943,7 @@
   }, {passive:true});
   new ResizeObserver(syncHdrHeight).observe(hdr, {box:'border-box'});
   window.addEventListener('scroll', onScroll, {passive:true});
-  compactQuery.addEventListener('change', function(){ setCompact(false); syncHdrHeight(); });
+  compactQuery.addEventListener('change', function(){ setCompact(false); syncHdrHeight(); syncHoldClass(); });
   syncFoldBtn();
   if(holdCompact()) setCompact(true);
 
