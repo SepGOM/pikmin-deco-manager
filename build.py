@@ -37,6 +37,11 @@ FEEDBACK_URL = 'https://forms.gle/fq5nugGGC56oWCoC9'  # 의견 보내기 구글 
 ANALYTICS_TOKEN = '14f18bcf3f644f60b004b5ccab84b807'
 ANALYTICS_HEAD = ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
                   'data-cf-beacon=\'{"token": "%s"}\'></script>\n' % ANALYTICS_TOKEN) if ANALYTICS_TOKEN else ''
+# 링크를 붙였을 때(카페·메신저 등) 나오는 미리보기. 이미지는 docs/og-image.png(1200x630)이고,
+# 미리보기 주소는 절대 주소여야 해서 사이트 주소를 여기에 둔다.
+SITE_URL = 'https://mybloomdeco.app/'
+SITE_TITLE = '데코 도감 · 피크민 블룸 데코 수집 관리'
+SITE_DESC = '피크민 블룸 데코 피크민의 수집 현황을 위치별로 정리하고, 클리어까지 남은 종류를 한눈에 확인해요.'
 # 웹 배포본에만 넣는 홈 화면용 설정(아이콘 PNG는 docs/에 둔다)
 WEB_HEAD = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -44,7 +49,17 @@ WEB_HEAD = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="%s">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f5f2eb">
-''' % TITLE
+<meta name="description" content="%s">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="%s">
+<meta property="og:title" content="%s">
+<meta property="og:description" content="%s">
+<meta property="og:url" content="%s">
+<meta property="og:image" content="%sog-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+''' % (TITLE, SITE_DESC, TITLE, SITE_TITLE, SITE_DESC, SITE_URL, SITE_URL)
 MANIFEST = {
     'name': TITLE, 'short_name': TITLE, 'lang': 'ko', 'start_url': './', 'scope': './',
     'display': 'standalone', 'background_color': '#f5f2eb', 'theme_color': '#f5f2eb',
