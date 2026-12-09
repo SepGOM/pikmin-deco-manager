@@ -32,6 +32,11 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SOURCE = ROOT / 'index_beta.html'
 TITLE = '데코 도감'
 FEEDBACK_URL = 'https://forms.gle/fq5nugGGC56oWCoC9'  # 의견 보내기 구글 폼 주소. 비어 있으면 버튼을 숨긴다
+# Cloudflare Web Analytics 토큰(대시보드 > Analytics & Logs > Web Analytics > 사이트 추가에서 받는다).
+# 웹 배포본(docs/index.html)에만 들어가며, 비어 있으면 아무것도 넣지 않는다. 쿠키를 쓰지 않는다.
+ANALYTICS_TOKEN = '14f18bcf3f644f60b004b5ccab84b807'
+ANALYTICS_HEAD = ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+                  'data-cf-beacon=\'{"token": "%s"}\'></script>\n' % ANALYTICS_TOKEN) if ANALYTICS_TOKEN else ''
 # 웹 배포본에만 넣는 홈 화면용 설정(아이콘 PNG는 docs/에 둔다)
 WEB_HEAD = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -231,7 +236,7 @@ def main():
         path = ROOT / name
         path.parent.mkdir(exist_ok=True)
         if mode == 'user':
-            out = replace_exact(out, '</head>', WEB_HEAD + '</head>', 1)
+            out = replace_exact(out, '</head>', WEB_HEAD + ANALYTICS_HEAD + '</head>', 1)
             (path.parent / 'manifest.webmanifest').write_text(
                 json.dumps(MANIFEST, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             (path.parent / '.nojekyll').touch()

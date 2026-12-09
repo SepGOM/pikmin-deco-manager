@@ -687,6 +687,7 @@
 <meta name="apple-mobile-web-app-title" content="데코 도감">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f5f2eb">
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "14f18bcf3f644f60b004b5ccab84b807"}'></script>
 </head>
 <body>
 
@@ -797,6 +798,8 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.3.1 (2026-12-09)</h2>
+<ul><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.3.0 (2026-12-09)</h2>
 <ul><li><b>동굴 업데이트</b>에 대응하여, 희귀 포인트 조절 버튼에 <b>−50, −200을 추가</b>했습니다.</li><li>도움말을 위키처럼 장마다 한 페이지로 바꾸고, 이전·다음·목차 이동과 바로가기를 추가했습니다.</li><li>PC 사용 안내(설치 포함)를 도움말에 추가했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.2.1 (2026-12-09)</h2>
@@ -998,7 +1001,7 @@
   //   beta: 개발용 사본 / admin: 구성 편집과 관리자 고정 / user: 배포용(구성 고정, 편집 없음)
   var APP_MODE = 'user';
   // 아래 두 값은 build.py가 만들 때 채운다
-  var APP_VERSION = '1.3.0';
+  var APP_VERSION = '1.3.1';
   var FEEDBACK_URL = "https://forms.gle/fq5nugGGC56oWCoC9";
   var IS_USER = APP_MODE === 'user';
   // 유저용은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 나머지는 따로 저장하며,
