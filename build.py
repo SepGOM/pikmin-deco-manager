@@ -156,6 +156,10 @@ def help_to_html(markdown):
         elif IMAGE_RE.match(line):
             out.append(figure_html(IMAGE_RE.match(line)))
             i += 1
+        elif line.startswith('바로가기: '):  # 장 끝의 다른 페이지 링크
+            links = ''.join(inline(x) for x in line[len('바로가기: '):].split(' · '))
+            out.append('<nav class="help-links"><b>바로가기</b>%s</nav>' % links)
+            i += 1
         elif line.startswith('### '):
             out.append('<h3>%s</h3>' % inline(line[4:]))
             i += 1
