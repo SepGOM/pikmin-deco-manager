@@ -56,6 +56,7 @@ export const seedJs = `(() => {
   localStorage.setItem('pikminDecoSetupAsked', '1');
   localStorage.setItem('pikminDecoSetupGuideOff_v1', '1');
   localStorage.setItem('pikminDecoNoUpdateNotice', '1');
+  localStorage.setItem('pikminDecoIntroSeen_v1', '1');
   localStorage.setItem('pikminDecoBackup_v1', JSON.stringify({since: now, last: now}));
   localStorage.setItem('pikminDecoTheme_v1', 'light');
   return Object.keys(state).length;
@@ -104,6 +105,29 @@ const SETUP_ONLY_LOCK = `${Q('#settingsBtn')}.click(); ${Q('[data-act=setup]')}.
 // 그림 속 빨간 번호는 도움말.md의 표 번호(①…)나 단계 번호(1. 2. …)와 같아야 한다.
 // 번호가 없는 곳은 테두리만 그린다(__mark(el, null)).
 export const shots = [
+  // 처음 실행 가이드(index_beta.html의 INTRO_SLIDES). 번호 없이 테두리만. 칩 색과 선물상자는 chips, rare를 같이 쓴다
+  { name: 'guide-tap', height: 1400, setup: M + ONLY(['3']) + OPEN('3') + `(() => {
+    const it = ${card('3')}.querySelector('.item');
+    const chip = it.querySelectorAll('.chip')[1];
+    __mark(chip, null, {pad:12, radius:16});
+    return __rect([it], 6); })()` },
+  { name: 'guide-wait', height: 1400, setup: M + ONLY(['3']) + OPEN('3') + `(() => {
+    const it = ${card('3')}.querySelector('.item');
+    __mark(it.querySelector('.waitItemBtn'), null, {pad:3, radius:12});
+    return __rect([it], 6); })()` },
+  { name: 'guide-setup', height: 1400, setup: M + SETUP_ONLY_LOCK + ONLY(['2']) + later(500, `
+    ${card('2')}.open = true;
+    const a = ${card('2')};
+    __mark(a.querySelector('.rareUnlockBtn'), null, {pad:2, radius:12});
+    r(__rect([a], 8));`) },
+  { name: 'guide-filter', setup: M + `(() => {
+    __mark(${Q('#colorSummary')}, null, {pad:2});
+    __mark(${Q('#search')}, null, {pad:2});
+    return __rect([${Q('#colorSummary')}, document.querySelector('.tabsRow'), ${Q('#search')}], 4); })()` },
+  { name: 'guide-backup', setup: M + `(() => {
+    __mark(${Q('#undoBtn')}, null, {pad:1});
+    __mark(${Q('#exportBtn')}, null, {pad:1});
+    return __rect([document.querySelector('footer.bar')], 0); })()` },
   // 3. 화면 구성: 표의 ①~⑦ 순서
   { name: 'screen', setup: M + `
     __mark(document.querySelector('.overview .fold'), 1, {pad:4});

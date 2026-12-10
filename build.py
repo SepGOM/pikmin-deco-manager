@@ -32,6 +32,9 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SOURCE = ROOT / 'index_beta.html'
 TITLE = '데코 도감'
 FEEDBACK_URL = 'https://forms.gle/fq5nugGGC56oWCoC9'  # 의견 보내기 구글 폼 주소. 비어 있으면 버튼을 숨긴다
+# 카카오톡 1:1 오픈프로필 주소(https://open.kakao.com/o/...). 넣으면 의견 보내기에서 설문 폼과 카카오톡을 고른다.
+# 비어 있으면 지금처럼 설문 폼이 바로 열린다.
+KAKAO_URL = 'https://open.kakao.com/me/SepGOM_14'
 # Cloudflare Web Analytics 토큰(대시보드 > Analytics & Logs > Web Analytics > 사이트 추가에서 받는다).
 # 웹 배포본(docs/index.html)에만 들어가며, 비어 있으면 아무것도 넣지 않는다. 쿠키를 쓰지 않는다.
 ANALYTICS_TOKEN = '14f18bcf3f644f60b004b5ccab84b807'
@@ -113,10 +116,12 @@ def icons_json():
 
 
 def inline(text):
-    """한 줄 안의 `코드`, **굵게**, [링크](#번호-제목)를 바꾼다."""
+    """한 줄 안의 `코드`, **굵게**, [링크](#번호-제목), [바깥 링크](https://...)를 바꾼다."""
     text = html.escape(text, quote=False)
     text = re.sub(r'`([^`]+)`', r'<code>\1</code>', text)
     text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
+    text = re.sub(r'\[([^\]]+)\]\((https://[^)\s]+)\)',
+                  r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>', text)
     return re.sub(r'\[([^\]]+)\]\(#(\d+)-[^)]*\)', r'<a href="#" data-goto="\2">\1</a>', text)
 
 
@@ -162,6 +167,7 @@ def help_to_html(markdown):
     lines = markdown.split('\n')
     out = []
     i = 0
+    chapter = 0  # 마지막으로 나온 장 번호
 
     def take(pattern):
         nonlocal i
@@ -177,11 +183,20 @@ def help_to_html(markdown):
             i += 1
         elif line.startswith('## '):
             number = re.match(r'## (\d+)\. ', line)
-            attr = ' id="help-%s"' % number.group(1) if number else ' class="help-toc-title"'
+            # "참고)" 장은 번호를 보이지 않지만, 마지막 장 다음 번호의 페이지가 된다
+            if number:
+                chapter = int(number.group(1))
+            elif line.startswith('## 참고) '):
+                chapter += 1
+                number = True
+            attr = ' id="help-%d"' % chapter if number else ' class="help-toc-title"'
             out.append('<h2%s>%s</h2>' % (attr, inline(line[3:])))
             i += 1
         elif IMAGE_RE.match(line):
             out.append(figure_html(IMAGE_RE.match(line)))
+            i += 1
+        elif line.startswith('참고) '):  # 목차 아래의 참고 장 링크
+            out.append('<p class="help-extra">%s</p>' % inline(line))
             i += 1
         elif line.startswith('바로가기: '):  # 장 끝의 다른 페이지 링크
             links = ''.join(inline(x) for x in line[len('바로가기: '):].split(' · '))
@@ -240,6 +255,12 @@ def main():
     source, found = CHANGELOG_RE.subn(lambda m: m.group(1) + entries + m.group(3), source)
     if found != 1:
         sys.exit('원본에서 업데이트 기록 자리를 찾지 못했어요.')
+    # 의견 보내기 주소는 원본(베타)에도 넣는다. 베타도 유저용과 같은 기능이어야 한다
+    for key, url in (('FEEDBACK_URL', FEEDBACK_URL), ('KAKAO_URL', KAKAO_URL)):
+        line = 'var %s = %s;' % (key, json.dumps(url) if url else "''")
+        source, found = re.subn(r'var %s = [^;\n]*;' % key, lambda m: line, source)
+        if found != 1:
+            sys.exit('원본에서 %s 자리를 찾지 못했어요.' % key)
     SOURCE.write_text(source, encoding='utf-8')
     for name, (mode, suffix, label) in TARGETS.items():
         if admin_only and mode != 'admin':
@@ -247,8 +268,6 @@ def main():
         out = replace_exact(source, "var APP_MODE = 'beta';", "var APP_MODE = '%s';" % mode, 1)
         out = replace_exact(out, "var APP_VERSION = 'dev';",
                             "var APP_VERSION = '%s';" % version.group(1), 1)
-        out = replace_exact(out, "var FEEDBACK_URL = '';",
-                            "var FEEDBACK_URL = %s;" % (json.dumps(FEEDBACK_URL) if FEEDBACK_URL else "''"), 1)
         out = replace_exact(out, "'pikminDecoTheme_v1_beta'", "'pikminDecoTheme_v1%s'" % suffix, 1)
         # 브라우저 탭 제목과 화면 제목 아래의 작은 표시(유저용은 표시 없음)
         title = '%s (%s)' % (TITLE, label) if label else TITLE

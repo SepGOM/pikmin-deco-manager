@@ -80,6 +80,9 @@
   .modal .set-btn{padding:8px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg-elev);color:var(--text);
     font-size:12.5px;font-weight:600;white-space:nowrap;text-decoration:none;}
   .modal .set-btn.on{border-color:var(--accent);color:var(--accent);}
+  .modal .set-q{width:22px;height:22px;margin-left:6px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--bg-elev);
+    color:var(--text);font-family:inherit;font-weight:800;font-size:12px;line-height:20px;vertical-align:middle;cursor:pointer;position:relative;}
+  .modal .set-q::after{content:'';position:absolute;inset:-9px;} /* 손가락으로 누를 자리를 넓힌다 */
   .modal .set-btn.danger{border-color:var(--danger);color:var(--danger);}
   .modal .set-btn:disabled{opacity:.6;}
   .modal .set-note{font-size:11px;color:var(--text-dim);margin:0 0 8px;line-height:1.45;}
@@ -139,6 +142,25 @@
   /* 도움말 창 */
   .help{position:fixed;inset:0;z-index:110;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;}
   .help[hidden]{display:none;}
+  body.help-open .overlay{z-index:120;} /* 도움말에서 연 창은 도움말 위에 */
+  .intro-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;}
+  .intro-track::-webkit-scrollbar{display:none;}
+  .intro-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;}
+  .intro-slide h4{margin:4px 0 8px;font-size:14px;}
+  .intro-fig{display:flex;align-items:center;justify-content:center;height:min(200px, 28vh);padding:6px;border-radius:12px;background:#f5f2eb;}
+  .intro-fig img{max-width:100%;max-height:100%;border-radius:8px;}
+  .intro-slide ul{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.65;word-break:keep-all;}
+  .intro-dots{display:flex;justify-content:center;margin:4px 0 0;}
+  .modal .intro-dots button{width:18px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;}
+  .intro-dots button::before{content:'';display:block;width:7px;height:7px;margin:auto;border-radius:50%;background:var(--border);}
+  .intro-dots button.on::before{background:var(--accent);}
+  .fb-list{display:flex;flex-direction:column;gap:8px;margin:4px 0;}
+  .fb-way{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--border);
+    background:var(--bg-elev);color:var(--text);text-decoration:none;}
+  .fb-way svg{width:26px;height:26px;flex-shrink:0;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .fb-way span{display:flex;flex-direction:column;gap:2px;}
+  .fb-way b{font-size:14px;}
+  .fb-way small{font-size:11.5px;color:var(--text-dim);}
   .help-box{background:var(--modal-bg);width:100%;max-width:640px;height:90vh;display:flex;flex-direction:column;
     border-radius:16px 16px 0 0;overflow:hidden;}
   @media (min-width:560px){ .help{align-items:center;} .help-box{border-radius:16px;height:86vh;} }
@@ -159,6 +181,7 @@
   .help-page:first-child ol{list-style-position:inside;padding:0;}
   .help-page:first-child li{border-bottom:1px solid var(--border);color:var(--text-dim);}
   .help-page:first-child li a{display:inline-block;width:calc(100% - 2.4em);padding:9px 0;}
+  .help-body .help-extra{margin-top:0;padding:9px 0;border-bottom:1px solid var(--border);color:var(--text-dim);}
   .help-body .help-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:24px;}
   .help-links b{font-size:11.5px;color:var(--text-dim);margin-right:2px;}
   .help-body .help-links a, .help-pager a{padding:6px 11px;border:1px solid var(--border);border-radius:9px;
@@ -819,6 +842,8 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.4.0 (2026-12-10)</h2>
+<ul><li><b>처음 사용 방법 안내</b>를 추가해, 처음 시작할 때 필요한 내용을 충분히 알려 드립니다. 🎉</li><li>설정 창을 정리했습니다. 사용 방법은 '도움말' 항목에서 다시 볼 수 있습니다.</li><li>의견을 설문 폼과 카카오톡 1:1 중에서 골라 보낼 수 있습니다.</li><li>검색창에 <b>'동굴'</b>을 입력하면 <b>동굴 탐험에 보낼 수 있는 카테고리만</b> 모아 볼 수 있습니다.</li><li>도움말에 <b>'블룸 내 피크민 검색 필터링 모음'</b>을 추가했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.3.3 (2026-12-10)</h2>
 <ul><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.3.2 (2026-12-09)</h2>
@@ -842,6 +867,7 @@
 <p><b>데코 도감</b>은 보유한 데코 피크민을 기록하고, 아직 모으지 못한 종류를 확인할 수 있는 비공식 팬 도구입니다.</p>
 <h2 class="help-toc-title">목차</h2>
 <ol><li><a href="#" data-goto="1">시작하기</a></li><li><a href="#" data-goto="2">초기 설정</a></li><li><a href="#" data-goto="3">화면 구성</a></li><li><a href="#" data-goto="4">데코 피크민 기록하기</a></li><li><a href="#" data-goto="5">일반 피크민 관리하기</a></li><li><a href="#" data-goto="6">완료 표시 확인하기</a></li><li><a href="#" data-goto="7">희귀 데코</a></li><li><a href="#" data-goto="8">검색과 필터</a></li><li><a href="#" data-goto="9">스페셜 상단 고정</a></li><li><a href="#" data-goto="10">현황판</a></li><li><a href="#" data-goto="11">기록 관리하기</a></li><li><a href="#" data-goto="12">화면 설정과 단축키</a></li><li><a href="#" data-goto="13">자주 묻는 질문</a></li></ol>
+<p class="help-extra">참고) <a href="#" data-goto="14">블룸 내 피크민 검색 필터링 모음</a></p>
 <h2 id="help-1">1. 시작하기</h2>
 <ol><li>전달받은 링크를 <b>Safari</b> 또는 <b>Chrome</b>에서 열어 주세요. 카카오톡 등 메신저 안의 화면에서는 기록이 따로 저장되므로, 브라우저로 열어 주세요.</li><li><b>위치별</b> 또는 <b>스페셜</b> 탭에서 카테고리를 눌러 펼쳐 주세요.</li><li>보유한 색상의 칩을 누르면 마릿수가 기록됩니다.</li></ol>
 <h3>홈 화면에 추가하기 (휴대폰, 태블릿)</h3>
@@ -867,7 +893,7 @@
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="2">초기 설정</a><a href="#" data-goto="3">화면 구성</a><a href="#" data-goto="11">기록 관리하기</a></nav>
 <h2 id="help-2">2. 초기 설정</h2>
 <p>초기 설정은 <b>게임에서 이미 획득한 피크민</b>을 옮겨 적는 화면입니다. 초기 설정 중에는 일반 피크민이나 희귀 선물상자가 없어도 확인 창 없이 입력됩니다. 또한 <b>+</b>나 <b>−</b>를 눌러도 누른 칩의 마릿수만 바뀌며, 일반 피크민·같은 이름의 일반 데코·희귀 포인트는 바뀌지 않습니다. (희귀를 입력한 마릿수만큼 레벨은 올라가며, <b>−</b>로 줄여도 레벨은 내려가지 않습니다.) 실수로 해금되는 것을 막기 위해, 희귀를 직접 해금하거나 해금을 취소하는 것도 초기 설정에서만 할 수 있습니다.</p>
-<p>처음 방문하면 초기 설정을 안내해 드립니다. 나중에는 상단의 <b>설정(⚙)</b>에서 <b>초기 설정 시작</b>을 눌러 언제든지 열 수 있습니다. 열 때마다 간단한 사용 안내가 나오며, <b>다시 보지 않음</b>을 체크한 뒤에도 설정의 <b>안내 보기</b>로 다시 볼 수 있습니다.</p>
+<p>처음 방문하면 옆으로 넘겨 보는 <b>사용 방법</b> 안내가 먼저 나오고, 이어서 초기 설정을 안내해 드립니다. 사용 방법은 <b>설정(⚙)</b>의 <b>도움말</b> 항목에서 다시 볼 수 있습니다. 초기 설정은 <b>설정(⚙)</b>의 <b>초기 설정 시작</b>을 눌러 언제든지 열 수 있습니다. 열 때마다 간단한 안내가 나오며, <b>다시 보지 않음</b>을 체크한 뒤에도 설정의 <b>초기 설정</b> 제목 옆 <b>?</b> 버튼으로 다시 볼 수 있습니다.</p>
 <h3>희귀 해금 표시하기</h3>
 <ol><li>상단의 <b>설정</b>에서 <b>초기 설정 시작</b>을 누릅니다.</li><li>🔒 표시가 있는 카테고리를 펼칩니다.</li><li><b>이미 해금했어요</b>를 누릅니다.</li><li>일반 데코를 함께 수집함으로 표시할지 선택하고 <b>해금</b>을 누릅니다. 보유 마릿수는 바뀌지 않습니다.</li><li>모두 표시했다면 <b>설정 완료</b>를 누릅니다.</li></ol>
 <figure class="help-fig"><img src="assets/help/setup.webp" alt="초기 설정에서 잠긴 카테고리를 펼친 화면. 빨간 번호 3은 위 단계 3입니다." loading="lazy" decoding="async" width="382" height="190"><figcaption>초기 설정에서 잠긴 카테고리를 펼친 화면. 빨간 번호 3은 위 단계 3입니다.</figcaption></figure>
@@ -959,8 +985,9 @@
 <p>탭 위쪽의 <b>전체 / 데코 / 일반</b> 마릿수와 <b>활성화 종류</b>는 색상 버튼, 검색어, 미완료만을 모두 반영한 결과입니다. 필터를 켜면 해당하는 <b>카테고리 수</b>도 함께 표시됩니다. 맨 위의 <b>총 보유 피크민</b>과 색상 버튼의 숫자는 필터와 상관없이 전체 기록입니다.</p>
 <h3>검색어</h3>
 <p>카테고리 이름이나 데코 이름의 일부만 입력해도 검색됩니다. 색상 이름과 아래 기호를 함께 사용할 수 있습니다.</p>
-<table><thead><tr><th>입력</th><th>의미</th><th>예시</th></tr></thead><tbody><tr><td><code>&amp;</code></td><td>모두 만족</td><td><code>빨강&amp;클로버</code></td></tr><tr><td><code>;</code></td><td>하나라도 만족</td><td><code>클로버;코인</code></td></tr><tr><td><code>!</code></td><td>제외</td><td><code>공원&amp;!빨강</code> (빨강 칩 숨기기)</td></tr><tr><td><code>( )</code></td><td>묶기</td><td><code>(빨강;노랑)&amp;공원</code></td></tr><tr><td><code>=</code></td><td>이름이 정확히 일치</td><td><code>=티켓</code></td></tr><tr><td><code>데코</code></td><td>데코 피크민을 보유한 항목</td><td><code>데코&amp;공원</code></td></tr><tr><td><code>일반</code></td><td>일반 피크민이 있는 항목</td><td><code>일반</code></td></tr></tbody></table>
-<nav class="help-links"><b>바로가기</b><a href="#" data-goto="3">화면 구성</a><a href="#" data-goto="5">일반 피크민 관리하기</a><a href="#" data-goto="9">스페셜 상단 고정</a></nav>
+<table><thead><tr><th>입력</th><th>의미</th><th>예시</th></tr></thead><tbody><tr><td><code>&amp;</code></td><td>모두 만족</td><td><code>빨강&amp;클로버</code></td></tr><tr><td><code>;</code></td><td>하나라도 만족</td><td><code>클로버;코인</code></td></tr><tr><td><code>!</code></td><td>제외</td><td><code>공원&amp;!빨강</code> (빨강 칩 숨기기)</td></tr><tr><td><code>( )</code></td><td>묶기</td><td><code>(빨강;노랑)&amp;공원</code></td></tr><tr><td><code>=</code></td><td>이름이 정확히 일치</td><td><code>=티켓</code></td></tr><tr><td><code>데코</code></td><td>데코 피크민을 보유한 항목</td><td><code>데코&amp;공원</code></td></tr><tr><td><code>일반</code></td><td>일반 피크민이 있는 항목</td><td><code>일반</code></td></tr><tr><td><code>동굴</code></td><td>동굴에 적용되는 카테고리인 레스토랑, 카페, 숲, 물가, 공원, 길거리 필터링</td><td><code>동굴&amp;빨강</code></td></tr></tbody></table>
+<p>게임 안에서 피크민을 찾는 검색어는 <a href="#" data-goto="14">블룸 내 피크민 검색 필터링 모음</a>에 정리되어 있습니다.</p>
+<nav class="help-links"><b>바로가기</b><a href="#" data-goto="3">화면 구성</a><a href="#" data-goto="5">일반 피크민 관리하기</a><a href="#" data-goto="9">스페셜 상단 고정</a><a href="#" data-goto="14">블룸 내 피크민 검색 필터링 모음</a></nav>
 <h2 id="help-9">9. 스페셜 상단 고정</h2>
 <p>자주 확인하는 스페셜 카테고리를 목록 위에 고정할 수 있습니다.</p>
 <ol><li><b>스페셜</b> 탭에서 카테고리를 펼칩니다.</li><li><b>📌 고정</b> 버튼을 누릅니다.</li><li>해제하려면 <b>📌 고정됨</b> 버튼을 다시 누릅니다.</li></ol>
@@ -993,8 +1020,8 @@
 <h2 id="help-12">12. 화면 설정과 단축키</h2>
 <h3>설정</h3>
 <p>상단의 <b>설정(⚙)</b> 버튼에서 다음 항목을 바꿀 수 있습니다.</p>
-<figure class="help-fig"><img src="assets/help/settings.webp" alt="설정 창" loading="lazy" decoding="async" width="300" height="563"><figcaption>설정 창</figcaption></figure>
-<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td><b>계정</b></td><td>닉네임, 부계정 사용 (<a href="#" data-goto="11">부계정</a> 참고)</td></tr><tr><td><b>화면 모드</b></td><td>라이트, 다크, 자동</td></tr><tr><td><b>초기 설정</b></td><td>초기 설정 시작과 사용 안내</td></tr><tr><td><b>알림</b></td><td>업데이트 소식과 초기 설정 안내 보지 않기</td></tr><tr><td><b>정보</b></td><td>버전, 업데이트 기록, 이용 약관, 의견 보내기</td></tr><tr><td><b>전체 초기화</b></td><td>모든 계정의 기록과 설정 지우기</td></tr></tbody></table>
+<figure class="help-fig"><img src="assets/help/settings.webp" alt="설정 창" loading="lazy" decoding="async" width="300" height="629"><figcaption>설정 창</figcaption></figure>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td><b>계정</b></td><td>닉네임, 부계정 사용 (<a href="#" data-goto="11">부계정</a> 참고)</td></tr><tr><td><b>화면 모드</b></td><td>라이트, 다크, 자동</td></tr><tr><td><b>초기 설정</b></td><td>초기 설정 시작, 제목 옆 <b>?</b> 버튼으로 초기 설정 안내 보기</td></tr><tr><td><b>도움말</b></td><td>사용 방법(처음 안내 다시 보기), 도움말</td></tr><tr><td><b>알림</b></td><td>업데이트 소식과 초기 설정 안내 보지 않기</td></tr><tr><td><b>정보</b></td><td>버전, 업데이트 기록, 이용 약관, 의견 보내기(설문 폼 또는 카카오톡 1:1)</td></tr><tr><td><b>전체 초기화</b></td><td>모든 계정의 기록과 설정 지우기</td></tr></tbody></table>
 <h3>화면 모드</h3>
 <p>상단의 <b>화면 모드</b> 버튼(달·해·A)을 누를 때마다 <b>라이트(달) → 다크(해) → 자동(A)</b> 순서로 바뀝니다. <b>설정</b>의 <b>화면 모드</b>에서 바로 고를 수도 있습니다. 자동은 기기 설정을 따릅니다.</p>
 <h3>상단 접기 (휴대폰)</h3>
@@ -1005,6 +1032,7 @@
 <h2 id="help-13">13. 자주 묻는 질문</h2>
 <details class="faq"><summary>Q. 칩을 잘못 눌렀습니다.</summary><p>바로 <b>되돌리기</b>를 눌러 주세요. 이미 다른 내용을 수정했다면 칩을 길게 눌러 마릿수를 고쳐 주세요. 희귀 레벨 포인트가 반영된 경우에는 레벨 표시를 눌러 함께 확인해 주세요.</p></details>
 <details class="faq"><summary>Q. 0마리인데 초록 테두리가 남아 있습니다.</summary><p>수집 기록이 남아 있는 상태입니다. 잘못 표시한 것이라면 칩을 길게 눌러 <b>수집함</b>을 해제해 주세요.</p></details>
+<details class="faq"><summary>Q. 게임과 마릿수가 맞지 않습니다.</summary><p>게임에서 <code>!데코</code>를 검색하면 일반 피크민만 모아 볼 수 있습니다. 최근에 뽑은 모종이라면 발견 날짜순으로 정렬해 찾아보세요. 도감에서는 색상 버튼이나 검색으로 좁혀 비교할 수 있습니다. 다른 검색어는 <a href="#" data-goto="14">블룸 내 피크민 검색 필터링 모음</a>을 확인해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 데코가 보이지 않습니다.</summary><p>아직 해금되지 않은 상태입니다. <a href="#" data-goto="7">해금 조건</a>을 확인하거나, 게임에서 이미 해금했다면 <b>초기 설정</b>에서 표시해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 데코를 입력했더니 일반 데코가 줄었습니다.</summary><p>일반 데코가 희귀 데코로 바뀐 것으로 처리하기 때문입니다. 의도한 입력이 아니라면 <b>되돌리기</b>를 눌러 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적는 중이라면 <b>초기 설정</b>을 켜고 입력해 주세요.</p></details>
 <details class="faq"><summary>Q. 칩을 눌렀더니 "일반 피크민이 없어요" 창이 뜹니다.</summary><p>그 칸의 일반 피크민이 기록되어 있지 않을 때 잘못 누른 것인지 확인하는 창입니다. 잘못 눌렀다면 <b>입력 취소</b>를, 큰 모종처럼 일반 피크민을 거치지 않고 바로 데코가 되었다면 <b>입력</b>을 눌러 주세요. 일반 피크민을 <b>🥚</b> 버튼으로 미리 입력해 두면 창이 뜨지 않습니다. 가지고 있던 피크민을 옮겨 적거나 기록을 고치는 중이라면 창의 <b>초기 설정</b>을 눌러 주세요. 초기 설정 중에는 이 창이 뜨지 않습니다.</p></details>
@@ -1015,9 +1043,34 @@
 <details class="faq"><summary>Q. 상단에 고정된 카테고리가 해제되지 않습니다.</summary><p><b>🎉 이벤트</b> 항목은 해제할 수 없습니다. 이벤트 기간이 지나면 원래 자리로 돌아갑니다.</p></details>
 <details class="faq"><summary>Q. 기록이 사라졌습니다.</summary><p>브라우저의 방문 기록과 사이트 데이터를 삭제했거나, 다른 브라우저나 앱(홈 화면 앱 포함)에서 연 경우 기록이 보이지 않을 수 있습니다. 백업 파일이 있다면 <b>가져오기</b>로 복구해 주세요. <a href="#" data-goto="11">부계정</a>을 쓴 적이 있다면 다른 계정이 선택되어 있거나 <b>부계정 사용</b>이 해제되어 있지 않은지 확인해 주세요.</p></details>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="7">희귀 데코</a><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="11">기록 관리하기</a></nav>
+<h2 id="help-14">참고) 블룸 내 피크민 검색 필터링 모음</h2>
+<p>피크민 블룸 <b>게임 안</b>에서 쓰는 검색어입니다. 도감의 검색 방법은 <a href="#" data-goto="8">검색과 필터</a>를 확인해 주세요.</p>
+<div class="note">2026년 3월에 정리한 내용으로, 게임 업데이트에 따라 달라질 수 있습니다. <b>부분</b>은 일부만 입력해도 찾고, <b>완전</b>은 전체를 그대로 입력해야 찾습니다.</div>
+<h3>피크민: 이름과 종류</h3>
+<table><thead><tr><th>검색어</th><th>일치</th><th>찾는 피크민</th></tr></thead><tbody><tr><td>피크민 이름</td><td>부분</td><td>기본 이름이나 직접 지은 이름</td></tr><tr><td><code>빨강</code>, <code>노랑</code> 등</td><td>완전</td><td>해당 타입</td></tr><tr><td><code>레스토랑</code>, <code>공원</code> 등</td><td>부분</td><td>해당 카테고리</td></tr><tr><td><code>사슴벌레</code>, <code>클로버</code> 등</td><td>부분</td><td>해당 데코</td></tr><tr><td>지역 이름</td><td>부분</td><td>피크민 아래에 적힌 지역</td></tr><tr><td><code>데코</code></td><td>완전</td><td>데코를 입은 피크민</td></tr><tr><td><code>스페셜</code></td><td>부분</td><td>이벤트 전용 피크민</td></tr><tr><td><code>대열</code></td><td>완전</td><td>대열에 있는 피크민</td></tr><tr><td><code>즐겨찾기</code></td><td>완전</td><td>즐겨찾기한 피크민</td></tr><tr><td><code>=2026</code></td><td>완전</td><td>그해에 얻은 피크민</td></tr></tbody></table>
+<p>게임 언어가 영어일 때만 쓸 수 있는 검색어도 있습니다.</p>
+<table><thead><tr><th>검색어</th><th>일치</th><th>찾는 피크민</th></tr></thead><tbody><tr><td><code>busy</code></td><td>완전</td><td>탐험·버섯 전투 중이거나 대열에서 작은 과일을 들고 있어 선택할 수 없는 피크민</td></tr><tr><td><code>standby</code></td><td>완전</td><td>대기 중인 피크민</td></tr><tr><td><code>lifelog</code></td><td>완전</td><td>라이프로그에 사진을 등록해 얻은 피크민</td></tr></tbody></table>
+<h3>피크민: 꽃 상태</h3>
+<p>모두 <b>완전</b> 일치입니다.</p>
+<table><thead><tr><th>검색어</th><th>상태</th></tr></thead><tbody><tr><td><code>=잎사귀</code></td><td>잎사귀</td></tr><tr><td><code>꽃봉오리</code></td><td>꽃봉오리</td></tr><tr><td><code>=꽃</code></td><td>정수를 거둔 꽃</td></tr><tr><td><code>만개</code></td><td>정수를 아직 거두지 않아 반짝이는 꽃</td></tr><tr><td><code>시듦</code></td><td>머리에 아무것도 없는 상태</td></tr></tbody></table>
+<h3>피크민: 밀접도</h3>
+<p><code>0</code>~<code>8</code>의 숫자 뒤에 <code>*</code>를 꼭 붙입니다.</p>
+<table><thead><tr><th>입력 예</th><th>찾는 피크민</th></tr></thead><tbody><tr><td><code>8*</code></td><td>밀접도 8 (노랑 하트 4개)</td></tr><tr><td><code>-7*</code></td><td>밀접도 7 이하</td></tr><tr><td><code>4-*</code></td><td>밀접도 4 이상</td></tr><tr><td><code>4-7*</code></td><td>밀접도 4 이상 7 이하</td></tr></tbody></table>
+<h3>엽서 창</h3>
+<table><thead><tr><th>검색어</th><th>일치</th><th>찾는 엽서</th></tr></thead><tbody><tr><td>엽서 이름</td><td>부분</td><td>해당 이름의 엽서</td></tr><tr><td><code>탐험</code></td><td>완전</td><td>탐험 엽서 (선물 받은 것 제외)</td></tr><tr><td><code>버섯</code></td><td>완전</td><td>버섯 전투 엽서 (선물 받은 것 제외)</td></tr><tr><td><code>선물</code></td><td>완전</td><td>선물 받은 엽서</td></tr><tr><td><code>꽃</code></td><td>완전</td><td>일반 꽃잎으로 얻은 빅플라워 엽서</td></tr><tr><td>꽃 이름</td><td>부분</td><td>해당 꽃잎으로 얻은 빅플라워 엽서</td></tr><tr><td>색 이름</td><td>완전</td><td>해당 색 꽃잎으로 얻은 빅플라워 엽서</td></tr></tbody></table>
+<p>버섯의 별 개수(1~4)로도 찾을 수 있습니다. <code>4*</code>는 별 4개, <code>-2*</code>는 2개 이하, <code>3-*</code>는 3개 이상, <code>2-3*</code>는 2~3개입니다.</p>
+<h3>정수·꽃잎 창</h3>
+<table><thead><tr><th>검색어</th><th>일치</th><th>찾는 정수·꽃잎</th></tr></thead><tbody><tr><td>색 이름</td><td>완전</td><td>해당 색</td></tr><tr><td><code>꽃</code></td><td>완전</td><td>일반 꽃</td></tr><tr><td>꽃 이름</td><td>부분</td><td>해당 꽃</td></tr><tr><td><code>버섯</code></td><td>완전</td><td>이벤트 기간(한 달) 동안 길에 필 수 있는 꽃</td></tr><tr><td><code>seasonal</code></td><td>완전</td><td>이달의 꽃 (게임 언어가 영어일 때)</td></tr></tbody></table>
+<h3>연산 기호</h3>
+<table><thead><tr><th>기호</th><th>의미</th><th>예시</th></tr></thead><tbody><tr><td><code>&amp;</code>, <code>,</code>, 띄어쓰기</td><td>모두 만족</td><td><code>선물&amp;용담</code></td></tr><tr><td><code>;</code></td><td>하나라도 만족</td><td><code>리우;애프터눈</code></td></tr><tr><td><code>!</code></td><td>제외</td><td><code>!8*</code></td></tr><tr><td><code>( )</code></td><td>묶어서 먼저 적용</td><td><code>(하양&amp;네모필라);색색 가루</code></td></tr><tr><td><code>=</code></td><td>정확히 일치</td><td><code>=장미</code> (기념 장미 제외)</td></tr></tbody></table>
+<p>게임에서는 <code>;</code> 대신 <code>|</code>도 쓸 수 있습니다. 띄어쓰기, <code>,</code>, <code>|</code>는 게임에서만 통하고 도감 검색에서는 쓸 수 없습니다.</p>
+<h3>활용 예</h3>
+<table><thead><tr><th>입력</th><th>결과</th></tr></thead><tbody><tr><td><code>-7* 날개</code></td><td>밀접도 7 이하인 날개 피크민 (탐험 보낼 때)</td></tr><tr><td><code>히비스커스 만개</code></td><td>히비스커스를 먹이고 정수를 아직 거두지 않은 피크민</td></tr><tr><td><code>(-4*&amp;얼음)&amp;!잎사귀</code></td><td>밀접도 4 이하 얼음 피크민 중 잎사귀가 아닌 피크민</td></tr><tr><td><code>(하양 =장미 코인);색색 가루</code></td><td>장미를 피운 하양 코인 피크민과 색색 가루 피크민</td></tr><tr><td><code>!스페셜 빨강 -3*</code></td><td>스페셜이 아닌 빨강 피크민 중 밀접도 3 이하</td></tr></tbody></table>
+<p>원문: <a href="https://cafe.naver.com/pikmins/641892" target="_blank" rel="noopener noreferrer">네이버 카페 꿀팁 글</a> · 일부 내용 출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=pikmin&amp;no=5354" target="_blank" rel="noopener noreferrer">피크민 마이너 갤러리</a></p>
+<nav class="help-links"><b>바로가기</b><a href="#" data-goto="5">일반 피크민 관리하기</a><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="13">자주 묻는 질문</a></nav>
 </template>
 
-<script id="catalog-data" type="application/json">{"version":2,"colors":[{"key":"빨강","hex":"#e5484d"},{"key":"노랑","hex":"#eab308"},{"key":"파랑","hex":"#3b82f6"},{"key":"보라","hex":"#a855f7"},{"key":"하양","hex":"#e5e7eb"},{"key":"날개","hex":"#f472b6"},{"key":"바위","hex":"#8a7f6d"},{"key":"얼음","hex":"#22d3ee"}],"goal":5,"locations":[{"id":1,"name":"레스토랑","items":[{"id":"L1-0","name":"셰프 모자(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L1-1","name":"셰프 모자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":2,"name":"카페","items":[{"id":"L2-0","name":"커피 잔(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L2-1","name":"커피 잔","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":3,"name":"디저트가게","items":[{"id":"L3-0","name":"마카롱","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L3-1","name":"도넛","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":4,"name":"영화관","items":[{"id":"L4-0","name":"팝콘","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":5,"name":"약국","items":[{"id":"U-mthcj0a8rljag","name":"칫솔(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L5-0","name":"칫솔","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":6,"name":"동물원","items":[{"id":"L6-0","name":"민들레","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":7,"name":"숲","items":[{"id":"U-mtuvtw58poc3w","name":"사슴벌레(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"U-mtuvtxfdmwmfi","name":"도토리(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L7-0","name":"사슴벌레","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L7-1","name":"도토리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":8,"name":"물가","items":[{"id":"L8-0","name":"루어(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true,"rowLayout":[3,4]},{"id":"L8-1","name":"루어","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":9,"name":"우체국","items":[{"id":"L9-0","name":"우표","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":10,"name":"미술관","items":[{"id":"L10-0","name":"액자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":11,"name":"공항","items":[{"id":"L11-0","name":"장난감 비행기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthcq0rz54njc","name":"공항 수화물 태그","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":12,"name":"역","items":[{"id":"U-mthcqt6yzln8g","name":"티켓(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L12-0","name":"종이기차","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"L12-1","name":"티켓","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mthinlt5cnf0r","name":"골드 티켓","colors":["빨강"],"optional":true}]},{"id":13,"name":"해변","items":[{"id":"L13-0","name":"조개껍데기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":14,"name":"햄버거가게","items":[{"id":"L14-0","name":"햄버거","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":15,"name":"편의점","items":[{"id":"L15-0","name":"병뚜껑","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"L15-1","name":"과자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":16,"name":"슈퍼마켓","items":[{"id":"L16-0","name":"바나나(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L16-1","name":"버섯","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L16-2","name":"바나나","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":17,"name":"베이커리","items":[{"id":"L17-0","name":"바게트(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L17-1","name":"바게트","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mtuvv4600s0b8","name":"페이스트리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":18,"name":"미용실","items":[{"id":"L18-0","name":"가위(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L18-1","name":"가위","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":19,"name":"패션","items":[{"id":"L19-0","name":"머리끈","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":20,"name":"공원","items":[{"id":"U-mthd6231pgm4o","name":"클로버(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"U-mthd6ged4nkp1","name":"네잎클로버(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L20-0","name":"클로버","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L20-1","name":"네잎클로버","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}],"unsure":true},{"id":21,"name":"도서관/서점","items":[{"id":"L21-0","name":"작은 책","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":22,"name":"길거리","items":[{"id":"L22-0","name":"코인(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L22-1","name":"스티커1(녹)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-2","name":"스티커2(청)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-3","name":"스티커3(황)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-4","name":"코인","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":23,"name":"초밥집","items":[{"id":"L23-0","name":"초밥","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":24,"name":"산","items":[{"id":"L24-0","name":"산 배지","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":25,"name":"스타디움","items":[{"id":"U-mthdlbnn0se1d","name":"스타디움 열쇠고리(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L25-0","name":"스타디움 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":26,"name":"비오는날","items":[{"id":"L26-0","name":"잎사귀 모자","colors":["파랑"],"colorTargets":{"파랑":3}}],"unsure":true},{"id":27,"name":"눈오는날","items":[{"id":"L27-0","name":"눈","colors":["파랑","하양","얼음"]}]},{"id":28,"name":"테마파크","items":[{"id":"L28-0","name":"테마파크 입장권","colors":["빨강","노랑","파랑"],"rowLayout":[3,3],"colorTargets":{"빨강":2,"노랑":2,"파랑":2},"comboOrder":["빨강::0","노랑::0","파랑::0","빨강::1","노랑::1","파랑::1"]}],"unsure":true},{"id":29,"name":"버스정류장","items":[{"id":"L29-0","name":"버스 종이모형","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":30,"name":"이탈리안 레스토랑","items":[{"id":"L30-0","name":"피자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L30-1","name":"파스타","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":31,"name":"라멘 가게","items":[{"id":"L31-0","name":"라멘 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":32,"name":"다리","items":[{"id":"L32-0","name":"다리 배지","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":33,"name":"호텔","items":[{"id":"L33-0","name":"호텔 비품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":34,"name":"화장품 가게","items":[{"id":"L34-0","name":"화장품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":35,"name":"제단과 사찰 🇯🇵","items":[{"id":"L35-0","name":"운세(대길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-1","name":"운세(길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-2","name":"운세(중길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-3","name":"운세(소길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-4","name":"운세(말길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}],"unsure":true},{"id":36,"name":"전자제품 매장","items":[{"id":"L36-0","name":"전지","colors":["노랑"],"rowLayout":[3,3],"colorTargets":{"노랑":6}},{"id":"U-mthdw6m9a38sf","name":"장식조명","colors":["노랑"],"colorTargets":{"노랑":2}}],"unsure":true},{"id":37,"name":"카레 레스토랑","items":[{"id":"L37-0","name":"카레 그릇","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":38,"name":"공구점","items":[{"id":"L38-0","name":"공구","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":39,"name":"대학 & 전문대학","items":[{"id":"L39-0","name":"대학 & 전문대학","colors":["빨강","노랑","파랑"]}]},{"id":40,"name":"맥시코 레스토랑","items":[{"id":"L40-0","name":"타코","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":41,"name":"빨레방 & 세탁소","items":[{"id":"L41-0","name":"세탁용품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":42,"name":"한식 레스토랑","items":[{"id":"L42-0","name":"김치","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":43,"name":"문구점","items":[{"id":"U-mthe08skgfsz8","name":"문구","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]}],"specialGroups":[{"id":"sg-mthez4xahm5n6","name":"슈퍼 마리오 열쇠고리","items":[{"id":"S-0","name":"슈퍼 마리오 열쇠고리","colors":["빨강","노랑","파랑","보라"]}]},{"id":"sg-mthez4xatpp32","name":"설날 장식물","items":[{"id":"S-1","name":"설날 장식물: 빨강","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mtheztwn4wxi7","name":"설날 장식물: 금색","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa96a2m","name":"체스 말","items":[{"id":"S-3","name":"체스 말","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"comboOrder":["빨강::0","노랑::0","파랑::0","보라::0","하양::0","날개::0","바위::1","빨강::1","노랑::1","파랑::1","보라::1","하양::1","날개::1","바위::0"],"rowLayout":[3,4,3,4],"colorTargets":{"빨강":2,"노랑":2,"파랑":2,"보라":2,"하양":2,"날개":2,"바위":2}}]},{"id":"sg-mthez4xaj1qex","name":"핑거보드","items":[{"id":"S-4","name":"핑거보드","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa20jh3","name":"화투","items":[{"id":"U-mtihbaw2nrwp7","name":"화투(볼륨1)","colors":["빨강","노랑","파랑","보라"],"colorTargets":{"빨강":6,"노랑":6,"파랑":6,"보라":6},"comboOrder":["빨강","보라","바위","노랑"]},{"id":"U-mtihdayo3zgdp","name":"화투(볼륨2)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"colorTargets":{"빨강":2,"노랑":2,"파랑":2,"보라":2,"하양":2,"날개":3,"바위":3},"comboOrder":["빨강","노랑","파랑"]}]},{"id":"sg-mx4psmqwcn00o","name":"핼러윈","items":[{"id":"S-7","name":"잭 오 랜턴","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf5xsjh01ph","name":"핼러윈 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf6exkkzr8l","name":"핼러윈 조명","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mvgsxk3s7kdah","name":"핼러윈 스테인드글라스","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xa115gh","name":"1주년 간식","items":[{"id":"S-10","name":"1주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa4kmnq","name":"코파이 우주복","items":[{"id":"S-11","name":"코파이 우주복","colors":["빨강","노랑","파랑"]}]},{"id":"sg-mthez4xa570ha","name":"손모아장갑","items":[{"id":"S-12","name":"손모아장갑","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xak0enm","name":"안경","items":[{"id":"S-13","name":"2023 안경","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf9rmlbyooo","name":"2024 안경","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q3t4l1lenn","name":"기념 스티커","items":[{"id":"S-15","name":"밸런타인 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfbdkl4enrq","name":"화이트데이 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfbpckfbmvg","name":"선물 스티커(금색)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q522nus4r5","name":"부활절","items":[{"id":"S-18","name":"이스터 에그","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfdeclwrnzf","name":"토끼 달걀","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xauu7pg","name":"운동화 열쇠고리","items":[{"id":"S-20","name":"운동화 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q65zqdh1it","name":"피크민 4","items":[{"id":"S-21","name":"피크민 4 우주선","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfetut1gqg2","name":"피크민 4 장난감","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xa67k2a","name":"마작패","items":[{"id":"S-23","name":"마작패","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"colorTargets":{"빨강":2,"노랑":4,"파랑":4,"보라":4,"하양":5,"날개":4,"바위":4},"comboOrder":["빨강::0","빨강::1","노랑::0","노랑::1","노랑::2","노랑::3","파랑::0","파랑::1","파랑::2","파랑::3","보라::0","보라::1","보라::2","보라::3","하양::1","하양::2","하양::0","하양::3","하양::4","날개::0","날개::1","날개::2","날개::3","바위::0","바위::1","바위::2","바위::3"],"rowLayout":[4,4,4,4,4,4,3]}]},{"id":"sg-mx4qdneacepx3","name":"아이스크림","items":[{"id":"S-24","name":"클래식 아이스크림","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfkeitrtcws","name":"2024맛 아이스크림","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfjujpw6159","name":"엑스트라 플레이버 아이스크림","colors":["얼음"]}]},{"id":"sg-mx4qgbew8aw9h","name":"추억 퍼즐","items":[{"id":"S-27","name":"퍼즐: 2021년 가을추억","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfu02dtc2d6","name":"2022년 여름의 추억 퍼즐","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfujeib6ly6","name":"2023 여름의 추억 퍼즐","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfuyvgzb1hi","name":"퍼즐: 2024년 가을 추억","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qjqw4prg31","name":"계절 스티커","items":[{"id":"S-31","name":"봄 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwcm489k55","name":"여름 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwd867jscw","name":"가을 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"comboOrder":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwlpvosd7e","name":"겨울 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaxeojp","name":"트럼프 카드","items":[{"id":"U-mx4qnsaqu9gwo","name":"트럼프 카드","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[4,4,4,4,4,4,3],"colorTargets":{"빨강":4,"노랑":4,"파랑":4,"보라":4,"하양":3,"날개":4,"바위":4}}]},{"id":"sg-mthez4xayqnut","name":"치즈","items":[{"id":"S-36","name":"치즈","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xalvvn0","name":"산호","items":[{"id":"S-37","name":"산호","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xab0dy9","name":"페인트","items":[{"id":"S-38","name":"페인트","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xajw06i","name":"로제트","items":[{"id":"S-39","name":"로제트","colors":["빨강","노랑","파랑","보라"]}]},{"id":"sg-mx4pwomsrlm2s","name":"3주년 컵케이크","items":[{"id":"U-mthg8r8nqjh2e","name":"3주년 컵케이크","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qxf44nvbzq","name":"방울 장식","items":[{"id":"S-42","name":"방울 장식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}],"pins":[{"from":"2026-12-01","to":"2026-12-31","slot":"rerun2","month":"2026-12","label":"홀리데이 이벤트"}]},{"id":"sg-mthez4xaxnmqi","name":"2025 폭죽","items":[{"id":"S-43","name":"2025 폭죽","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa04zgc","name":"초콜릿","items":[{"id":"S-44","name":"초콜릿","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xat94sn","name":"리우 카니발","items":[{"id":"S-45","name":"리우 카니발","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa4q5ci","name":"애프터눈 티","items":[{"id":"S-46","name":"애프터눈 티","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa7wp07","name":"닌텐도 콘솔 1980~1995","items":[{"id":"S-47","name":"닌텐도 콘솔 1980~1995","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4r182ykeash","name":"브라스 밴드 미니어처 악기","items":[{"id":"S-48","name":"브라스 밴드 미니어처 악기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaqg2rr","name":"서프보드 열쇠고리","items":[{"id":"S-49","name":"서프보드 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xatcs26","name":"빙수","items":[{"id":"S-50","name":"빙수","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xaynpxl","name":"월병","items":[{"id":"S-51","name":"월병","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xaos079","name":"사진 배지","items":[{"id":"S-52","name":"사진 배지","colors":["빨강"]}]},{"id":"sg-mthez4xaa3tp8","name":"칼라베라","items":[{"id":"S-53","name":"칼라베라","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4pwn6o2903q","name":"4주년 이벤트","items":[{"id":"U-mthgfdclxnmce","name":"4주년 꽃 상자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mthgftsax0lqq","name":"4주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qxdpnnibf8","name":"2025 장식","items":[{"id":"U-mthggutcnrqyx","name":"2025 장식","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}],"pins":[{"from":"2026-12-01","to":"2026-12-31","slot":"rerun1","month":"2026-12","label":"홀리데이 이벤트"}]},{"id":"sg-mthez4xada7y6","name":"쪽쪽이","items":[{"id":"S-57","name":"쪽쪽이","colors":["빨강"]}]},{"id":"sg-mthghxklclsx4","name":"오세치","items":[{"id":"U-mthgibiqwzzrv","name":"오세치","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4qyr6sstvpn","name":"2026 초콜릿","items":[{"id":"U-mthgiuh4pkiq9","name":"2026 초콜릿","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgjncggtq4z","name":"색색 가루","items":[{"id":"U-mthgjydl3qrhs","name":"색색 가루","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgkrzplmjl2","name":"클롬펜 열쇠고리","items":[{"id":"U-mthgl1vghirj5","name":"클롬펜 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthglplhixlhv","name":"게임 팩","items":[{"id":"U-mthglybo9qqdl","name":"게임 팩","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgmgcrw30gs","name":"화관","items":[{"id":"U-mthgmo489djjr","name":"화관","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4r16yo3ldhr","name":"오케스트라 미니어처 악기","items":[{"id":"U-mthgnbwk25urv","name":"오케스트라 미니어처 악기","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgnyofvd56u","name":"발리 조각물","items":[{"id":"U-mthgo5yq8y039","name":"발리 조각물","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgokbf52x7i","name":"소시지","items":[{"id":"U-mthgot1rqngn6","name":"소시지","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4pwhya1furk","name":"5주년 이벤트","items":[{"id":"U-mvxwwrqioueyn","name":"5주년 토이 주얼리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mwcb9hyckt9ku","name":"5주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4r80ipaj1mm","name":"핸드벨","items":[{"id":"U-mx4r88vwhrvh6","name":"핸드벨","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}],"pins":[{"from":"2026-12-01","to":"2026-12-31","slot":"main","month":"2026-12","label":"홀리데이 이벤트"}]},{"id":"sg-mthez4xaqegts","name":"금색 장난감 비행기","items":[{"id":"S-59","name":"금색 장난감 비행기","colors":["노랑"]}]}]}</script>
+<script id="catalog-data" type="application/json">{"version":2,"colors":[{"key":"빨강","hex":"#e5484d"},{"key":"노랑","hex":"#eab308"},{"key":"파랑","hex":"#3b82f6"},{"key":"보라","hex":"#a855f7"},{"key":"하양","hex":"#e5e7eb"},{"key":"날개","hex":"#f472b6"},{"key":"바위","hex":"#8a7f6d"},{"key":"얼음","hex":"#22d3ee"}],"goal":5,"locations":[{"id":1,"name":"레스토랑","items":[{"id":"L1-0","name":"셰프 모자(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L1-1","name":"셰프 모자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":2,"name":"카페","items":[{"id":"L2-0","name":"커피 잔(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L2-1","name":"커피 잔","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":3,"name":"디저트가게","items":[{"id":"L3-0","name":"마카롱","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L3-1","name":"도넛","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":4,"name":"영화관","items":[{"id":"L4-0","name":"팝콘","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":5,"name":"약국","items":[{"id":"U-mthcj0a8rljag","name":"칫솔(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L5-0","name":"칫솔","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":6,"name":"동물원","items":[{"id":"L6-0","name":"민들레","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":7,"name":"숲","items":[{"id":"U-mtuvtw58poc3w","name":"사슴벌레(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"U-mtuvtxfdmwmfi","name":"도토리(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L7-0","name":"사슴벌레","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L7-1","name":"도토리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":8,"name":"물가","items":[{"id":"L8-0","name":"루어(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true,"rowLayout":[3,4]},{"id":"L8-1","name":"루어","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":9,"name":"우체국","items":[{"id":"L9-0","name":"우표","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":10,"name":"미술관","items":[{"id":"L10-0","name":"액자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":11,"name":"공항","items":[{"id":"L11-0","name":"장난감 비행기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthcq0rz54njc","name":"공항 수화물 태그","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":12,"name":"역","items":[{"id":"U-mthcqt6yzln8g","name":"티켓(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L12-0","name":"종이기차","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"L12-1","name":"티켓","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mthinlt5cnf0r","name":"골드 티켓","colors":["빨강"],"optional":true}]},{"id":13,"name":"해변","items":[{"id":"L13-0","name":"조개껍데기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":14,"name":"햄버거가게","items":[{"id":"L14-0","name":"햄버거","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":15,"name":"편의점","items":[{"id":"L15-0","name":"병뚜껑","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"L15-1","name":"과자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":16,"name":"슈퍼마켓","items":[{"id":"L16-0","name":"바나나(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L16-1","name":"버섯","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L16-2","name":"바나나","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":17,"name":"베이커리","items":[{"id":"L17-0","name":"바게트(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L17-1","name":"바게트","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mtuvv4600s0b8","name":"페이스트리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":18,"name":"미용실","items":[{"id":"L18-0","name":"가위(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L18-1","name":"가위","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":19,"name":"패션","items":[{"id":"L19-0","name":"머리끈","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":20,"name":"공원","items":[{"id":"U-mthd6231pgm4o","name":"클로버(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"U-mthd6ged4nkp1","name":"네잎클로버(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L20-0","name":"클로버","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L20-1","name":"네잎클로버","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}],"unsure":true},{"id":21,"name":"도서관/서점","items":[{"id":"L21-0","name":"작은 책","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":22,"name":"길거리","items":[{"id":"L22-0","name":"코인(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L22-1","name":"스티커1(녹)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-2","name":"스티커2(청)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-3","name":"스티커3(황)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-4","name":"코인","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":23,"name":"초밥집","items":[{"id":"L23-0","name":"초밥","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":24,"name":"산","items":[{"id":"L24-0","name":"산 배지","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":25,"name":"스타디움","items":[{"id":"U-mthdlbnn0se1d","name":"스타디움 열쇠고리(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L25-0","name":"스타디움 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":26,"name":"비오는날","items":[{"id":"L26-0","name":"잎사귀 모자","colors":["파랑"],"colorTargets":{"파랑":3}}],"unsure":true},{"id":27,"name":"눈오는날","items":[{"id":"L27-0","name":"눈","colors":["파랑","하양","얼음"]}]},{"id":28,"name":"테마파크","items":[{"id":"L28-0","name":"테마파크 입장권","colors":["빨강","노랑","파랑"],"rowLayout":[3,3],"colorTargets":{"빨강":2,"노랑":2,"파랑":2},"comboOrder":["빨강::0","노랑::0","파랑::0","빨강::1","노랑::1","파랑::1"]}],"unsure":true},{"id":29,"name":"버스정류장","items":[{"id":"L29-0","name":"버스 종이모형","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":30,"name":"이탈리안 레스토랑","items":[{"id":"L30-0","name":"피자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L30-1","name":"파스타","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":31,"name":"라멘 가게","items":[{"id":"L31-0","name":"라멘 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":32,"name":"다리","items":[{"id":"L32-0","name":"다리 배지","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":33,"name":"호텔","items":[{"id":"L33-0","name":"호텔 비품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":34,"name":"화장품 가게","items":[{"id":"L34-0","name":"화장품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":35,"name":"제단과 사찰 🇯🇵","items":[{"id":"L35-0","name":"운세(대길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-1","name":"운세(길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-2","name":"운세(중길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-3","name":"운세(소길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-4","name":"운세(말길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}],"unsure":true},{"id":36,"name":"전자제품 매장","items":[{"id":"L36-0","name":"전지","colors":["노랑"],"rowLayout":[3,3],"colorTargets":{"노랑":6}},{"id":"U-mthdw6m9a38sf","name":"장식조명","colors":["노랑"],"colorTargets":{"노랑":2}}],"unsure":true},{"id":37,"name":"카레 레스토랑","items":[{"id":"L37-0","name":"카레 그릇","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":38,"name":"공구점","items":[{"id":"L38-0","name":"공구","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":39,"name":"대학 & 전문대학","items":[{"id":"L39-0","name":"대학 & 전문대학","colors":["빨강","노랑","파랑"]}]},{"id":40,"name":"멕시코 레스토랑","items":[{"id":"L40-0","name":"타코","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":41,"name":"빨레방 & 세탁소","items":[{"id":"L41-0","name":"세탁용품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":42,"name":"한식 레스토랑","items":[{"id":"L42-0","name":"김치","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":43,"name":"문구점","items":[{"id":"U-mthe08skgfsz8","name":"문구","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]}],"specialGroups":[{"id":"sg-mthez4xahm5n6","name":"슈퍼 마리오 열쇠고리","items":[{"id":"S-0","name":"슈퍼 마리오 열쇠고리","colors":["빨강","노랑","파랑","보라"]}]},{"id":"sg-mthez4xatpp32","name":"설날 장식물","items":[{"id":"S-1","name":"설날 장식물: 빨강","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mtheztwn4wxi7","name":"설날 장식물: 금색","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa96a2m","name":"체스 말","items":[{"id":"S-3","name":"체스 말","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"comboOrder":["빨강::0","노랑::0","파랑::0","보라::0","하양::0","날개::0","바위::1","빨강::1","노랑::1","파랑::1","보라::1","하양::1","날개::1","바위::0"],"rowLayout":[3,4,3,4],"colorTargets":{"빨강":2,"노랑":2,"파랑":2,"보라":2,"하양":2,"날개":2,"바위":2}}]},{"id":"sg-mthez4xaj1qex","name":"핑거보드","items":[{"id":"S-4","name":"핑거보드","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa20jh3","name":"화투","items":[{"id":"U-mtihbaw2nrwp7","name":"화투(볼륨1)","colors":["빨강","노랑","파랑","보라"],"colorTargets":{"빨강":6,"노랑":6,"파랑":6,"보라":6},"comboOrder":["빨강","보라","바위","노랑"]},{"id":"U-mtihdayo3zgdp","name":"화투(볼륨2)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"colorTargets":{"빨강":2,"노랑":2,"파랑":2,"보라":2,"하양":2,"날개":3,"바위":3},"comboOrder":["빨강","노랑","파랑"]}]},{"id":"sg-mx4psmqwcn00o","name":"핼러윈","items":[{"id":"S-7","name":"잭 오 랜턴","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf5xsjh01ph","name":"핼러윈 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf6exkkzr8l","name":"핼러윈 조명","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mvgsxk3s7kdah","name":"핼러윈 스테인드글라스","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xa115gh","name":"1주년 간식","items":[{"id":"S-10","name":"1주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa4kmnq","name":"코파이 우주복","items":[{"id":"S-11","name":"코파이 우주복","colors":["빨강","노랑","파랑"]}]},{"id":"sg-mthez4xa570ha","name":"손모아장갑","items":[{"id":"S-12","name":"손모아장갑","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xak0enm","name":"안경","items":[{"id":"S-13","name":"2023 안경","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf9rmlbyooo","name":"2024 안경","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q3t4l1lenn","name":"기념 스티커","items":[{"id":"S-15","name":"밸런타인 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfbdkl4enrq","name":"화이트데이 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfbpckfbmvg","name":"선물 스티커(금색)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q522nus4r5","name":"부활절","items":[{"id":"S-18","name":"이스터 에그","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfdeclwrnzf","name":"토끼 달걀","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xauu7pg","name":"운동화 열쇠고리","items":[{"id":"S-20","name":"운동화 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q65zqdh1it","name":"피크민 4","items":[{"id":"S-21","name":"피크민 4 우주선","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfetut1gqg2","name":"피크민 4 장난감","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xa67k2a","name":"마작패","items":[{"id":"S-23","name":"마작패","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"colorTargets":{"빨강":2,"노랑":4,"파랑":4,"보라":4,"하양":5,"날개":4,"바위":4},"comboOrder":["빨강::0","빨강::1","노랑::0","노랑::1","노랑::2","노랑::3","파랑::0","파랑::1","파랑::2","파랑::3","보라::0","보라::1","보라::2","보라::3","하양::1","하양::2","하양::0","하양::3","하양::4","날개::0","날개::1","날개::2","날개::3","바위::0","바위::1","바위::2","바위::3"],"rowLayout":[4,4,4,4,4,4,3]}]},{"id":"sg-mx4qdneacepx3","name":"아이스크림","items":[{"id":"S-24","name":"클래식 아이스크림","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfkeitrtcws","name":"2024맛 아이스크림","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfjujpw6159","name":"엑스트라 플레이버 아이스크림","colors":["얼음"]}]},{"id":"sg-mx4qgbew8aw9h","name":"추억 퍼즐","items":[{"id":"S-27","name":"퍼즐: 2021년 가을추억","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfu02dtc2d6","name":"2022년 여름의 추억 퍼즐","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfujeib6ly6","name":"2023 여름의 추억 퍼즐","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfuyvgzb1hi","name":"퍼즐: 2024년 가을 추억","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qjqw4prg31","name":"계절 스티커","items":[{"id":"S-31","name":"봄 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwcm489k55","name":"여름 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwd867jscw","name":"가을 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"comboOrder":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwlpvosd7e","name":"겨울 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaxeojp","name":"트럼프 카드","items":[{"id":"U-mx4qnsaqu9gwo","name":"트럼프 카드","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[4,4,4,4,4,4,3],"colorTargets":{"빨강":4,"노랑":4,"파랑":4,"보라":4,"하양":3,"날개":4,"바위":4}}]},{"id":"sg-mthez4xayqnut","name":"치즈","items":[{"id":"S-36","name":"치즈","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xalvvn0","name":"산호","items":[{"id":"S-37","name":"산호","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xab0dy9","name":"페인트","items":[{"id":"S-38","name":"페인트","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xajw06i","name":"로제트","items":[{"id":"S-39","name":"로제트","colors":["빨강","노랑","파랑","보라"]}]},{"id":"sg-mx4pwomsrlm2s","name":"3주년 컵케이크","items":[{"id":"U-mthg8r8nqjh2e","name":"3주년 컵케이크","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qxf44nvbzq","name":"방울 장식","items":[{"id":"S-42","name":"방울 장식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}],"pins":[{"from":"2026-12-01","to":"2026-12-31","slot":"rerun2","month":"2026-12","label":"홀리데이 이벤트"}]},{"id":"sg-mthez4xaxnmqi","name":"2025 폭죽","items":[{"id":"S-43","name":"2025 폭죽","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa04zgc","name":"초콜릿","items":[{"id":"S-44","name":"초콜릿","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xat94sn","name":"리우 카니발","items":[{"id":"S-45","name":"리우 카니발","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa4q5ci","name":"애프터눈 티","items":[{"id":"S-46","name":"애프터눈 티","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa7wp07","name":"닌텐도 콘솔 1980~1995","items":[{"id":"S-47","name":"닌텐도 콘솔 1980~1995","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4r182ykeash","name":"브라스 밴드 미니어처 악기","items":[{"id":"S-48","name":"브라스 밴드 미니어처 악기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaqg2rr","name":"서프보드 열쇠고리","items":[{"id":"S-49","name":"서프보드 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xatcs26","name":"빙수","items":[{"id":"S-50","name":"빙수","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xaynpxl","name":"월병","items":[{"id":"S-51","name":"월병","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xaos079","name":"사진 배지","items":[{"id":"S-52","name":"사진 배지","colors":["빨강"]}]},{"id":"sg-mthez4xaa3tp8","name":"칼라베라","items":[{"id":"S-53","name":"칼라베라","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4pwn6o2903q","name":"4주년 이벤트","items":[{"id":"U-mthgfdclxnmce","name":"4주년 꽃 상자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mthgftsax0lqq","name":"4주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qxdpnnibf8","name":"2025 장식","items":[{"id":"U-mthggutcnrqyx","name":"2025 장식","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}],"pins":[{"from":"2026-12-01","to":"2026-12-31","slot":"rerun1","month":"2026-12","label":"홀리데이 이벤트"}]},{"id":"sg-mthez4xada7y6","name":"쪽쪽이","items":[{"id":"S-57","name":"쪽쪽이","colors":["빨강"]}]},{"id":"sg-mthghxklclsx4","name":"오세치","items":[{"id":"U-mthgibiqwzzrv","name":"오세치","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4qyr6sstvpn","name":"2026 초콜릿","items":[{"id":"U-mthgiuh4pkiq9","name":"2026 초콜릿","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgjncggtq4z","name":"색색 가루","items":[{"id":"U-mthgjydl3qrhs","name":"색색 가루","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgkrzplmjl2","name":"클롬펜 열쇠고리","items":[{"id":"U-mthgl1vghirj5","name":"클롬펜 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthglplhixlhv","name":"게임 팩","items":[{"id":"U-mthglybo9qqdl","name":"게임 팩","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgmgcrw30gs","name":"화관","items":[{"id":"U-mthgmo489djjr","name":"화관","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4r16yo3ldhr","name":"오케스트라 미니어처 악기","items":[{"id":"U-mthgnbwk25urv","name":"오케스트라 미니어처 악기","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgnyofvd56u","name":"발리 조각물","items":[{"id":"U-mthgo5yq8y039","name":"발리 조각물","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgokbf52x7i","name":"소시지","items":[{"id":"U-mthgot1rqngn6","name":"소시지","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4pwhya1furk","name":"5주년 이벤트","items":[{"id":"U-mvxwwrqioueyn","name":"5주년 토이 주얼리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mwcb9hyckt9ku","name":"5주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4r80ipaj1mm","name":"핸드벨","items":[{"id":"U-mx4r88vwhrvh6","name":"핸드벨","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}],"pins":[{"from":"2026-12-01","to":"2026-12-31","slot":"main","month":"2026-12","label":"홀리데이 이벤트"}]},{"id":"sg-mthez4xaqegts","name":"금색 장난감 비행기","items":[{"id":"S-59","name":"금색 장난감 비행기","colors":["노랑"]}]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -1026,8 +1079,9 @@
   //   beta: 개발용 사본(유저용과 같은 기능, 저장만 따로) / admin: 구성 편집과 관리자 고정 / user: 배포용(구성 고정, 편집 없음)
   var APP_MODE = 'user';
   // 아래 두 값은 build.py가 만들 때 채운다
-  var APP_VERSION = '1.3.3';
+  var APP_VERSION = '1.4.0';
   var FEEDBACK_URL = "https://forms.gle/fq5nugGGC56oWCoC9";
+  var KAKAO_URL = "https://open.kakao.com/me/SepGOM_14";
   // 구성 편집 같은 관리자 기능은 관리자용 파일에서만 켠다. 베타는 유저용과 똑같이 동작한다.
   var IS_USER = APP_MODE !== 'admin';
   // 유저용은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 나머지는 따로 저장하며,
@@ -1126,7 +1180,15 @@
     });
     return set;
   }
-  if([stripCatalogImages(), migrateReleaseDates(), defaultUnsure()].indexOf(true) !== -1) saveCatalog();
+  // 오타 정정: 기기에 저장된 구성(관리자)과 예전 백업에도 반영한다. 기록은 아이템 ID에 연결돼 그대로 남는다
+  function fixCatalogTypos(){
+    var fixed = false;
+    (CATALOG.locations || []).forEach(function(g){
+      if(g.name === '맥시코 레스토랑'){ g.name = '멕시코 레스토랑'; fixed = true; }
+    });
+    return fixed;
+  }
+  if([stripCatalogImages(), migrateReleaseDates(), defaultUnsure(), fixCatalogTypos()].indexOf(true) !== -1) saveCatalog();
 
   var state = {};
   try { state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch(e){ state = {}; }
@@ -2102,7 +2164,7 @@
     if(e.isComposing || e.keyCode === 229) return;
     var ovl = document.getElementById('ovl');
     if(ovl){
-      if(e.key === 'Escape'){ e.preventDefault(); closeModal(); return; }
+      if(e.key === 'Escape'){ e.preventDefault(); if(!ovl.hasAttribute('data-locked')) closeModal(); return; }
       // 창 안의 버튼(취소·삭제 등)에 초점이 있으면 그 버튼이 눌리게 둔다
       if(e.target.tagName === 'BUTTON' && ovl.contains(e.target)) return;
       // 창을 연 버튼에 초점이 남아 있어도 다시 눌리지 않게 막는다
@@ -2126,7 +2188,7 @@
     var delBtn = '<button id="mDel" class="danger" title="삭제 (Delete 키)">' + (opts.delLabel||'삭제') + '</button>';
     modalBack = opts.back || null;
     document.documentElement.classList.add('modal-open');
-    root.innerHTML = '<div class="overlay" id="ovl"><div class="modal' + (opts.x ? ' has-x' : '') + '">' +
+    root.innerHTML = '<div class="overlay" id="ovl"' + (opts.locked ? ' data-locked' : '') + '><div class="modal' + (opts.x ? ' has-x' : '') + '">' +
       '<h3' + (opts.note ? ' class="has-note"' : '') + '>' + esc(titleText) +
         (opts.note ? '<small class="h3-note">' + esc(opts.note) + '</small>' : '') + (opts.x ? '<button type="button" class="modal-x" id="mX" aria-label="닫기">×</button>' : '') + '</h3>' +
       '<div id="modalBody">' + bodyHtml + '</div>' +
@@ -2137,7 +2199,7 @@
         (opts.midLabel ? '<button id="mMid">' + opts.midLabel + '</button>' : '') +
         '<button id="mOk" class="primary">' + (opts.okLabel||'확인') + '</button>' +
       '</div></div></div>';
-    document.getElementById('ovl').addEventListener('click', function(e){ if(e.target.id==='ovl') closeModal(); });
+    document.getElementById('ovl').addEventListener('click', function(e){ if(e.target.id==='ovl' && !opts.locked) closeModal(); });
     document.getElementById('mCancel').addEventListener('click', function(){
       if(opts.onCancel && opts.onCancel() === false) return; // false면 창을 둔다
       closeModal();
@@ -3787,11 +3849,14 @@
     }
     return node;
   }
+  // 검색어 "동굴"이 가리키는 카테고리(이름이 정확히 같은 것만, "카레 레스토랑" 등은 빠진다)
+  var CAVE_PLACES = ['레스토랑','카페','숲','물가','공원','길거리'];
   function queryTermMatches(term, item, group){
     var v = term.value;
     if(!v) return true;
     if(v === '데코') return itemDecoTotalForKeyword(item) > 0;
     if(v === '대기') return itemWaitTotalForKeyword(item) > 0 || itemMayBeUnsure(item, group);
+    if(v === '동굴') return CAVE_PLACES.indexOf(group.name) !== -1;
     if(isColorTermValue(v)){
       return item.colors.indexOf(v) !== -1;
     }
@@ -4738,6 +4803,7 @@
         stripCatalogImages();
         migrateReleaseDates();
         defaultUnsure();
+        fixCatalogTypos();
         normalizeSlotWaits();
         saveState(); saveCatalog(); saveWaitState();
         render();
@@ -5121,6 +5187,11 @@
   }
   document.getElementById('helpBtn').addEventListener('click', function(){ setHelp(true); this.blur(); });
   document.getElementById('helpClose').addEventListener('click', function(){ setHelp(false); });
+  document.getElementById('feedbackLink').addEventListener('click', function(e){
+    if(!KAKAO_URL) return; // 설문 폼만 있으면 링크 그대로 연다
+    e.preventDefault();
+    openFeedback();
+  });
   helpPanel.addEventListener('click', function(e){
     if(e.target === helpPanel){ setHelp(false); return; }
     var link = e.target.closest('[data-goto]');
@@ -5184,8 +5255,32 @@
     '방문 횟수를 파악하기 위해 쿠키 없는 익명 방문 통계(Cloudflare Web Analytics)를 사용합니다. 개인을 식별하는 정보는 수집하지 않으며, 입력한 기록은 통계에 포함되지 않습니다.',
     '브라우저 데이터를 지우거나 기기를 바꾸면 기록이 사라질 수 있습니다. <b>내보내기</b>로 백업해 주세요.',
     '데코 구성과 희귀 레벨 등의 계산은 게임과 다를 수 있습니다.',
-    '<b>의견 보내기</b>를 누르면 Google 설문 페이지가 열립니다.'
+    KAKAO_URL ? '<b>의견 보내기</b>에서 고른 방식에 따라 Google 설문 페이지나 카카오톡 오픈채팅이 열립니다.'
+      : '<b>의견 보내기</b>를 누르면 Google 설문 페이지가 열립니다.'
   ];
+  // 카카오톡 주소가 있으면 의견 보내기에서 방식을 고른다. 아이콘은 상표 로고 대신 직접 그린 모양을 쓴다
+  var FEEDBACK_WAYS = [
+    {url:function(){ return FEEDBACK_URL; }, name:'설문 폼', desc:'버그나 요청을 남겨요',
+      icon:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'},
+    {url:function(){ return KAKAO_URL; }, name:'카카오톡 1:1', desc:'스크린샷과 함께 물어봐요. 답장이 늦을 수 있어요',
+      icon:'<path d="M12 4c5 0 9 3.100 9 7s-4 7-9 7c-.8 0-1.600-.1-2.300-.2L5 20.500l1.200-3.900C4.200 15.300 3 13.300 3 11c0-3.900 4-7 9-7z"/>'}
+  ];
+  function openFeedback(back){
+    var body = '<div class="fb-list">' + FEEDBACK_WAYS.filter(function(w){ return w.url(); }).map(function(w){
+      return '<a class="fb-way" href="' + esc(w.url()) + '" target="_blank" rel="noopener noreferrer">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + w.icon + '</svg><span><b>' + w.name + '</b><small>' + w.desc + '</small></span></a>';
+    }).join('') + '</div>';
+    openModal('의견 보내기', body, {
+      okLabel: '닫기', onSubmit: function(){}, x: true, back: back,
+      afterOpen: function(){
+        document.getElementById('mCancel').style.display = 'none';
+        // 링크가 열린 뒤에 창을 닫는다
+        document.querySelector('.fb-list').addEventListener('click', function(e){
+          if(e.target.closest('.fb-way')) setTimeout(closeModal, 0);
+        });
+      }
+    });
+  }
   function openTerms(back){
     openModal('이용 약관', '<ul class="terms">' + TERMS.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>', {
       okLabel: '닫기', onSubmit: function(){}, x: true, back: back,
@@ -5211,14 +5306,15 @@
       '<div class="set-sec"><h4>화면 모드</h4><div class="set-row">' + themes.map(function(t){
         return '<button type="button" class="set-btn' + (themeMode === t[0] ? ' on' : '') + '" data-act="theme" data-mode="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div></div>' +
-      '<div class="set-sec"><h4>초기 설정</h4><div class="set-row">' + btn('setup', setupMode ? '초기 설정 끝내기' : '초기 설정 시작') +
-        btn('guide', '안내 보기') + '</div></div>' +
+      '<div class="set-sec"><h4>초기 설정<button type="button" class="set-q" data-act="guide" aria-label="초기 설정 안내" title="초기 설정 안내">?</button></h4><div class="set-row">' + btn('setup', setupMode ? '초기 설정 끝내기' : '초기 설정 시작') + '</div></div>' +
+      '<div class="set-sec"><h4>도움말</h4><div class="set-row">' + btn('intro', '사용 방법') + btn('help', '도움말') + '</div></div>' +
       '<div class="set-sec"><h4>알림</h4>' +
         '<label class="customToggleRow"><input type="checkbox" class="noticeOff"' + (isNoticeOff() ? ' checked' : '') + '> 업데이트 소식 보지 않기</label>' +
         '<label class="customToggleRow"><input type="checkbox" class="guideOff"' + (isGuideOff() ? ' checked' : '') + '> 초기 설정 안내 보지 않기</label></div>' +
       '<div class="set-sec"><h4>정보</h4><p class="set-note">버전 ' + esc(APP_VERSION) + '</p><div class="set-row">' +
         btn('log', '업데이트 기록') + btn('terms', '이용 약관') +
-        (FEEDBACK_URL ? '<a class="set-btn" href="' + esc(FEEDBACK_URL) + '" target="_blank" rel="noopener noreferrer">의견 보내기</a>' : '') + '</div></div>' +
+        (KAKAO_URL ? '<button type="button" class="set-btn" data-act="feedback">의견 보내기</button>'
+          : FEEDBACK_URL ? '<a class="set-btn" href="' + esc(FEEDBACK_URL) + '" target="_blank" rel="noopener noreferrer">의견 보내기</a>' : '') + '</div></div>' +
       '<div class="set-sec"><h4>전체 초기화</h4><div class="set-row">' + btn('wipe', '모두 지우고 처음부터').replace('set-btn', 'set-btn danger') + '</div>' +
         '<p class="set-note">모든 계정의 기록과 설정을 지워요. 지금 계정의 기록만 지우려면 아래쪽의 <b>초기화</b>를 쓰세요.</p></div>';
   }
@@ -5302,8 +5398,11 @@
         else if(act === 'theme'){ setTheme(el.getAttribute('data-mode')); redraw(); }
         else if(act === 'setup'){ closeModal(); if(setupMode) setSetupMode(false); else startSetup('start', at); }
         else if(act === 'guide'){ openSetupGuide('view', at); }
+        else if(act === 'help'){ closeModal(); setHelp(true); helpBack = again; }
         else if(act === 'log'){ closeModal(); setHelp(true); showLog(true); helpBack = again; }
         else if(act === 'terms'){ openTerms(again); }
+        else if(act === 'intro'){ openIntro(again, true); }
+        else if(act === 'feedback'){ openFeedback(again); }
       });
     }});
   }
@@ -5566,25 +5665,109 @@
       onSubmit: function(){ setTimeout(next, 0); } // 이 창이 닫힌 뒤에 다음 창을 연다
     });
   }
+  // 처음 쓰는 방법: 옆으로 넘기는 안내. 처음 온 사람은 초기 설정을 묻기 전에, 쓰던 사람은 업데이트 안내를 닫은 뒤에
+  // 한 번 보고, 설정 창에서 다시 본다. 그림은 tools/help-capture가 찍는다(guide-*, chips, rare)
+  var INTRO_KEY = 'pikminDecoIntroSeen_v1' + KEY_SUFFIX;
+  var INTRO_SLIDES = [
+    {title:'칩을 눌러 기록해요', img:'guide-tap', lines:[
+      '칩을 누르면 데코 피크민이 <b>1마리</b> 늘어요.',
+      '<b>−</b>는 돌려보낼 때 눌러요. 잘못 눌렀다면 <b>↩ 되돌리기</b>를 눌러요.',
+      '길게 누르면 숫자로 입력해요.']},
+    {title:'칩 색과 숫자', img:'chips', lines:[
+      '① 흐림: 아직 없음 · ② 초록: 1~4마리',
+      '③ 금색: 5마리 이상 · ④ 테두리만: 모았지만 지금 0마리',
+      '<b>2/1</b>은 데코 2마리 / 일반 피크민 1마리예요.']},
+    {title:'일반 피크민', img:'guide-wait', lines:[
+      '아직 데코를 안 입은 피크민은 <b>🥚</b> 버튼에 넣어요.',
+      '데코를 입으면 칩을 눌러요. 데코는 1마리 늘고 일반은 1마리 줄어요.']},
+    {title:'희귀 데코와 선물상자', img:'rare', lines:[
+      '일반 데코를 모든 색까지 모으면 희귀 데코가 열려요.',
+      '<b>🎁 숫자</b>는 안 연 상자예요. 희귀를 입력하면 상자 1개와 같은 이름의 일반 데코 1마리가 줄어요.',
+      '레벨이 게임과 다르면 <b>🎁 Lv</b> 표시를 눌러 맞춰요.']},
+    {title:'이미 모은 게 있다면', img:'guide-setup', lines:[
+      '<b>설정(⚙) → 초기 설정 시작</b>에서 가진 피크민을 입력해요.',
+      '게임에서 이미 희귀를 열었다면 <b>이미 해금했어요</b>를 눌러요.',
+      '가진 희귀 데코도 여기에서 입력해야 일반 데코가 줄지 않아요.']},
+    {title:'골라 보고 검색하기', img:'guide-filter', lines:[
+      '색 버튼을 누르면 그 색만 보여요.',
+      '검색 예: <b>빨강&amp;클로버</b>, <b>일반</b>(일반 피크민이 있는 곳)',
+      '<b>미완료만</b>을 누르면 남은 것만 보여요.']},
+    {title:'백업을 꼭 해 두세요', img:'guide-backup', lines:[
+      '기록은 <b>이 기기에만</b> 저장돼요. 브라우저 데이터를 지우면 사라져요.',
+      '<b>📤 내보내기</b>로 백업하고, <b>📥 가져오기</b>로 되살려요.',
+      '이 안내는 <b>설정</b>에서 다시 볼 수 있고, 자세한 내용은 <b>?</b> 도움말에 있어요.']}
+  ];
+  function isIntroSeen(){ try{ return localStorage.getItem(INTRO_KEY) === '1'; }catch(e){ return true; } }
+  // after: 닫은 뒤에 이어서 할 일. view: 설정에서 다시 보는 중.
+  // 처음 보는 안내는 끝까지 넘겨야 닫힌다(×·건너뛰기·바깥 누르기·Esc 없음, 점으로 앞질러 가지 못함)
+  function openIntro(after, view){
+    var page = 0, seen = 0, last = INTRO_SLIDES.length - 1, track, timer;
+    var body = '<div class="intro-track">' + INTRO_SLIDES.map(function(s){
+      return '<section class="intro-slide"><h4>' + s.title + '</h4><div class="intro-fig"><img src="assets/help/' + s.img + '.webp" alt=""></div>' +
+        '<ul>' + s.lines.map(function(l){ return '<li>' + l + '</li>'; }).join('') + '</ul></section>';
+    }).join('') + '</div><div class="intro-dots">' + INTRO_SLIDES.map(function(s, i){
+      return '<button type="button" data-page="' + i + '" aria-label="' + (i + 1) + '번째 안내"></button>';
+    }).join('') + '</div>';
+    function sync(){
+      document.querySelectorAll('.intro-dots button').forEach(function(d, i){ d.classList.toggle('on', i === page); });
+      seen = Math.max(seen, page);
+      var cancel = document.getElementById('mCancel');
+      cancel.textContent = page ? '이전' : '닫기';
+      cancel.style.display = page || view ? '' : 'none';
+      document.getElementById('mOk').textContent = page < last ? '다음' : view ? '닫기' : '시작하기';
+    }
+    function go(i){
+      page = i;
+      track.scrollTo({left: i * track.clientWidth, behavior: 'smooth'});
+      sync();
+    }
+    openModal('사용 방법', body, {
+      x: !!view,
+      locked: !view,
+      back: function(){
+        try{ localStorage.setItem(INTRO_KEY, '1'); }catch(e){}
+        if(after) after();
+      },
+      onCancel: function(){ if(page){ go(page - 1); return false; } },
+      onSubmit: function(){ if(page < last){ go(page + 1); return false; } },
+      afterOpen: function(){
+        track = document.querySelector('.intro-track');
+        track.addEventListener('scroll', function(){
+          clearTimeout(timer);
+          timer = setTimeout(function(){ page = Math.round(track.scrollLeft / (track.clientWidth || 1)); if(document.contains(track)) sync(); }, 90);
+        }, {passive:true});
+        document.querySelector('.intro-dots').addEventListener('click', function(e){
+          var d = e.target.closest('button[data-page]');
+          if(!d) return;
+          var to = Number(d.getAttribute('data-page'));
+          if(view || to <= seen) go(to);
+        });
+        sync();
+      }
+    });
+  }
   // 업데이트 안내: 끝자리 업데이트(1.2.1 등)는 띄우지 않는다. 끝자리가 0인 가장 최근 기록에
   // 마무리 문구 말고도 알릴 내용이 있을 때(두 줄 이상) 처음 한 번만 띄우므로, 그 판을 못 본 사람은
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
-  function showUpdateNotice(returning){
+  // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
+  function showUpdateNotice(returning, after){
     var log = document.getElementById('changelog-content').content;
     var title = Array.prototype.find.call(log.querySelectorAll('h2'), function(h){ return /^\d+\.\d+\.0 /.test(h.textContent); });
     var list = title && title.nextElementSibling;
-    if(!title || !list) return;
+    if(!title || !list) return false;
     var key = 'pikminDecoSeenUpdate' + KEY_SUFFIX;
     try{
-      if(localStorage.getItem(key) === title.textContent) return;
+      if(localStorage.getItem(key) === title.textContent) return false;
       localStorage.setItem(key, title.textContent);
-    }catch(e){ return; }
-    if(!returning || isNoticeOff() || list.children.length < 2) return;
+    }catch(e){ return false; }
+    if(!returning || isNoticeOff() || list.children.length < 2) return false;
     openModal('업데이트 안내', '<div class="help-body home-guide">' + list.outerHTML + '</div>' + noticeOffHtml(), {
       note: '버전 ' + title.textContent.split(' ')[0],
+      back: after,
       onSubmit: function(){},
       afterOpen: function(){ document.getElementById('mCancel').style.display = 'none'; }
     });
+    return true;
   }
   (function(){
     var key = 'pikminDecoSetupAsked' + KEY_SUFFIX;
@@ -5595,8 +5778,15 @@
       return k.indexOf('migrated::') !== 0 && k.indexOf('pin::') !== 0;
     });
     var returning = !!(asked || hasRecord);
-    showUpdateNotice(returning);
-    if(returning){ markAsked(); return; }
+    function intro(next){
+      if(!isIntroSeen()) openIntro(next); else if(next) next();
+    }
+    if(returning){
+      markAsked();
+      if(!showUpdateNotice(true, function(){ intro(); })) intro();
+      return;
+    }
+    showUpdateNotice(false);
     function askSetup(){
       markAsked();
       openModal('처음 오셨나요?', '<div class="waiting-hint">게임에서 이미 획득한 피크민이 있다면 초기 설정에서 입력해 주세요. 희귀 해금 표시도 여기에서 해요. ' +
@@ -5608,7 +5798,8 @@
     // 휴대폰·태블릿 브라우저에서는 홈 화면 추가부터 알린다(홈 화면 앱으로 열었으면 건너뛴다).
     // 안드로이드는 홈 화면 앱과 브라우저가 저장소를 같이 쓰므로, "시작하기"를 누르기 전에는 본 것으로 치지 않는다.
     var installed = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
-    if(window.matchMedia('(pointer:coarse)').matches && !installed) openHomeGuide(askSetup); else askSetup();
+    function afterHome(){ intro(askSetup); }
+    if(window.matchMedia('(pointer:coarse)').matches && !installed) openHomeGuide(afterHome); else afterHome();
   })();
 })();
 </script>
