@@ -41,6 +41,9 @@
   .head-btns{display:flex;align-items:center;gap:6px;flex-shrink:0;}
   /* 접어 둔 채 맨 위에서 당길 때 안드로이드 크롬의 '당겨서 새로고침'이 끼어들어 상단이 안 펼쳐지는 것을 막는다 */
   html.fold-hold{overscroll-behavior-y:contain;}
+  /* 목록을 그리기 전에는 상단과 하단 문구를 감춘다. 먼저 보였다가 자리를 옮기면 화면이 밀려 보인다 */
+  body:has(> main:empty) > header, body:has(> main:empty) > .credit{visibility:hidden;}
+  header.no-anim, header.no-anim *{transition:none !important;}
   #editToggle{border:1px solid var(--border);background:var(--bg-elev);color:var(--text-dim);
     border-radius:9px;padding:5px 9px;font-size:12px;font-weight:600;}
   #editToggle.on{background:var(--met);border-color:var(--met);color:#fff;}
@@ -799,6 +802,8 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.3.3 (2026-12-10)</h2>
+<ul><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.3.2 (2026-12-09)</h2>
 <ul><li>안드로이드 기기에서 상단을 펼치는 제스처를 쓰면 화면이 새로고침되고 펼쳐지지 않던 버그를 수정했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.3.1 (2026-12-09)</h2>
@@ -826,13 +831,13 @@
 <p>홈 화면에 추가하면 앱처럼 열 수 있습니다. <b>기록을 입력하기 전에 먼저 추가해 주세요.</b> 휴대폰이나 태블릿에서 처음 열면 이 방법을 안내하는 창이 나타납니다.</p>
 <p><b>iPhone, iPad (Safari)</b></p>
 <ol><li>아래쪽의 <b>공유</b> 버튼을 누릅니다. 보이지 않으면 주소창 옆의 <b>···</b> 버튼을 누른 뒤 <b>공유</b>를 누릅니다.</li><li><b>홈 화면에 추가</b>를 누릅니다.</li></ol>
-<figure class="help-fig"><img src="assets/help/home-ios.webp" alt="iPhone Safari에서 홈 화면에 추가하기" loading="lazy" decoding="async" width="382"><figcaption>iPhone Safari에서 홈 화면에 추가하기</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/home-ios.webp" alt="iPhone Safari에서 홈 화면에 추가하기" loading="lazy" decoding="async" width="382" height="242"><figcaption>iPhone Safari에서 홈 화면에 추가하기</figcaption></figure>
 <p><b>Android (Chrome)</b></p>
 <ol><li>오른쪽 위의 <b>⋮</b> 메뉴에서 <b>설치 및 바로가기 만들기</b>를 누릅니다.</li><li><b>설치</b>를 누릅니다.</li></ol>
-<figure class="help-fig"><img src="assets/help/home-chrome.webp" alt="Android Chrome에서 설치하기" loading="lazy" decoding="async" width="382"><figcaption>Android Chrome에서 설치하기</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/home-chrome.webp" alt="Android Chrome에서 설치하기" loading="lazy" decoding="async" width="382" height="276"><figcaption>Android Chrome에서 설치하기</figcaption></figure>
 <p><b>Android (삼성 인터넷)</b></p>
 <ol><li>아래쪽의 <b>≡</b> 메뉴에서 <b>현재 페이지 추가</b>를 누릅니다.</li><li><b>홈 화면</b>을 누릅니다.</li></ol>
-<figure class="help-fig"><img src="assets/help/home-samsung.webp" alt="삼성 인터넷에서 홈 화면에 추가하기" loading="lazy" decoding="async" width="382"><figcaption>삼성 인터넷에서 홈 화면에 추가하기</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/home-samsung.webp" alt="삼성 인터넷에서 홈 화면에 추가하기" loading="lazy" decoding="async" width="382" height="292"><figcaption>삼성 인터넷에서 홈 화면에 추가하기</figcaption></figure>
 <div class="note"><b>안내</b> iPhone과 iPad에서는 홈 화면 앱과 Safari의 기록이 서로 다릅니다. 홈 화면에 추가한 뒤에는 <b>홈 화면 아이콘으로만</b> 열어 주세요. Safari에서 입력한 기록이나 이전에 쓰던 파일의 기록은 <b>내보내기</b> 후 홈 화면 앱에서 <b>가져오기</b> 해 주세요. Safari에서만 사용하면 오랫동안 방문하지 않았을 때 기록이 지워질 수 있습니다.</div>
 <p>이미 게임을 하고 있었다면 먼저 <a href="#" data-goto="2">초기 설정</a>을 진행해 주세요.</p>
 <p>별도의 가입이나 설치는 필요하지 않습니다. 입력한 내용은 자동으로 저장됩니다.</p>
@@ -848,7 +853,7 @@
 <p>처음 방문하면 초기 설정을 안내해 드립니다. 나중에는 상단의 <b>설정(⚙)</b>에서 <b>초기 설정 시작</b>을 눌러 언제든지 열 수 있습니다. 열 때마다 간단한 사용 안내가 나오며, <b>다시 보지 않음</b>을 체크한 뒤에도 설정의 <b>안내 보기</b>로 다시 볼 수 있습니다.</p>
 <h3>희귀 해금 표시하기</h3>
 <ol><li>상단의 <b>설정</b>에서 <b>초기 설정 시작</b>을 누릅니다.</li><li>🔒 표시가 있는 카테고리를 펼칩니다.</li><li><b>이미 해금했어요</b>를 누릅니다.</li><li>일반 데코를 함께 수집함으로 표시할지 선택하고 <b>해금</b>을 누릅니다. 보유 마릿수는 바뀌지 않습니다.</li><li>모두 표시했다면 <b>설정 완료</b>를 누릅니다.</li></ol>
-<figure class="help-fig"><img src="assets/help/setup.webp" alt="초기 설정에서 잠긴 카테고리를 펼친 화면. 빨간 번호 3은 위 단계 3입니다." loading="lazy" decoding="async" width="382"><figcaption>초기 설정에서 잠긴 카테고리를 펼친 화면. 빨간 번호 3은 위 단계 3입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/setup.webp" alt="초기 설정에서 잠긴 카테고리를 펼친 화면. 빨간 번호 3은 위 단계 3입니다." loading="lazy" decoding="async" width="382" height="190"><figcaption>초기 설정에서 잠긴 카테고리를 펼친 화면. 빨간 번호 3은 위 단계 3입니다.</figcaption></figure>
 <h3>해금 취소하기</h3>
 <ol><li>상단의 <b>설정</b>에서 <b>초기 설정 시작</b>을 누릅니다.</li><li>🔓 표시가 있는 카테고리를 펼치고 <b>해금 취소</b>를 누릅니다.</li><li>안내 내용을 확인한 뒤 <b>확인</b>을 누릅니다.</li></ol>
 <table><thead><tr><th>취소하면 되돌아가는 항목</th><th>그대로 유지되는 항목</th></tr></thead><tbody><tr><td>해금할 때 함께 표시한 수집 기록</td><td>직접 입력한 일반 데코 기록</td></tr><tr><td>해당 카테고리의 희귀 데코 기록</td><td>이미 줄어든 일반 데코 마릿수</td></tr><tr><td>해당 카테고리의 희귀 레벨 포인트</td><td>다른 카테고리의 기록</td></tr></tbody></table>
@@ -857,7 +862,7 @@
 <table><thead><tr><th>상황</th><th>방법</th></tr></thead><tbody><tr><td>모든 색을 한 번에 1마리씩</td><td>데코 이름 옆의 <b>전체 +1</b>을 누릅니다. 색상 필터를 켠 상태에서는 보이는 색만 늘어나고, 잘못 눌렀다면 <b>되돌리기</b>를 누릅니다.</td></tr><tr><td>여러 마리를 보유한 색상</td><td>칩을 길게 누르고 마릿수를 입력합니다.</td></tr><tr><td>수집한 적은 있으나 지금은 없는 색상</td><td>칩을 길게 누르고 <b>수집함</b>만 선택합니다.</td></tr><tr><td>일반 피크민</td><td>데코 이름 옆의 <b>🥚</b> 버튼에서 입력합니다.</td></tr><tr><td>열지 않은 희귀 선물상자</td><td>🔓 카테고리의 <b>🎁 선물상자</b> 칸에서 입력합니다. (<a href="#" data-goto="7">희귀 선물상자</a> 참고)</td></tr></tbody></table>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="4">데코 피크민 기록하기</a><a href="#" data-goto="5">일반 피크민 관리하기</a><a href="#" data-goto="7">희귀 데코</a></nav>
 <h2 id="help-3">3. 화면 구성</h2>
-<figure class="help-fig"><img src="assets/help/screen.webp" alt="첫 화면. 빨간 번호는 아래 표의 번호입니다." loading="lazy" decoding="async" width="300"><figcaption>첫 화면. 빨간 번호는 아래 표의 번호입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/screen.webp" alt="첫 화면. 빨간 번호는 아래 표의 번호입니다." loading="lazy" decoding="async" width="300" height="649"><figcaption>첫 화면. 빨간 번호는 아래 표의 번호입니다.</figcaption></figure>
 <table><thead><tr><th>영역</th><th>내용</th></tr></thead><tbody><tr><td>① <b>종류 수집</b></td><td>전체 종류 중 한 번이라도 수집한 종류의 비율</td></tr><tr><td>① <b>5마리 달성</b></td><td>전체 종류 중 5마리 이상 보유한 종류의 비율</td></tr><tr><td>① <b>총 보유 피크민</b></td><td>데코 피크민과 일반 피크민을 합한 마릿수</td></tr><tr><td>② <b>색상 버튼</b></td><td>색상별 보유 마릿수. 누르면 해당 색상만 표시</td></tr><tr><td>③ <b>위치별</b></td><td>장소별 데코</td></tr><tr><td>③ <b>스페셜</b></td><td>이벤트 데코</td></tr><tr><td>③ <b>현황판</b></td><td>색상별 통계와 미완성 목록</td></tr><tr><td>④ <b>상단 버튼</b></td><td>화면 모드(달·해·A), 도움말(?), 설정(⚙). 부계정을 사용하면 계정 전환(⇄) 버튼이 함께 표시</td></tr><tr><td>⑤ <b>클리어 예정 / 통계</b></td><td>검색창 아래 박스. 위치별 탭에서 7초마다 번갈아 보이고 옆으로 밀어도 넘어감. PC처럼 넓은 화면에서는 나란히 보임</td></tr><tr><td>⑥ <b>카테고리 현황</b></td><td>위치별 탭 오른쪽 아래의 ▦ 버튼. 모든 카테고리의 진행 상황</td></tr><tr><td>⑦ <b>하단 메뉴</b></td><td>되돌리기, 내보내기, 가져오기, 초기화</td></tr></tbody></table>
 <p>제목 아래에는 <b>닉네임</b>(설정에서 입력했거나 부계정을 쓸 때)과 <b>마지막으로 백업한 시각</b>이 표시됩니다. 백업한 뒤에 기록이 바뀌면 시각 대신 <b>백업 필요</b>가 나타나고, 다시 백업하면 시각으로 돌아옵니다.</p>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="10">현황판</a><a href="#" data-goto="12">화면 설정과 단축키</a></nav>
@@ -867,7 +872,7 @@
 <div class="note"><b>주의</b> <b>−</b> 버튼은 데코 피크민을 <b>돌려보낼 때</b> 사용합니다. 잘못 입력한 내용을 취소하려면 <b>되돌리기</b>를 사용해 주세요.</div>
 <h3>칩 색으로 상태 확인하기</h3>
 <table><thead><tr><th>칩 모양</th><th>의미</th></tr></thead><tbody><tr><td>① 흐리게 표시</td><td>아직 수집하지 않음</td></tr><tr><td>② 초록 테두리와 색 채움</td><td>1~4마리 보유</td></tr><tr><td>③ 금색</td><td>5마리 이상 보유</td></tr><tr><td>④ 초록 테두리만 표시</td><td>수집한 적은 있으나 현재 0마리</td></tr></tbody></table>
-<figure class="help-fig"><img src="assets/help/chips.webp" alt="빨간 번호는 위 표의 번호입니다. 2/1은 데코 2마리 / 일반 피크민 1마리라는 뜻입니다." loading="lazy" decoding="async" width="356"><figcaption>빨간 번호는 위 표의 번호입니다. <code>2/1</code>은 데코 2마리 / 일반 피크민 1마리라는 뜻입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/chips.webp" alt="빨간 번호는 위 표의 번호입니다. 2/1은 데코 2마리 / 일반 피크민 1마리라는 뜻입니다." loading="lazy" decoding="async" width="356" height="154"><figcaption>빨간 번호는 위 표의 번호입니다. <code>2/1</code>은 데코 2마리 / 일반 피크민 1마리라는 뜻입니다.</figcaption></figure>
 <h3>수집 기록과 보유 수</h3>
 <p>한 번이라도 1마리 이상 보유한 종류는 <b>수집함</b>으로 남습니다. 모두 돌려보내도 수집 기록은 유지됩니다.</p>
 <ul><li>종류 수, 완료 표시, 진행률, 희귀 해금: <b>수집 기록</b> 기준</li><li>마릿수, 5마리 달성: <b>현재 보유 수</b> 기준</li></ul>
@@ -877,7 +882,7 @@
 <p><b>일반 피크민</b>은 어떤 데코를 입을지 정해졌지만 아직 데코를 입지 않은 피크민입니다. <b>위치별</b> 탭의 일반 데코에서 관리합니다. (희귀 데코, 스페셜 데코, 🎫 표시 데코는 제외됩니다.)</p>
 <h3>마릿수 입력하기</h3>
 <ol><li>데코 이름 옆의 <b>🥚</b> 버튼을 누릅니다. 카드와 같은 배치로 알이 그려진 칩이 나타납니다.</li><li>칩을 누르면 1마리씩 늘고, <b>−</b>를 누르면 줄어듭니다. 길게 누르면 숫자로 입력할 수 있습니다.</li><li>누를 때마다 바로 저장됩니다. 다 입력했으면 <b>닫기</b>를 누릅니다.</li></ol>
-<figure class="help-fig"><img src="assets/help/wait.webp" alt="일반 피크민 입력 창. 빨간 번호는 위 단계 2, 3입니다." loading="lazy" decoding="async" width="300"><figcaption>일반 피크민 입력 창. 빨간 번호는 위 단계 2, 3입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/wait.webp" alt="일반 피크민 입력 창. 빨간 번호는 위 단계 2, 3입니다." loading="lazy" decoding="async" width="300" height="212"><figcaption>일반 피크민 입력 창. 빨간 번호는 위 단계 2, 3입니다.</figcaption></figure>
 <h3>칩에 표시되는 숫자</h3>
 <p>칩의 <code>3/2</code>는 <b>데코 3마리 / 일반 피크민 2마리</b>를 뜻합니다. 색상 하나가 여러 칸으로 나뉜 데코는 칸마다 따로 셉니다.</p>
 <p>일반 피크민이 있는 상태에서 칩을 누르면 <b>데코는 1마리 늘고 일반 피크민은 1마리 줄어듭니다.</b></p>
@@ -889,24 +894,24 @@
 <h3>일반 피크민 구분하기</h3>
 <p>게임의 피크민 목록을 <b>데코순</b>으로 정렬하면, 한 분류 안에서는 <b>빨강 → 노랑 → 파랑 → 보라 → 하양 → 날개 → 바위 → 얼음</b> 순서로 놓입니다. 이 색 순서 한 번이 분류 하나입니다. 얼음 피크민이 없는 분류는 바위에서 끝납니다.</p>
 <p><b>① 색 순서가 앞으로 돌아가면</b> 거기서 분류가 바뀝니다.</p>
-<figure class="help-fig"><img src="assets/help/unsure-order.svg" alt="그림 속 캐릭터는 설명용입니다. 빨간 선에서 색 순서가 앞으로 돌아갑니다. 번호 하나가 분류 하나입니다." loading="lazy" decoding="async"><figcaption>그림 속 캐릭터는 설명용입니다. 빨간 선에서 색 순서가 앞으로 돌아갑니다. 번호 하나가 분류 하나입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/unsure-order.svg" alt="그림 속 캐릭터는 설명용입니다. 빨간 선에서 색 순서가 앞으로 돌아갑니다. 번호 하나가 분류 하나입니다." loading="lazy" decoding="async" width="362" height="414"><figcaption>그림 속 캐릭터는 설명용입니다. 빨간 선에서 색 순서가 앞으로 돌아갑니다. 번호 하나가 분류 하나입니다.</figcaption></figure>
 <p><b>② 같은 색이 이어지면 날짜</b>를 봅니다. 같은 분류에서는 최근에 뽑은 피크민이 왼쪽에 옵니다. 오른쪽 피크민이 더 최근에 뽑은 것이라면 거기서 분류가 바뀝니다.</p>
-<figure class="help-fig"><img src="assets/help/unsure-date.svg" alt="날짜는 예시입니다. 11/4가 9/4보다 최근인데 오른쪽에 있으므로 둘은 다른 분류입니다. 11/4와 11/1은 최근 것이 왼쪽이라 같은 분류일 수 있습니다." loading="lazy" decoding="async"><figcaption>날짜는 예시입니다. 11/4가 9/4보다 최근인데 오른쪽에 있으므로 둘은 다른 분류입니다. 11/4와 11/1은 최근 것이 왼쪽이라 같은 분류일 수 있습니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/unsure-date.svg" alt="날짜는 예시입니다. 11/4가 9/4보다 최근인데 오른쪽에 있으므로 둘은 다른 분류입니다. 11/4와 11/1은 최근 것이 왼쪽이라 같은 분류일 수 있습니다." loading="lazy" decoding="async" width="300" height="126"><figcaption>날짜는 예시입니다. 11/4가 9/4보다 최근인데 오른쪽에 있으므로 둘은 다른 분류입니다. 11/4와 11/1은 최근 것이 왼쪽이라 같은 분류일 수 있습니다.</figcaption></figure>
 <div class="note">두 분류의 색과 날짜 순서가 우연히 이어지면 경계가 보이지 않을 수 있습니다.</div>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="4">데코 피크민 기록하기</a><a href="#" data-goto="6">클리어 예정 카테고리</a><a href="#" data-goto="8">검색어</a></nav>
 <h2 id="help-6">6. 완료 표시 확인하기</h2>
 <table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td>✅</td><td>카테고리의 모든 종류를 수집함</td></tr><tr><td>🏅</td><td>카테고리의 모든 종류를 5마리 이상 보유함</td></tr><tr><td>완료까지 N종</td><td>수집을 시작한 <b>위치별</b> 카테고리에서 남은 종류가 3개 이하일 때 안내. 남은 데코가 칩으로 나옴. 희귀 해금 전에는 <b>해금까지 N종</b>으로 표시되며 일반 데코만 셈</td></tr><tr><td>🎁 Lv · P</td><td>카테고리 제목 옆의 희귀 레벨</td></tr><tr><td>🎁 숫자</td><td>희귀 데코 카드 오른쪽 위의 <b>열지 않은 희귀 선물상자</b> 수</td></tr><tr><td>🎫</td><td>모으지 않아도 카테고리 완료로 인정되는 데코</td></tr></tbody></table>
 <div class="note">칩 하나가 데코 하나이고, 칩 안의 색 점이 아직 모으지 못한 색입니다. 같은 색이 여러 칸 남았으면 점 옆에 <code>×2</code>처럼 표시되고, 데코가 4개를 넘으면 나머지는 <code>+N</code>으로 줄여 보여 줍니다. 칩을 누르면 카테고리가 펼쳐지고 그 데코로 이동합니다.</div>
-<figure class="help-fig"><img src="assets/help/almost.webp" alt="빨간 테두리 안이 완료까지 남은 데코 칩입니다." loading="lazy" decoding="async" width="382"><figcaption>빨간 테두리 안이 완료까지 남은 데코 칩입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/almost.webp" alt="빨간 테두리 안이 완료까지 남은 데코 칩입니다." loading="lazy" decoding="async" width="382" height="141"><figcaption>빨간 테두리 안이 완료까지 남은 데코 칩입니다.</figcaption></figure>
 <h3>클리어 예정 카테고리</h3>
 <p>위치별 탭의 검색창 아래에는 <b>클리어 예정</b>과 <b>통계</b>가 <b>7초마다 번갈아</b> 나타납니다. 곧 완료할 수 있는 카테고리 3곳이 클리어 예정에 나오고, 칩을 누르면 해당 카테고리로 이동합니다. 손가락이나 마우스를 대면 멈추고, 직접 옆으로 밀거나 아래의 점을 누르면 10초 동안 멈춥니다. 휴대폰의 "동작 줄이기" 설정을 켜 두었다면 자동으로 넘어가지 않습니다.</p>
-<figure class="help-fig"><img src="assets/help/rail.webp" alt="빨간 테두리: 일반 피크민으로 바로 채울 수 있는 완료 가능 카테고리" loading="lazy" decoding="async" width="378"><figcaption>빨간 테두리: 일반 피크민으로 바로 채울 수 있는 <code>완료 가능</code> 카테고리</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/rail.webp" alt="빨간 테두리: 일반 피크민으로 바로 채울 수 있는 완료 가능 카테고리" loading="lazy" decoding="async" width="378" height="60"><figcaption>빨간 테두리: 일반 피크민으로 바로 채울 수 있는 <code>완료 가능</code> 카테고리</figcaption></figure>
 <table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td><code>(카테고리 명) N종</code></td><td>아직 수집하지 못한 종류가 N개 남음</td></tr><tr><td><code>완료 가능</code> (초록 칩)</td><td>남은 종류를 모두 일반 피크민으로 채울 수 있음</td></tr></tbody></table>
 <ul><li>수집을 시작했고 남은 종류가 10개 이하인 카테고리만 나옵니다.</li><li>같은 데코와 색의 <b>일반 피크민</b>이 있어서 칩을 눌러 바로 채울 수 있는 카테고리가 먼저, 그다음은 남은 종류가 적은 순서입니다. 칩에 마우스를 올리면 바로 채울 수 있는 종류 수가 나옵니다.</li><li>클리어 예정은 전체 기록 기준입니다. 색상 버튼, 검색, 미완료만을 사용하는 동안에는 클리어 예정이 사라지고 <b>필터 결과의 통계</b>만 보입니다. 해당하는 카테고리가 없을 때도 통계만 보입니다.</li><li>화면이 넓은 PC에서는 넘기지 않고 통계와 클리어 예정이 나란히 보입니다.</li></ul>
 <h3>카테고리 현황 한눈에 보기</h3>
 <p><b>위치별</b> 탭 오른쪽 아래의 <b>▦ 버튼</b>을 누르면 모든 위치 카테고리가 아이콘으로 나타납니다.</p>
 <p>PC에서는 아이콘에 마우스를 올리면 이름이 나타납니다.</p>
-<figure class="help-fig"><img src="assets/help/catsheet.webp" alt="카테고리 현황. 링이 많이 찰수록 수집한 종류가 많습니다." loading="lazy" decoding="async" width="300"><figcaption>카테고리 현황. 링이 많이 찰수록 수집한 종류가 많습니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/catsheet.webp" alt="카테고리 현황. 링이 많이 찰수록 수집한 종류가 많습니다." loading="lazy" decoding="async" width="300" height="431"><figcaption>카테고리 현황. 링이 많이 찰수록 수집한 종류가 많습니다.</figcaption></figure>
 <table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td>아이콘 둘레의 초록 링</td><td>수집한 종류의 비율</td></tr><tr><td>초록 체크</td><td>모든 종류를 수집함</td></tr><tr><td>금색 링과 체크</td><td>모든 종류를 5마리 이상 보유함</td></tr></tbody></table>
 <p>시트 위쪽의 버튼으로 보기를 바꿀 수 있습니다.</p>
 <table><thead><tr><th>버튼</th><th>보이는 카테고리</th></tr></thead><tbody><tr><td>전체</td><td>모든 카테고리</td></tr><tr><td>미완료</td><td>아직 모든 종류를 수집하지 못한 카테고리</td></tr><tr><td>5마리 미달성</td><td>모든 종류를 수집했지만 전부 5마리 이상은 아닌 카테고리</td></tr></tbody></table>
@@ -921,9 +926,9 @@
 <ul><li>희귀 칩을 누르면 <b>같은 이름의 일반 데코가 1마리 줄어듭니다.</b> (일반 데코가 희귀 데코로 바뀐 것으로 처리합니다. <a href="#" data-goto="2">초기 설정</a> 중에는 줄지 않습니다.)</li></ul>
 <h3>희귀 선물상자</h3>
 <p>희귀 레벨이 1 오를 때마다 희귀 선물상자가 1개씩 누적된다고 보고, 열지 않은 상자 수를 희귀 데코 카드 오른쪽 위에 <code>🎁 숫자</code> 칩으로 보여 줍니다. 상자가 없으면 칩은 나타나지 않습니다.</p>
-<figure class="help-fig"><img src="assets/help/rare.webp" alt="빨간 테두리: 열지 않은 희귀 선물상자 수" loading="lazy" decoding="async" width="380"><figcaption>빨간 테두리: 열지 않은 희귀 선물상자 수</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/rare.webp" alt="빨간 테두리: 열지 않은 희귀 선물상자 수" loading="lazy" decoding="async" width="380" height="236"><figcaption>빨간 테두리: 열지 않은 희귀 선물상자 수</figcaption></figure>
 <ul><li>희귀 칩을 누르면 상자를 하나 연 것으로 처리해 숫자가 1 줄어듭니다.</li><li>희귀 데코를 <b>−</b> 로 돌려보내도 이미 연 상자는 되살아나지 않습니다.</li><li>열지 않은 상자가 없으면 희귀 데코를 입력할 수 없고 안내 창이 뜹니다. 칩을 길게 눌러 마릿수를 고칠 때도 상자 수보다 많이 늘릴 수 없습니다. 게임에서 희귀 레벨이 이미 올랐다면 레벨 표시를 눌러 먼저 <a href="#" data-goto="7">레벨을 맞춰</a> 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적을 때는 <b>초기 설정</b>에서 입력해 주세요.</li><li>상자 수는 <b>누적 상자 − 열어 본 상자</b>로 자동 계산합니다. 지금 가진 희귀 데코 마릿수는 모두 연 상자로 칩니다.</li><li>희귀 데코를 버린 적이 있는 등의 이유로 상자 수가 게임과 다르면, <a href="#" data-goto="2">초기 설정</a>에서 🔓 카테고리의 <b>🎁 선물상자</b> 칸에 열지 않은 상자 수를 입력하거나 <b>−</b> / <b>+</b> 버튼으로 맞춰 주세요. 칸 옆에 <b>누적 상자 · 보유 희귀 · 최대 N개</b>가 표시되며, 최대 개수보다 많이 입력할 수 없습니다. 누적 상자만큼 희귀 데코를 이미 가지고 있으면 입력할 수 없습니다.</li></ul>
-<figure class="help-fig"><img src="assets/help/setup-box.webp" alt="초기 설정의 🎁 선물상자 칸(빨간 테두리)" loading="lazy" decoding="async" width="382"><figcaption>초기 설정의 <b>🎁 선물상자</b> 칸(빨간 테두리)</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/setup-box.webp" alt="초기 설정의 🎁 선물상자 칸(빨간 테두리)" loading="lazy" decoding="async" width="382" height="207"><figcaption>초기 설정의 <b>🎁 선물상자</b> 칸(빨간 테두리)</figcaption></figure>
 <h3>희귀 레벨과 포인트</h3>
 <p>해금한 카테고리에는 <code>🎁 Lv · P</code> 표시가 나타납니다. <b>P</b>는 다음 레벨까지 남은 포인트입니다. 희귀 데코를 현재 레벨에서 받을 수 있는 상자보다 많이 입력하면, 레벨이 <b>보유 마릿수 + 1</b>로 자동으로 올라갑니다. (희귀 8마리를 입력하면 Lv9)</p>
 <table><thead><tr><th>자동 반영</th><th>포인트</th></tr></thead><tbody><tr><td>일반 데코 칩 누르기 (🎫 표시 데코 제외)</td><td>200P</td></tr><tr><td><b>−</b> 버튼으로 돌려보내기</td><td>20P</td></tr></tbody></table>
@@ -942,13 +947,13 @@
 <h2 id="help-9">9. 스페셜 상단 고정</h2>
 <p>자주 확인하는 스페셜 카테고리를 목록 위에 고정할 수 있습니다.</p>
 <ol><li><b>스페셜</b> 탭에서 카테고리를 펼칩니다.</li><li><b>📌 고정</b> 버튼을 누릅니다.</li><li>해제하려면 <b>📌 고정됨</b> 버튼을 다시 누릅니다.</li></ol>
-<figure class="help-fig"><img src="assets/help/pin.webp" alt="빨간 테두리: 🎉 이벤트 항목. 빨간 번호 2는 위 단계 2의 📌 고정 버튼입니다." loading="lazy" decoding="async" width="384"><figcaption>빨간 테두리: 🎉 이벤트 항목. 빨간 번호 2는 위 단계 2의 <b>📌 고정</b> 버튼입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/pin.webp" alt="빨간 테두리: 🎉 이벤트 항목. 빨간 번호 2는 위 단계 2의 📌 고정 버튼입니다." loading="lazy" decoding="async" width="384" height="170"><figcaption>빨간 테두리: 🎉 이벤트 항목. 빨간 번호 2는 위 단계 2의 <b>📌 고정</b> 버튼입니다.</figcaption></figure>
 <ul><li>직접 고정할 수 있는 카테고리는 <b>최대 3개</b>입니다.</li><li><b>🎉 이벤트</b> 항목은 제공자가 지정한 것으로, 맨 위에 표시되며 직접 해제할 수 없습니다. 3개 제한에는 포함되지 않습니다.</li><li>이벤트 고정은 정해진 기간에만 적용됩니다. 기간이 지나면 <b>원래 자리</b>로 돌아갑니다. 날짜는 기기의 날짜를 기준으로 합니다.</li><li>새로 나올 데코는 공개일이 되면 나타납니다.</li></ul>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="3">화면 구성</a><a href="#" data-goto="8">검색과 필터</a></nav>
 <h2 id="help-10">10. 현황판</h2>
 <p>색상별 <b>데코, 일반, 수집, 남음, 진행도</b>를 확인할 수 있습니다.</p>
 <ul><li>구역: <b>전체 합계</b>, <b>위치(희귀 포함)</b>, <b>위치(희귀)</b>, <b>스페셜</b></li><li>화면이 좁은 기기에서는 <b>전체 / 위치 / 희귀 / 스페셜</b> 중 하나를 선택해 확인합니다.</li><li>표를 누르면 <b>남음</b>과 <b>전체</b>가 서로 전환됩니다.</li><li>진행도가 가장 높은 색상과 가장 낮은 색상은 강조 표시됩니다.</li><li>아래의 <b>미완성 카테고리</b>에서 부족한 색상을 확인할 수 있습니다. 카테고리 이름을 누르면 <b>위치별 또는 스페셜 탭의 해당 카테고리로 이동</b>합니다.</li></ul>
-<figure class="help-fig"><img src="assets/help/dashboard.webp" alt="현황판의 전체 합계와 미완성 카테고리" loading="lazy" decoding="async" width="300"><figcaption>현황판의 전체 합계와 미완성 카테고리</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/dashboard.webp" alt="현황판의 전체 합계와 미완성 카테고리" loading="lazy" decoding="async" width="300" height="477"><figcaption>현황판의 전체 합계와 미완성 카테고리</figcaption></figure>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="6">완료 표시 확인하기</a><a href="#" data-goto="8">검색과 필터</a></nav>
 <h2 id="help-11">11. 기록 관리하기</h2>
 <table><thead><tr><th>메뉴</th><th>설명</th></tr></thead><tbody><tr><td><b>되돌리기</b></td><td>최근에 수정한 내용을 <b>최대 5번</b>까지 차례로 취소합니다. 버튼의 숫자는 남은 횟수입니다. 새로고침하면 취소할 수 없습니다.</td></tr><tr><td><b>내보내기</b></td><td>모든 계정의 기록을 백업 파일(<code>.json</code>) 하나로 저장합니다.</td></tr><tr><td><b>가져오기</b></td><td>백업 파일의 기록을 불러옵니다. 현재 기록은 덮어씁니다.</td></tr><tr><td><b>초기화</b></td><td>지금 사용 중인 계정의 기록을 지웁니다.</td></tr></tbody></table>
@@ -956,7 +961,7 @@
 <table><thead><tr><th>지워지는 항목</th><th>유지되는 항목</th></tr></thead><tbody><tr><td>보유 마릿수, 수집 기록</td><td>데코 구성</td></tr><tr><td>일반 피크민 수</td><td>상단 고정</td></tr><tr><td>희귀 포인트와 해금 상태</td><td>화면 설정</td></tr></tbody></table>
 <h3>부계정</h3>
 <ol><li>상단의 <b>설정</b>에서 <b>부계정 사용</b>을 선택합니다.</li><li><b>+ 부계정 추가</b>로 계정을 늘리고, 원하면 닉네임을 입력한 뒤 <b>저장</b>을 누릅니다.</li><li>상단의 <b>계정 전환(⇄)</b> 버튼이나 설정의 <b>전환</b>으로 계정을 바꿉니다.</li></ol>
-<figure class="help-fig"><img src="assets/help/account.webp" alt="설정의 계정 항목. 빨간 번호는 위 단계 번호입니다." loading="lazy" decoding="async" width="300"><figcaption>설정의 계정 항목. 빨간 번호는 위 단계 번호입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/account.webp" alt="설정의 계정 항목. 빨간 번호는 위 단계 번호입니다." loading="lazy" decoding="async" width="300" height="216"><figcaption>설정의 계정 항목. 빨간 번호는 위 단계 번호입니다.</figcaption></figure>
 <ul><li>수집 기록과 일반 피크민은 계정마다 따로 저장됩니다.</li><li>백업 파일에는 모든 계정이 함께 담깁니다. 계정이 여러 개 담긴 파일을 가져오면 담긴 계정을 모두 덮어쓰고, 파일에 없는 계정은 그대로 둡니다. 계정이 하나만 담긴 파일은 지금 사용 중인 계정에 들어갑니다.</li><li><b>부계정 사용</b>을 해제하면 본계정만 보입니다. 부계정 기록은 남아 있습니다.</li><li>설정에서 부계정을 <b>삭제</b>하면 그 계정의 기록도 지워지며 되돌릴 수 없습니다.</li></ul>
 <h3>전체 초기화</h3>
 <p>설정 맨 아래의 <b>모두 지우고 처음부터</b>를 누르면 모든 계정의 기록, 닉네임, 설정이 지워지고 처음 상태가 됩니다. <b>되돌릴 수 없으므로</b> 필요하면 먼저 안내 창의 <b>내보내기</b>로 백업해 주세요.</p>
@@ -971,7 +976,7 @@
 <h2 id="help-12">12. 화면 설정과 단축키</h2>
 <h3>설정</h3>
 <p>상단의 <b>설정(⚙)</b> 버튼에서 다음 항목을 바꿀 수 있습니다.</p>
-<figure class="help-fig"><img src="assets/help/settings.webp" alt="설정 창" loading="lazy" decoding="async" width="300"><figcaption>설정 창</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/settings.webp" alt="설정 창" loading="lazy" decoding="async" width="300" height="563"><figcaption>설정 창</figcaption></figure>
 <table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td><b>계정</b></td><td>닉네임, 부계정 사용 (<a href="#" data-goto="11">부계정</a> 참고)</td></tr><tr><td><b>화면 모드</b></td><td>라이트, 다크, 자동</td></tr><tr><td><b>초기 설정</b></td><td>초기 설정 시작과 사용 안내</td></tr><tr><td><b>알림</b></td><td>업데이트 소식과 초기 설정 안내 보지 않기</td></tr><tr><td><b>정보</b></td><td>버전, 업데이트 기록, 이용 약관, 의견 보내기</td></tr><tr><td><b>전체 초기화</b></td><td>모든 계정의 기록과 설정 지우기</td></tr></tbody></table>
 <h3>화면 모드</h3>
 <p>상단의 <b>화면 모드</b> 버튼(달·해·A)을 누를 때마다 <b>라이트(달) → 다크(해) → 자동(A)</b> 순서로 바뀝니다. <b>설정</b>의 <b>화면 모드</b>에서 바로 고를 수도 있습니다. 자동은 기기 설정을 따릅니다.</p>
@@ -4945,6 +4950,7 @@
   window.addEventListener('scroll', onScroll, {passive:true});
   compactQuery.addEventListener('change', function(){ setCompact(false); syncHdrHeight(); syncHoldClass(); });
   syncFoldBtn();
+  hdr.classList.add('no-anim'); // 처음 접을 때는 애니메이션 없이(첫 렌더 뒤에 푼다)
   if(holdCompact()) setCompact(true);
 
   function setSetupMode(on){
@@ -5507,6 +5513,10 @@
   // 가져온 뒤 새로 연 경우: 불러올 때의 정리까지 끝난 내용을 "백업됨"의 기준으로 삼는다
   if(backupInfo.fresh){ delete backupInfo.fresh; markBackup(backupInfo.last); }
   updateBackupBar();
+  // 첫 화면이 그려지기 전에 목록 시작 위치를 상단 높이에 맞춘다(나중에 맞추면 목록이 밀린다)
+  syncHdrHeight();
+  setHdrPad(hdr.offsetHeight);
+  hdr.classList.remove('no-anim');
 
   // 기록이 하나도 없는 첫 방문에는 초기 설정을 한 번 안내한다
   // 홈 화면에 추가하는 방법. 설명과 그림은 도움말(도움말.md)의 것을 그대로 가져온다

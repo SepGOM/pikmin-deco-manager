@@ -120,18 +120,22 @@ def inline(text):
     return re.sub(r'\[([^\]]+)\]\(#(\d+)-[^)]*\)', r'<a href="#" data-goto="\2">\1</a>', text)
 
 
-def image_width(path):
-    """WebP 그림의 가로 픽셀 수(못 읽으면 None)."""
+def image_size(path):
+    """WebP(픽셀)와 SVG(viewBox) 그림의 (가로, 세로). 못 읽으면 None."""
+    if path.suffix == '.svg':
+        box = re.search(r'viewBox="\s*\S+\s+\S+\s+([\d.]+)\s+([\d.]+)', path.read_text(encoding='utf-8'))
+        return (float(box.group(1)), float(box.group(2))) if box else None
     data = path.read_bytes()[:30]
     if data[:4] != b'RIFF' or data[8:12] != b'WEBP':
         return None
     kind = data[12:16]
     if kind == b'VP8 ':
-        return struct.unpack('<H', data[26:28])[0] & 0x3FFF
+        return tuple(v & 0x3FFF for v in struct.unpack('<HH', data[26:30]))
     if kind == b'VP8L':
-        return (struct.unpack('<I', data[21:25])[0] & 0x3FFF) + 1
+        bits = struct.unpack('<I', data[21:25])[0]
+        return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
     if kind == b'VP8X':
-        return int.from_bytes(data[24:27], 'little') + 1
+        return int.from_bytes(data[24:27], 'little') + 1, int.from_bytes(data[27:30], 'little') + 1
     return None
 
 
@@ -141,10 +145,13 @@ def figure_html(match):
     path = ROOT / src
     if not path.is_file():
         sys.exit('도움말 그림이 없어요: %s' % src)
-    if not width:
-        pixels = image_width(path)
-        width = pixels // 2 if pixels else None  # 2배율로 찍었으니 절반이 화면 크기
+    pixels = image_size(path)
+    if not width and pixels:
+        # 화면 그림(webp)은 2배율로 찍어 절반이 화면 크기, SVG는 viewBox 크기 그대로
+        width = int(pixels[0]) // 2 if path.suffix == '.webp' else int(pixels[0])
     size = ' width="%s"' % width if width else ''
+    if width and pixels:  # 높이도 적어야 그림이 뜨기 전에 자리를 잡아 둔다
+        size += ' height="%d"' % round(int(width) * pixels[1] / pixels[0])
     return ('<figure class="help-fig"><img src="%s" alt="%s" loading="lazy" decoding="async"%s>%s</figure>'
             % (html.escape(src), html.escape(re.sub(r'[*`]', '', caption)), size,
                '<figcaption>%s</figcaption>' % inline(caption) if caption else ''))
