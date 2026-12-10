@@ -551,6 +551,7 @@
     background:var(--bg-elev);color:var(--text-dim);border:1px solid var(--border);
     font-size:12px;line-height:1;padding:0;z-index:2;font-weight:700;-webkit-appearance:none;appearance:none;}
   .chip-minus:active{background:var(--danger);color:#fff;border-color:var(--danger);}
+  .chip-minus.unsee{font-size:14px;}
   .chip-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
   .chip-reorder{display:flex;gap:4px;}
   .chipMoveBtn{width:28px;height:26px;border-radius:7px;border:1px solid var(--border);
@@ -842,6 +843,8 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.4.1 (2026-12-10)</h2>
+<ul><li>0마리인데 수집함만 남은 칩은 <b>×</b> 버튼으로 바로 해제할 수 있습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.4.0 (2026-12-10)</h2>
 <ul><li><b>처음 사용 방법 안내</b>를 추가해, 처음 시작할 때 필요한 내용을 충분히 알려 드립니다. 🎉</li><li>설정 창을 정리했습니다. 사용 방법은 '도움말' 항목에서 다시 볼 수 있습니다.</li><li>의견을 설문 폼과 카카오톡 1:1 중에서 골라 보낼 수 있습니다.</li><li>검색창에 <b>'동굴'</b>을 입력하면 <b>동굴 탐험에 보낼 수 있는 카테고리만</b> 모아 볼 수 있습니다.</li><li>도움말에 <b>'블룸 내 피크민 검색 필터링 모음'</b>을 추가했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.3.3 (2026-12-10)</h2>
@@ -892,7 +895,7 @@
 <div class="note"><b>안내</b> 기록은 휴대폰과 PC 사이에 자동으로 연동되지 않고, 브라우저마다 따로 저장됩니다. Mac에서 Dock에 추가한 앱도 Safari와 기록이 다르므로, 추가한 뒤에는 <b>Dock 아이콘으로</b> 열어 주세요. 기록을 옮기려면 <a href="#" data-goto="11">내보내기</a> 후 <b>가져오기</b> 해 주세요.</div>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="2">초기 설정</a><a href="#" data-goto="3">화면 구성</a><a href="#" data-goto="11">기록 관리하기</a></nav>
 <h2 id="help-2">2. 초기 설정</h2>
-<p>초기 설정은 <b>게임에서 이미 획득한 피크민</b>을 옮겨 적는 화면입니다. 초기 설정 중에는 일반 피크민이나 희귀 선물상자가 없어도 확인 창 없이 입력됩니다. 또한 <b>+</b>나 <b>−</b>를 눌러도 누른 칩의 마릿수만 바뀌며, 일반 피크민·같은 이름의 일반 데코·희귀 포인트는 바뀌지 않습니다. (희귀를 입력한 마릿수만큼 레벨은 올라가며, <b>−</b>로 줄여도 레벨은 내려가지 않습니다.) 실수로 해금되는 것을 막기 위해, 희귀를 직접 해금하거나 해금을 취소하는 것도 초기 설정에서만 할 수 있습니다.</p>
+<p>초기 설정은 <b>게임에서 이미 획득한 피크민</b>을 옮겨 적는 화면입니다. 초기 설정 중에는 일반 피크민이나 희귀 선물상자가 없어도 확인 창 없이 입력됩니다. 또한 <b>+</b>나 <b>−</b>를 눌러도 누른 칩의 마릿수만 바뀌며, 일반 피크민·같은 이름의 일반 데코·희귀 포인트는 바뀌지 않습니다. 0마리 칩의 <b>×</b>(수집함 해제)도 확인 창 없이 바로 적용됩니다. (희귀를 입력한 마릿수만큼 레벨은 올라가며, <b>−</b>로 줄여도 레벨은 내려가지 않습니다.) 실수로 해금되는 것을 막기 위해, 희귀를 직접 해금하거나 해금을 취소하는 것도 초기 설정에서만 할 수 있습니다.</p>
 <p>처음 방문하면 옆으로 넘겨 보는 <b>사용 방법</b> 안내가 먼저 나오고, 이어서 초기 설정을 안내해 드립니다. 사용 방법은 <b>설정(⚙)</b>의 <b>도움말</b> 항목에서 다시 볼 수 있습니다. 초기 설정은 <b>설정(⚙)</b>의 <b>초기 설정 시작</b>을 눌러 언제든지 열 수 있습니다. 열 때마다 간단한 안내가 나오며, <b>다시 보지 않음</b>을 체크한 뒤에도 설정의 <b>초기 설정</b> 제목 옆 <b>?</b> 버튼으로 다시 볼 수 있습니다.</p>
 <h3>희귀 해금 표시하기</h3>
 <ol><li>상단의 <b>설정</b>에서 <b>초기 설정 시작</b>을 누릅니다.</li><li>🔒 표시가 있는 카테고리를 펼칩니다.</li><li><b>이미 해금했어요</b>를 누릅니다.</li><li>일반 데코를 함께 수집함으로 표시할지 선택하고 <b>해금</b>을 누릅니다. 보유 마릿수는 바뀌지 않습니다.</li><li>모두 표시했다면 <b>설정 완료</b>를 누릅니다.</li></ol>
@@ -911,13 +914,14 @@
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="10">현황판</a><a href="#" data-goto="12">화면 설정과 단축키</a></nav>
 <h2 id="help-4">4. 데코 피크민 기록하기</h2>
 <h3>칩 사용 방법</h3>
-<table><thead><tr><th>하고 싶은 일</th><th>방법</th></tr></thead><tbody><tr><td>1마리 추가</td><td>칩을 누릅니다.</td></tr><tr><td>1마리 돌려보내기</td><td>칩 왼쪽 위의 <b>−</b> 버튼을 누릅니다.</td></tr><tr><td>마릿수 직접 입력</td><td>칩을 길게 누른 뒤 숫자를 입력하고 <b>저장</b>을 누릅니다.</td></tr><tr><td>수집 표시만 변경</td><td>칩을 길게 누른 뒤 <b>수집함</b>을 선택하거나 해제합니다.</td></tr></tbody></table>
+<table><thead><tr><th>하고 싶은 일</th><th>방법</th></tr></thead><tbody><tr><td>1마리 추가</td><td>칩을 누릅니다.</td></tr><tr><td>1마리 돌려보내기</td><td>칩 왼쪽 위의 <b>−</b> 버튼을 누릅니다.</td></tr><tr><td>마릿수 직접 입력</td><td>칩을 길게 누른 뒤 숫자를 입력하고 <b>저장</b>을 누릅니다.</td></tr><tr><td>0마리 칩의 수집함 해제</td><td>칩 왼쪽 위의 <b>×</b> 버튼을 누른 뒤 <b>해제</b>를 누릅니다.</td></tr><tr><td>수집 표시만 변경</td><td>칩을 길게 누른 뒤 <b>수집함</b>을 선택하거나 해제합니다.</td></tr></tbody></table>
 <div class="note"><b>주의</b> <b>−</b> 버튼은 데코 피크민을 <b>돌려보낼 때</b> 사용합니다. 잘못 입력한 내용을 취소하려면 <b>되돌리기</b>를 사용해 주세요.</div>
 <h3>칩 색으로 상태 확인하기</h3>
 <table><thead><tr><th>칩 모양</th><th>의미</th></tr></thead><tbody><tr><td>① 흐리게 표시</td><td>아직 수집하지 않음</td></tr><tr><td>② 초록 테두리와 색 채움</td><td>1~4마리 보유</td></tr><tr><td>③ 금색</td><td>5마리 이상 보유</td></tr><tr><td>④ 초록 테두리만 표시</td><td>수집한 적은 있으나 현재 0마리</td></tr></tbody></table>
 <figure class="help-fig"><img src="assets/help/chips.webp" alt="빨간 번호는 위 표의 번호입니다. 2/1은 데코 2마리 / 일반 피크민 1마리라는 뜻입니다." loading="lazy" decoding="async" width="356" height="154"><figcaption>빨간 번호는 위 표의 번호입니다. <code>2/1</code>은 데코 2마리 / 일반 피크민 1마리라는 뜻입니다.</figcaption></figure>
 <h3>수집 기록과 보유 수</h3>
 <p>한 번이라도 1마리 이상 보유한 종류는 <b>수집함</b>으로 남습니다. 모두 돌려보내도 수집 기록은 유지됩니다.</p>
+<p>0마리가 되면 <b>−</b> 버튼이 <b>×</b>로 바뀝니다. 잘못 표시한 수집 기록은 <b>×</b>로 지울 수 있으며, 이때 희귀 포인트는 쌓이지 않습니다.</p>
 <ul><li>종류 수, 완료 표시, 진행률, 희귀 해금: <b>수집 기록</b> 기준</li><li>마릿수, 5마리 달성: <b>현재 보유 수</b> 기준</li></ul>
 <p>보유 마릿수가 1마리 이상이면 수집함을 해제할 수 없습니다.</p>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="5">일반 피크민 관리하기</a><a href="#" data-goto="6">완료 표시 확인하기</a><a href="#" data-goto="7">희귀 데코</a></nav>
@@ -1031,7 +1035,7 @@
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="2">초기 설정</a><a href="#" data-goto="3">화면 구성</a><a href="#" data-goto="11">부계정</a></nav>
 <h2 id="help-13">13. 자주 묻는 질문</h2>
 <details class="faq"><summary>Q. 칩을 잘못 눌렀습니다.</summary><p>바로 <b>되돌리기</b>를 눌러 주세요. 이미 다른 내용을 수정했다면 칩을 길게 눌러 마릿수를 고쳐 주세요. 희귀 레벨 포인트가 반영된 경우에는 레벨 표시를 눌러 함께 확인해 주세요.</p></details>
-<details class="faq"><summary>Q. 0마리인데 초록 테두리가 남아 있습니다.</summary><p>수집 기록이 남아 있는 상태입니다. 잘못 표시한 것이라면 칩을 길게 눌러 <b>수집함</b>을 해제해 주세요.</p></details>
+<details class="faq"><summary>Q. 0마리인데 초록 테두리가 남아 있습니다.</summary><p>수집 기록이 남아 있는 상태입니다. 잘못 표시한 것이라면 칩 왼쪽 위의 <b>×</b>를 누르거나, 칩을 길게 눌러 <b>수집함</b>을 해제해 주세요.</p></details>
 <details class="faq"><summary>Q. 게임과 마릿수가 맞지 않습니다.</summary><p>게임에서 <code>!데코</code>를 검색하면 일반 피크민만 모아 볼 수 있습니다. 최근에 뽑은 모종이라면 발견 날짜순으로 정렬해 찾아보세요. 도감에서는 색상 버튼이나 검색으로 좁혀 비교할 수 있습니다. 다른 검색어는 <a href="#" data-goto="14">블룸 내 피크민 검색 필터링 모음</a>을 확인해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 데코가 보이지 않습니다.</summary><p>아직 해금되지 않은 상태입니다. <a href="#" data-goto="7">해금 조건</a>을 확인하거나, 게임에서 이미 해금했다면 <b>초기 설정</b>에서 표시해 주세요.</p></details>
 <details class="faq"><summary>Q. 희귀 데코를 입력했더니 일반 데코가 줄었습니다.</summary><p>일반 데코가 희귀 데코로 바뀐 것으로 처리하기 때문입니다. 의도한 입력이 아니라면 <b>되돌리기</b>를 눌러 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적는 중이라면 <b>초기 설정</b>을 켜고 입력해 주세요.</p></details>
@@ -1079,7 +1083,7 @@
   //   beta: 개발용 사본(유저용과 같은 기능, 저장만 따로) / admin: 구성 편집과 관리자 고정 / user: 배포용(구성 고정, 편집 없음)
   var APP_MODE = 'user';
   // 아래 두 값은 build.py가 만들 때 채운다
-  var APP_VERSION = '1.4.0';
+  var APP_VERSION = '1.4.1';
   var FEEDBACK_URL = "https://forms.gle/fq5nugGGC56oWCoC9";
   var KAKAO_URL = "https://open.kakao.com/me/SepGOM_14";
   // 구성 편집 같은 관리자 기능은 관리자용 파일에서만 켠다. 베타는 유저용과 똑같이 동작한다.
@@ -1271,6 +1275,7 @@
   function seenKey(key){ return key + '::seen'; }
   function isCollected(key){ return getCount(key) > 0 || !!state[seenKey(key)]; }
   function setCollected(key, on){ if(on) state[seenKey(key)] = 1; else delete state[seenKey(key)]; }
+  var UNSEE_LABEL = '수집함 해제';
   function setCount(key, val){
     val = Math.max(0, Math.min(9999, val|0));
     if(val > 0 || getCount(key) > 0) setCollected(key, true);
@@ -3407,7 +3412,8 @@
     var bg = 'color-mix(in srgb, ' + meta.hex + ' ' + Math.round(10+pct*80) + '%, var(--chip-off))';
     return '<div class="chip' + (owned?' owned':'') + (cleared?' cleared':'') + (met?' met':'') +
       '" data-key="' + key + '"' + (showWait ? ' data-wait="1"' : '') + ' title="' + esc(combo.color) + '">' +
-      (owned ? '<button class="chip-minus" data-key="' + key + '">−</button>' : '') +
+      (cleared ? '<button class="chip-minus' + (owned ? '"' : ' unsee" aria-label="' + UNSEE_LABEL + '"') +
+        ' data-key="' + key + '">' + (owned ? '−' : '×') + '</button>' : '') +
       '<button class="chip-plus" data-key="' + key + '">' +
       '<span class="inner" style="background:' + (owned ? bg : cleared ? 'var(--bg-elev)' : 'var(--chip-off)') + '">' +
       '<span class="dot" style="--dotcolor:' + meta.hex + '"></span></span></button>' +
@@ -4012,14 +4018,17 @@
       chip.querySelector('.inner').style.background = owned ? bg : cleared ? 'var(--bg-elev)' : 'var(--chip-off)';
       chip.querySelector('.n').textContent = chip.hasAttribute('data-wait') ? n + '/' + (waitState[key] || 0) : String(n);
       var minusBtn = chip.querySelector('.chip-minus');
-      if(owned && !minusBtn){
+      if(cleared && !minusBtn){
         minusBtn = document.createElement('button');
-        minusBtn.className = 'chip-minus';
         minusBtn.setAttribute('data-key', key);
-        minusBtn.textContent = '−';
         chip.insertBefore(minusBtn, chip.firstChild);
-      } else if(!owned && minusBtn){
+      } else if(!cleared && minusBtn){
         minusBtn.remove();
+      }
+      if(cleared){
+        minusBtn.className = 'chip-minus' + (owned ? '' : ' unsee');
+        minusBtn.textContent = owned ? '−' : '×';
+        if(owned) minusBtn.removeAttribute('aria-label'); else minusBtn.setAttribute('aria-label', UNSEE_LABEL);
       }
     });
   }
@@ -4045,6 +4054,15 @@
     saveCatalog();
     render();
   });
+
+  // 수집함 해제는 돌려보내기가 아니라서 희귀 포인트·상자·일반 피크민을 건드리지 않는다.
+  // 초기 설정(옮겨 적은 것을 고치는 중)에는 묻지 않는다.
+  function askUnsee(key, item, color){
+    function unsee(){ setCollected(key, false); saveState(); render(); }
+    if(setupMode){ unsee(); return; }
+    openModal('수집함을 해제할까요?', '<div class="waiting-hint"><b>' + esc((item ? item.name + ' · ' : '') + color) + '</b>' +
+      '<br><br>수집 기록이 지워지고, 종류 수와 완료 표시에서도 빠져요.</div>', {okLabel: '해제', onSubmit: unsee});
+  }
 
   var noWaitOkKey = null; // 확인 창에서 "입력"을 고른 칩은 한 번 그냥 통과시킨다
   function showNoWaitPopup(item, color, onAdd){
@@ -4077,6 +4095,8 @@
     var clickedColor = key.split('::')[1];
     var clickedSlot = key.slice(key.indexOf('::') + 2); // 색 또는 색::칸 번호
     var preFound = findItemAndList(chip.closest('.item').getAttribute('data-item-id'));
+    // 0마리인데 수집함만 남은 칩의 ×
+    if(minusBtn && getCount(key) === 0){ askUnsee(key, preFound && preFound.item, clickedColor); return; }
     var lockedGroup = preFound && preFound.kind === 'loc' && rareLocked(preFound.group) ? preFound.group : null;
     // 데코는 보통 일반 피크민이 자라서 생긴다. 같은 색 일반 피크민이 없으면 잘못 누른 것일 수 있어 한 번 묻는다.
     // 큰 모종은 바로 데코가 되므로 "입력"을 고르면 그대로 올린다. 초기 설정(옮겨 적는 중)에서는 묻지 않는다.
@@ -4267,7 +4287,7 @@
     var body = '<label>보유 마릿수 (5세트 목표 ' + CATALOG.goal + '마리)</label>' +
       '<div class="row">' + stepperHtml('<input type="number" min="0" inputmode="numeric" id="fExactCount" value="' + cur + '">', '보유 마릿수') + '</div>' +
       '<label class="seenRow"><input type="checkbox" id="fExactSeen"' + (seen ? ' checked' : '') + '> 수집함</label>' +
-      '<div class="waiting-hint">수집함은 돌려보내서 0마리가 돼도 남아요. 보유가 1마리 이상이면 항상 수집함이에요. 잘못 표시했다면 마릿수를 0으로 두고 체크를 해제하세요.</div>';
+      '<div class="waiting-hint">수집함은 돌려보내서 0마리가 돼도 남아요. 보유가 1마리 이상이면 항상 수집함이에요. 잘못 표시했다면 마릿수를 0으로 두고 체크를 해제하거나, 칩의 ×를 누르세요.</div>';
     swallowReleaseClick();
     if(window.getSelection) window.getSelection().removeAllRanges();
     openModal(title, body, {
@@ -5749,17 +5769,32 @@
   // 업데이트 안내: 끝자리 업데이트(1.2.1 등)는 띄우지 않는다. 끝자리가 0인 가장 최근 기록에
   // 마무리 문구 말고도 알릴 내용이 있을 때(두 줄 이상) 처음 한 번만 띄우므로, 그 판을 못 본 사람은
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
+  // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 앞의 0 판을 못 본 사람에게는 함께 보여 준다.
   // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
+  var NOTICE_PATCHES = ['1.4.1'];
   function showUpdateNotice(returning, after){
     var log = document.getElementById('changelog-content').content;
-    var title = Array.prototype.find.call(log.querySelectorAll('h2'), function(h){ return /^\d+\.\d+\.0 /.test(h.textContent); });
-    var list = title && title.nextElementSibling;
-    if(!title || !list) return false;
+    var heads = Array.prototype.slice.call(log.querySelectorAll('h2'));
+    function isMain(h){ return /^\d+\.\d+\.0 /.test(h.textContent); }
+    var title = heads.find(function(h){ return isMain(h) || NOTICE_PATCHES.indexOf(h.textContent.split(' ')[0]) >= 0; });
+    if(!title || !title.nextElementSibling) return false;
     var key = 'pikminDecoSeenUpdate' + KEY_SUFFIX;
+    var seen;
     try{
-      if(localStorage.getItem(key) === title.textContent) return false;
+      seen = localStorage.getItem(key);
+      if(seen === title.textContent) return false;
       localStorage.setItem(key, title.textContent);
     }catch(e){ return false; }
+    var list = title.nextElementSibling.cloneNode(true);
+    var main = heads.find(isMain);
+    var seenAt = heads.findIndex(function(h){ return h.textContent === seen; });
+    if(main && main !== title && (seenAt < 0 || seenAt > heads.indexOf(main))){
+      var older = Array.prototype.slice.call(main.nextElementSibling.children);
+      var texts = older.map(function(li){ return li.textContent; });
+      // 겹치는 줄(마무리 문구)은 한 번만, 맨 아래에 남긴다
+      Array.prototype.slice.call(list.children).forEach(function(li){ if(texts.indexOf(li.textContent) >= 0) list.removeChild(li); });
+      older.forEach(function(li){ list.appendChild(li.cloneNode(true)); });
+    }
     if(!returning || isNoticeOff() || list.children.length < 2) return false;
     openModal('업데이트 안내', '<div class="help-body home-guide">' + list.outerHTML + '</div>' + noticeOffHtml(), {
       note: '버전 ' + title.textContent.split(' ')[0],

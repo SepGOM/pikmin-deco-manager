@@ -142,7 +142,7 @@ export const shots = [
   { name: 'chips', height: 1400, setup: M + ONLY(['3']) + OPEN('3') + `(() => {
     const it = ${card('3')}.querySelector('.item');
     const chips = it.querySelectorAll('.chip');
-    __mark(chips[0], 1, {pad:3}); __mark(chips[1], 2, {pad:3, side:'tr'}); __mark(chips[2], 3, {pad:3, side:'tr'}); __mark(chips[3], 4, {pad:3});
+    chips.forEach((c, i) => { if(i < 4) __mark(c, i + 1, i ? {pad:9, side:'tr'} : {pad:3}); }); // ②~④는 왼쪽 위 −·× 버튼이 가려지지 않게. 버튼 없는 ①은 작게(위 글자 피함)
     return __rect([it], 6); })()` },
   // 5. 마릿수 입력하기: 단계 2(칩), 3(닫기)
   { name: 'wait', setup: M + ONLY(['3']) + OPEN('3') + `(() => {
