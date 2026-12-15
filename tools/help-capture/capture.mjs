@@ -3,7 +3,7 @@
 //   node tools/help-capture/capture.mjs            # 전부
 //   node tools/help-capture/capture.mjs chips wait # 일부만
 //
-// index_beta.html로 유저용 화면을 임시 폴더에 만들고, 헤드리스 Chrome에 시연용 기록을 넣어
+// src/로 유저용 화면을 임시 폴더에 만들고, 헤드리스 Chrome에 시연용 기록을 넣어
 // scenes.mjs의 장면을 찍은 뒤 assets/help/<이름>.webp로 저장한다(cwebp 필요).
 // 실제 기록은 쓰지 않는다. 휴대폰 화면 그림(home-*.webp)은 직접 찍은 것이라 여기서 만들지 않는다.
 import { spawn, execFileSync } from 'node:child_process';
@@ -20,7 +20,7 @@ const only = process.argv.slice(2);
 
 // 1) 임시 폴더에 유저용 화면 만들기(원본 폴더는 건드리지 않는다)
 const work = mkdtempSync(join(tmpdir(), 'help-capture-'));
-for (const p of ['index_beta.html', 'build.py', '도움말.md', '업데이트.md', 'assets/icons/material', 'assets/icons/app', 'assets/help'])
+for (const p of ['src', 'build.py', '도움말.md', '업데이트.md', 'assets/icons/material', 'assets/icons/app', 'assets/help'])
   cpSync(join(ROOT, p), join(work, p), { recursive: true });
 execFileSync('python3', ['build.py'], { cwd: work, stdio: 'ignore' });
 const PAGE = pathToFileURL(join(work, 'docs', 'index.html')).href;

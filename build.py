@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""index_beta.html(개발 원본)에서 관리자용 파일과 웹 배포본(docs/)을 만든다.
+"""src/(개발 원본)에서 베타·관리자용 파일과 웹 배포본(docs/)을 만든다.
 
-    python3 build.py --admin          # 개발 중: 관리자용만 다시 만들기
-    python3 build.py                  # 배포: 관리자용과 docs/index.html 모두 다시 만들기
-    python3 build.py 백업.json         # 백업의 구성을 기본값으로 넣고 둘 다 만들기
+원본은 src/ 아래에 나뉘어 있다.
+    src/template.html   화면 뼈대({{CSS}}, {{JS}} 자리와 아이콘·도움말·기록·구성 자리)
+    src/css/style.css   스타일
+    src/js/*.js         스크립트 조각(파일 이름 순서대로 한 함수 안에 이어 붙인다)
+    src/catalog.json    기본 카테고리 구성
+index_beta.html, index_admin.html, docs/index.html은 모두 만들어지는 결과물이라 직접 고치지 않는다.
+
+    python3 build.py --admin          # 개발 중: 베타와 관리자용만 다시 만들기
+    python3 build.py                  # 배포: 베타, 관리자용, docs/index.html 모두 다시 만들기
+    python3 build.py 백업.json         # 백업의 구성을 기본값으로 넣고 모두 만들기
 
 docs/ 폴더가 GitHub Pages로 공개되는 부분이다. 푸시해야 사용자에게 반영된다.
 
 백업에서는 카테고리 구성만 가져오며, 보유 수 같은 개인 기록은 넣지 않는다.
-이미 배포한 데코를 합치거나 지우면 기록이 끊기므로, 그때는 index_beta.html의
+이미 배포한 데코를 합치거나 지우면 기록이 끊기므로, 그때는 src/js/02-migration.js의
 MERGED_ITEMS에 옮길 규칙을 추가해야 한다.
 
 앱 안의 도움말은 도움말.md를 고치면 만들 때마다 자동으로 반영된다.
@@ -29,7 +36,9 @@ import struct
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-SOURCE = ROOT / 'index_beta.html'
+SRC = ROOT / 'src'
+BETA = ROOT / 'index_beta.html'  # 개발 중 바로 열어 보는 베타 결과물
+CATALOG_FILE = SRC / 'catalog.json'
 TITLE = '데코 도감'
 FEEDBACK_URL = 'https://forms.gle/fq5nugGGC56oWCoC9'  # 의견 보내기 구글 폼 주소. 비어 있으면 버튼을 숨긴다
 # 카카오톡 1:1 오픈프로필 주소(https://open.kakao.com/o/...). 넣으면 의견 보내기에서 설문 폼과 카카오톡을 고른다.
@@ -81,6 +90,20 @@ HELP_RE = re.compile(r'(<template id="help-content">)(.*?)(</template>)', re.S)
 CHANGELOG = ROOT / '업데이트.md'
 CHANGELOG_RE = re.compile(r'(<template id="changelog-content">)(.*?)(</template>)', re.S)
 CATALOG_RE = re.compile(r'(<script id="catalog-data" type="application/json">)(.*?)(</script>)', re.S)
+
+
+def read_source():
+    """src/의 조각을 합쳐 베타 원문을 만든다. 조각 사이에 아무것도 끼워 넣지 않는다."""
+    template = (SRC / 'template.html').read_text(encoding='utf-8')
+    css = (SRC / 'css' / 'style.css').read_text(encoding='utf-8')
+    scripts = sorted((SRC / 'js').glob('*.js'))
+    if not scripts:
+        sys.exit('src/js/에 스크립트 조각이 없어요.')
+    js = ''.join(p.read_text(encoding='utf-8') for p in scripts)
+    for token in ('{{CSS}}', '{{JS}}'):
+        if template.count(token) != 1:
+            sys.exit('src/template.html에 %s가 한 번 있어야 해요.' % token)
+    return template.replace('{{CSS}}', css).replace('{{JS}}', js)
 
 
 def replace_exact(text, old, new, count):
@@ -230,13 +253,13 @@ def help_to_html(markdown):
 def main():
     args = [a for a in sys.argv[1:] if a != '--admin']
     admin_only = '--admin' in sys.argv[1:]
-    source = SOURCE.read_text(encoding='utf-8')
+    source = read_source()
     if args:
-        catalog = read_catalog(args[0])
-        source, found = CATALOG_RE.subn(lambda m: m.group(1) + catalog + m.group(3), source)
-        if found != 1:
-            sys.exit('원본에서 기본 구성 자리를 찾지 못했어요.')
-        SOURCE.write_text(source, encoding='utf-8')
+        CATALOG_FILE.write_text(read_catalog(args[0]) + '\n', encoding='utf-8')
+    catalog = CATALOG_FILE.read_text(encoding='utf-8').strip()
+    source, found = CATALOG_RE.subn(lambda m: m.group(1) + catalog + m.group(3), source)
+    if found != 1:
+        sys.exit('원본에서 기본 구성 자리를 찾지 못했어요.')
     icons = icons_json()
     source, found = ICON_RE.subn(lambda m: m.group(1) + icons + m.group(3), source)
     if found != 1:
@@ -261,7 +284,8 @@ def main():
         source, found = re.subn(r'var %s = [^;\n]*;' % key, lambda m: line, source)
         if found != 1:
             sys.exit('원본에서 %s 자리를 찾지 못했어요.' % key)
-    SOURCE.write_text(source, encoding='utf-8')
+    BETA.write_text(source, encoding='utf-8')
+    print('만듦:', BETA.name)
     for name, (mode, suffix, label) in TARGETS.items():
         if admin_only and mode != 'admin':
             continue

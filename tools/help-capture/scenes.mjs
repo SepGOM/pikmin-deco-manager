@@ -105,7 +105,7 @@ const SETUP_ONLY_LOCK = `${Q('#settingsBtn')}.click(); ${Q('[data-act=setup]')}.
 // 그림 속 빨간 번호는 도움말.md의 표 번호(①…)나 단계 번호(1. 2. …)와 같아야 한다.
 // 번호가 없는 곳은 테두리만 그린다(__mark(el, null)).
 export const shots = [
-  // 처음 실행 가이드(index_beta.html의 INTRO_SLIDES). 번호 없이 테두리만. 칩 색과 선물상자는 chips, rare를 같이 쓴다
+  // 처음 실행 가이드(src/js의 INTRO_SLIDES). 번호 없이 테두리만. 칩 색과 선물상자는 chips, rare를 같이 쓴다
   { name: 'guide-tap', height: 1400, setup: M + ONLY(['3']) + OPEN('3') + `(() => {
     const it = ${card('3')}.querySelector('.item');
     const chip = it.querySelectorAll('.chip')[1];

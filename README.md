@@ -40,7 +40,8 @@
 
 | 파일 | 용도 |
 |---|---|
-| `index_beta.html` | 개발 원본 |
+| `src/` | 개발 원본. `template.html`(뼈대), `css/style.css`, `js/*.js`(파일 이름 순서대로 이어 붙임), `catalog.json`(기본 구성) |
+| `index_beta.html` | 베타 (빌드로 생성, 개발 중 바로 열어 보는 파일) |
 | `index_admin.html` | 구성 편집용 (빌드로 생성, 저장소에 올리지 않음) |
 | `docs/index.html` | 배포본 (빌드로 생성, GitHub Pages가 공개) |
 | `build.py` | 빌드 스크립트 |
