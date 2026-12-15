@@ -634,6 +634,15 @@
   /* body에 걸면 머리글 고정(sticky)이 풀리므로 html에만 건다 */
   html.modal-open{overflow:hidden;}
   .overlay{overscroll-behavior:contain;}
+  /* 앱 안의 확인 창(askConfirm)은 열려 있는 다른 창 위에 뜬다 */
+  #cfm{z-index:130;}
+  #cfm .cfmMsg{font-size:13.5px;line-height:1.55;color:var(--text);white-space:pre-line;word-break:keep-all;}
+  .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:140;
+    max-width:min(340px, calc(100vw - 32px));padding:10px 14px;border-radius:12px;background:#2b2b28;color:#fff;font-size:13px;
+    line-height:1.5;white-space:pre-line;word-break:keep-all;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3);
+    opacity:0;transition:opacity .2s;pointer-events:none;}
+  .toast.show{opacity:1;}
+  [data-theme="dark"] .toast{background:#efece3;color:#1b1a17;}
   .modal{overscroll-behavior:contain;}
   .modal.has-x h3{position:sticky;top:-16px;z-index:1;background:var(--modal-bg);margin:-16px 0 4px;
     padding:16px 40px 8px 0;}
@@ -802,6 +811,8 @@
 <input type="file" id="importFile" accept=".json,application/json,text/plain,text/json">
 
 <div id="modalRoot"></div>
+<div id="cfmRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <div class="help" id="helpPanel" hidden>
   <div class="help-box" role="dialog" aria-modal="true" aria-label="도움말">
@@ -826,6 +837,9 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.4.2 (2026-12-15)</h2>
+<ul><li>도움말의 게임 내 검색어 모음에 <b>'동굴'</b>을 추가했습니다. 블룸에서 '동굴'을 검색하면 동굴을 탐험 중이거나, 탐험 후 휴식 중인 피크민을 찾아볼 수 있습니다.</li><li>앱 안의 알림과 확인 창을 앱 화면에 맞게 바꿨습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
+<p>여전히 잘 사용해 주시는 분들께 감사 인사를 드리고 싶어요! 꾸준히 이용해 주셔서 감사합니다!! 🙇‍♂️ 사용하며 느낀 개선점과 아이디어는 언제든 환영합니다! <b>'의견 보내기'</b>를 통해 이야기를 나눠 주세요.</p>
 <h2 class="help-toc-title">1.4.1 (2026-12-10)</h2>
 <ul><li>0마리인데 수집함만 남은 칩은 <b>×</b> 버튼으로 바로 해제할 수 있습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.4.0 (2026-12-10)</h2>
@@ -1032,9 +1046,10 @@
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="7">희귀 데코</a><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="11">기록 관리하기</a></nav>
 <h2 id="help-14">참고) 블룸 내 피크민 검색 필터링 모음</h2>
 <p>피크민 블룸 <b>게임 안</b>에서 쓰는 검색어입니다. 도감의 검색 방법은 <a href="#" data-goto="8">검색과 필터</a>를 확인해 주세요.</p>
-<div class="note">2026년 3월에 정리한 내용으로, 게임 업데이트에 따라 달라질 수 있습니다. <b>부분</b>은 일부만 입력해도 찾고, <b>완전</b>은 전체를 그대로 입력해야 찾습니다.</div>
+<div class="note">2026년에 정리한 내용으로, 게임 업데이트에 따라 달라질 수 있습니다. <b>부분</b>은 일부만 입력해도 찾고, <b>완전</b>은 전체를 그대로 입력해야 찾습니다.</div>
 <h3>피크민: 이름과 종류</h3>
-<table><thead><tr><th>검색어</th><th>일치</th><th>찾는 피크민</th></tr></thead><tbody><tr><td>피크민 이름</td><td>부분</td><td>기본 이름이나 직접 지은 이름</td></tr><tr><td><code>빨강</code>, <code>노랑</code> 등</td><td>완전</td><td>해당 타입</td></tr><tr><td><code>레스토랑</code>, <code>공원</code> 등</td><td>부분</td><td>해당 카테고리</td></tr><tr><td><code>사슴벌레</code>, <code>클로버</code> 등</td><td>부분</td><td>해당 데코</td></tr><tr><td>지역 이름</td><td>부분</td><td>피크민 아래에 적힌 지역</td></tr><tr><td><code>데코</code></td><td>완전</td><td>데코를 입은 피크민</td></tr><tr><td><code>스페셜</code></td><td>부분</td><td>이벤트 전용 피크민</td></tr><tr><td><code>대열</code></td><td>완전</td><td>대열에 있는 피크민</td></tr><tr><td><code>즐겨찾기</code></td><td>완전</td><td>즐겨찾기한 피크민</td></tr><tr><td><code>=2026</code></td><td>완전</td><td>그해에 얻은 피크민</td></tr></tbody></table>
+<table><thead><tr><th>검색어</th><th>일치</th><th>찾는 피크민</th></tr></thead><tbody><tr><td>피크민 이름</td><td>부분</td><td>기본 이름이나 직접 지은 이름</td></tr><tr><td><code>빨강</code>, <code>노랑</code> 등</td><td>완전</td><td>해당 타입</td></tr><tr><td><code>레스토랑</code>, <code>공원</code> 등</td><td>부분</td><td>해당 카테고리</td></tr><tr><td><code>사슴벌레</code>, <code>클로버</code> 등</td><td>부분</td><td>해당 데코</td></tr><tr><td>지역 이름</td><td>부분</td><td>피크민 아래에 적힌 지역</td></tr><tr><td><code>데코</code></td><td>완전</td><td>데코를 입은 피크민</td></tr><tr><td><code>스페셜</code></td><td>부분</td><td>이벤트 전용 피크민</td></tr><tr><td><code>대열</code></td><td>완전</td><td>대열에 있는 피크민</td></tr><tr><td><code>즐겨찾기</code></td><td>완전</td><td>즐겨찾기한 피크민</td></tr><tr><td><code>=2026</code></td><td>완전</td><td>그해에 얻은 피크민</td></tr><tr><td><code>동굴</code></td><td>완전</td><td>동굴을 탐험 중이거나, 탐험 후 휴식 중인 피크민 (2026.12 동굴 업데이트)</td></tr></tbody></table>
+<p>도감 검색의 <code>동굴</code>은 뜻이 다릅니다. 도감에서는 동굴에 적용되는 카테고리를 한 번에 찾습니다. (<a href="#" data-goto="8">검색과 필터</a> 참고)</p>
 <p>게임 언어가 영어일 때만 쓸 수 있는 검색어도 있습니다.</p>
 <table><thead><tr><th>검색어</th><th>일치</th><th>찾는 피크민</th></tr></thead><tbody><tr><td><code>busy</code></td><td>완전</td><td>탐험·버섯 전투 중이거나 대열에서 작은 과일을 들고 있어 선택할 수 없는 피크민</td></tr><tr><td><code>standby</code></td><td>완전</td><td>대기 중인 피크민</td></tr><tr><td><code>lifelog</code></td><td>완전</td><td>라이프로그에 사진을 등록해 얻은 피크민</td></tr></tbody></table>
 <h3>피크민: 꽃 상태</h3>
@@ -2003,14 +2018,15 @@
     if(marks.length) lines.push('• 해금할 때 함께 표시한 수집 기록 ' + marks.length + '종을 되돌려요.');
     if(rareCombos.length) lines.push('• 입력한 희귀 데코 ' + rareCombos.length + '종(' + heads + '마리)의 기록을 지워요. 줄어든 일반 데코 수는 되돌리지 않아요.');
     if(getRarePoints(group)) lines.push('• 희귀 레벨 포인트를 초기화해요.');
-    if(!confirm(lines.join('\n'))) return;
-    marks.concat(rareCombos).forEach(function(k){ delete state[k]; setCollected(k, false); });
-    delete state[rareKey(group)];
-    delete state[rareOpenedKey(group)];
-    delete state[rareMarksKey(group)];
-    delete state[rareUnlockedKey(group)];
-    saveState();
-    render();
+    askConfirm(lines.join('\n'), function(){
+      marks.concat(rareCombos).forEach(function(k){ delete state[k]; setCollected(k, false); });
+      delete state[rareKey(group)];
+      delete state[rareOpenedKey(group)];
+      delete state[rareMarksKey(group)];
+      delete state[rareUnlockedKey(group)];
+      saveState();
+      render();
+    }, {okLabel: '해금 취소'});
   }
   // "이미 해금했어요": 해금했다는 건 일반 데코를 모두 모은 적이 있다는 뜻이라,
   // 아직 수집 기록이 없는 것은 함께 표시할지 묻는다(보유 마릿수는 건드리지 않음).
@@ -2096,6 +2112,46 @@
     });
   }
 
+  // ---------- 알림·확인 ----------
+  // 브라우저 기본 alert/confirm은 떠 있는 동안 화면이 멈춰 반응이 느린 것으로 잡히고,
+  // 홈 화면 앱에서는 모양도 어색하다. 그래서 앱 안의 알림(toast)과 확인 창(askConfirm)을 쓴다.
+  var toastTimer = null;
+  function toast(message, ms){
+    var el = document.getElementById('toast');
+    clearTimeout(toastTimer);
+    el.textContent = message;
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add('show');
+    toastTimer = setTimeout(function(){
+      el.classList.remove('show');
+      toastTimer = setTimeout(function(){ el.hidden = true; }, 220);
+    }, ms || Math.min(7000, 2600 + message.length * 45));
+  }
+  // 열려 있는 창은 그대로 두고 그 위에 물어본다. 확인을 눌렀을 때만 onYes를 실행한다.
+  function askConfirm(message, onYes, opts){
+    opts = opts || {};
+    closeConfirm();
+    var danger = opts.danger !== false;
+    var root = document.getElementById('cfmRoot');
+    root.innerHTML = '<div class="overlay" id="cfm"><div class="modal" role="alertdialog" aria-modal="true" aria-label="' + esc(opts.title || '확인') + '">' +
+      '<h3>' + esc(opts.title || '확인') + '</h3><div class="cfmMsg">' + esc(message) + '</div>' +
+      '<div class="actions"><button type="button" id="cfmNo">' + esc(opts.cancelLabel || '취소') + '</button>' +
+      '<button type="button" id="cfmYes" class="' + (danger ? 'danger' : 'primary') + '">' + esc(opts.okLabel || '확인') + '</button></div></div></div>';
+    document.documentElement.classList.add('modal-open');
+    document.getElementById('cfm').addEventListener('click', function(e){ if(e.target.id === 'cfm') closeConfirm(); });
+    document.getElementById('cfmNo').addEventListener('click', closeConfirm);
+    document.getElementById('cfmYes').addEventListener('click', function(){ closeConfirm(); onYes(); });
+    // 되돌릴 수 없는 일이 많아, 엔터를 잘못 눌러도 실행되지 않게 취소에 초점을 둔다
+    document.getElementById('cfmNo').focus();
+  }
+  function closeConfirm(){
+    var root = document.getElementById('cfmRoot');
+    if(!root.firstChild) return;
+    root.innerHTML = '';
+    if(!document.getElementById('ovl')) document.documentElement.classList.remove('modal-open');
+  }
+
   // ---------- modal ----------
   var modalBack = null; // 이 창을 닫으면 돌아갈 곳(설정에서 연 창)
   function closeModal(){
@@ -2140,6 +2196,13 @@
       (el.tagName === 'INPUT' && !/^(checkbox|radio|button)$/.test(el.type));
   }
   document.addEventListener('keydown', function(e){
+    // 확인 창이 떠 있으면 그 창만 다룬다(아래 창의 확인·삭제가 눌리지 않게)
+    if(document.getElementById('cfm')){
+      if(e.key === 'Escape'){ e.preventDefault(); closeConfirm(); }
+      else if(e.key === 'Enter' && e.target.tagName !== 'BUTTON') e.preventDefault();
+      else if(e.key === 'Delete' || e.key === 'Backspace') e.preventDefault();
+      return;
+    }
     if(e.key === 'Delete' || e.key === 'Backspace'){
       // 입력칸에서는 글자 지우기로 쓴다. 삭제 전 확인 창은 삭제 버튼과 똑같이 뜬다
       var del = document.getElementById('mDel');
@@ -2254,7 +2317,7 @@
       onSubmit: function(){
         var name = document.getElementById('fName').value.trim();
         if(!name) return false;
-        if(CATALOG.colors.some(function(c){return c.key===name;})){ alert('이미 있는 색상 이름이에요.'); return false; }
+        if(CATALOG.colors.some(function(c){return c.key===name;})){ toast('이미 있는 색상 이름이에요.'); return false; }
         CATALOG.colors.push({key:name, hex:document.getElementById('fHex').value});
         saveCatalog(); render();
       }
@@ -2274,9 +2337,12 @@
         saveCatalog(); render();
       },
       onDelete: function(){
-        if(!confirm('"' + key + '" 색상을 삭제하면 모든 아이템에서 이 색상과 관련 기록이 함께 삭제됩니다. 계속할까요?')) return;
-        deleteColorEverywhere(key);
-        saveCatalog(); saveState(); render();
+        askConfirm('"' + key + '" 색상을 삭제하면 모든 아이템에서 이 색상과 관련 기록이 함께 삭제됩니다. 계속할까요?', function(){
+          deleteColorEverywhere(key);
+          saveCatalog(); saveState(); render();
+          closeModal();
+        }, {okLabel: '삭제'});
+        return false;
       }
     });
   }
@@ -2357,13 +2423,16 @@
         saveCatalog(); render();
       },
       onDelete: function(){
-        if(!confirm('"' + group.name + '" ' + label + '와(과) 그 안의 모든 아이템 기록을 삭제할까요?')) return;
-        group.items.forEach(function(it){ it.colors.forEach(function(c){ deleteCombosForN(it.id, c, splitCountFor(it,c)); deleteWaitsFor(it.id, c); }); });
-        CATALOG.colors.forEach(function(c){ delete waitState[comboKey(unsureId(group), c.key)]; });
-        var arr = groupsFor(kind);
-        var idx = arr.indexOf(group);
-        if(idx !== -1) arr.splice(idx,1);
-        saveCatalog(); saveState(); saveWaitState(); render();
+        askConfirm('"' + group.name + '" ' + label + '와(과) 그 안의 모든 아이템 기록을 삭제할까요?', function(){
+          group.items.forEach(function(it){ it.colors.forEach(function(c){ deleteCombosForN(it.id, c, splitCountFor(it,c)); deleteWaitsFor(it.id, c); }); });
+          CATALOG.colors.forEach(function(c){ delete waitState[comboKey(unsureId(group), c.key)]; });
+          var arr = groupsFor(kind);
+          var idx = arr.indexOf(group);
+          if(idx !== -1) arr.splice(idx,1);
+          saveCatalog(); saveState(); saveWaitState(); render();
+          closeModal();
+        }, {okLabel: '삭제'});
+        return false;
       }
     });
   }
@@ -2386,7 +2455,7 @@
     if(!text) return null;
     var layout = text.split(/[\s,]+/).filter(Boolean).map(Number);
     if(validRowLayout(layout)) return layout;
-    alert('줄 배치는 1~' + MAX_ROW_CHIPS + ' 사이의 숫자를 쉼표로 구분해 입력해주세요. 예: 3,4,3,4');
+    toast('줄 배치는 1~' + MAX_ROW_CHIPS + ' 사이의 숫자를 쉼표로 구분해 입력해주세요. 예: 3,4,3,4');
     return false;
   }
   // 체크하면 이름 칸을 카테고리 이름으로 채우고 잠근다. 풀면 직접 쓰던 값으로 돌아간다.
@@ -2424,7 +2493,7 @@
       onSubmit: function(){
         var name = document.getElementById('fName').value.trim();
         var colors = readCheckedColors();
-        if(!name || !colors.length){ alert('이름과 색상을 하나 이상 입력해주세요.'); return false; }
+        if(!name || !colors.length){ toast('이름과 색상을 하나 이상 입력해주세요.'); return false; }
         var layout = readRowLayout();
         if(layout === false) return false;
         var newItem = {id:uid('U'), name:name, colors:colors};
@@ -2452,7 +2521,7 @@
       onSubmit: function(){
         var name = document.getElementById('fName').value.trim();
         var colors = readCheckedColors();
-        if(!name || !colors.length){ alert('이름과 색상을 하나 이상 입력해주세요.'); return false; }
+        if(!name || !colors.length){ toast('이름과 색상을 하나 이상 입력해주세요.'); return false; }
         var layout = readRowLayout();
         if(layout === false) return false;
         item.name = name;
@@ -2478,11 +2547,14 @@
         saveCatalog(); saveState(); saveWaitState(); render();
       },
       onDelete: function(){
-        if(!confirm('"' + item.name + '" 아이템을 삭제할까요?')) return;
-        item.colors.forEach(function(c){ deleteCombosForN(item.id, c, splitCountFor(item,c)); deleteWaitsFor(item.id, c); });
-        var idx = list.indexOf(item);
-        if(idx !== -1) list.splice(idx,1);
-        saveCatalog(); saveState(); saveWaitState(); render();
+        askConfirm('"' + item.name + '" 아이템을 삭제할까요?', function(){
+          item.colors.forEach(function(c){ deleteCombosForN(item.id, c, splitCountFor(item,c)); deleteWaitsFor(item.id, c); });
+          var idx = list.indexOf(item);
+          if(idx !== -1) list.splice(idx,1);
+          saveCatalog(); saveState(); saveWaitState(); render();
+          closeModal();
+        }, {okLabel: '삭제'});
+        return false;
       }
     });
   }
@@ -2623,10 +2695,13 @@
       okLabel: '저장',
       danger: !!(group.adminPinned || (group.pins || []).length), delLabel: '이벤트 삭제', delMiddle: true,
       onDelete: function(){
-        if(!confirm('"' + group.name + '"의 이벤트를 모두 삭제할까요?\n카테고리와 기록은 그대로이고 원래 자리로 돌아가요.')) return false;
-        setPins(group, []);
-        delete group.adminPinned; delete group.pinOrder;
-        saveCatalog(); render();
+        askConfirm('"' + group.name + '"의 이벤트를 모두 삭제할까요?\n카테고리와 기록은 그대로이고 원래 자리로 돌아가요.', function(){
+          setPins(group, []);
+          delete group.adminPinned; delete group.pinOrder;
+          saveCatalog(); render();
+          closeModal();
+        }, {okLabel: '삭제'});
+        return false;
       },
       afterOpen: function(){
         var rows = document.getElementById('evRows');
@@ -2652,7 +2727,7 @@
           if(row.getAttribute('data-order')) pin.order = +row.getAttribute('data-order');
           list.push(pin);
         });
-        if(bad){ alert(bad); return false; }
+        if(bad){ toast(bad); return false; }
         var wasHidden = isStillHidden(group), hide = document.getElementById('fHidden').checked;
         setHidden(group, hide);
         // 숨긴 카테고리를 직접 공개하면 안에 숨겨 둔 항목도 같이 연다
@@ -2703,13 +2778,13 @@
       onSubmit: function(){
         var month = document.getElementById('planMonth').value;
         var from = document.querySelector('#modalBody .planFrom').value, to = document.querySelector('#modalBody .planTo').value;
-        if(!from || !to || to < from){ alert('기간을 확인해 주세요.'); return false; }
+        if(!from || !to || to < from){ toast('기간을 확인해 주세요.'); return false; }
         var name = document.querySelector('#modalBody .planName').value.trim();
         var picks = Array.from(document.querySelectorAll('#modalBody .planSlot')).map(function(el){
           return {slot: el.getAttribute('data-slot'), group: specialById(el.querySelector('.planGroup').value)};
         }).filter(function(x){ return !!x.group; });
         var ids = picks.map(function(x){ return x.group.id; });
-        if(ids.some(function(id, i){ return ids.indexOf(id) !== i; })){ alert('같은 카테고리를 두 번 지정했어요.'); return false; }
+        if(ids.some(function(id, i){ return ids.indexOf(id) !== i; })){ toast('같은 카테고리를 두 번 지정했어요.'); return false; }
         // 이 달에 지정했던 것을 걷어내고 새로 넣는다
         CATALOG.specialGroups.forEach(function(g){
           var old = g.pins || [];
@@ -2747,8 +2822,8 @@
       onSubmit: function(){
         var group = specialById(document.getElementById('spGroup').value);
         var from = document.querySelector('#modalBody .spFrom').value, to = document.querySelector('#modalBody .spTo').value;
-        if(!group){ alert('카테고리를 골라 주세요.'); return false; }
-        if(!from || (to && to < from)){ alert('기간을 확인해 주세요.'); return false; }
+        if(!group){ toast('카테고리를 골라 주세요.'); return false; }
+        if(!from || (to && to < from)){ toast('기간을 확인해 주세요.'); return false; }
         var pin = {from: from, slot: 'special'}, label = document.getElementById('spLabel').value.trim();
         if(to) pin.to = to;
         if(label) pin.label = label;
@@ -2819,7 +2894,7 @@
     } else {
       var pinnedCount = CATALOG.specialGroups.filter(function(g){ return pinRank(g) === 1; }).length;
       if(pinnedCount >= MAX_PINNED){
-        alert('상단 고정은 최대 ' + MAX_PINNED + '개까지예요. 다른 카테고리를 먼저 고정 해제해주세요.');
+        toast('상단 고정은 최대 ' + MAX_PINNED + '개까지예요. 다른 카테고리를 먼저 고정 해제해주세요.');
         return;
       }
       state[pinKey(group.id)] = 1;
@@ -2884,7 +2959,7 @@
         var destId = document.getElementById('fMoveTo').value;
         var name = document.getElementById('fName').value.trim();
         var groupName = document.getElementById('fNewGroupName').value.trim();
-        if(!name || (!destId && !groupName)){ alert('이름을 입력해주세요.'); return false; }
+        if(!name || (!destId && !groupName)){ toast('이름을 입력해주세요.'); return false; }
         var dest = destId ? others.find(function(g){ return String(g.id) === destId; }) :
           {id: uid('sg'), name: groupName, items: []};
         var itemIdx = group.items.indexOf(item);
@@ -3713,7 +3788,7 @@
         var group = CATALOG.locations.find(function(g){ return String(g.id) === inp.getAttribute('data-group'); });
         if(!group) return;
         var want = parseInt(inp.value, 10) || 0, max = rareBoxesMax(group);
-        if(want > max) alert('최대 ' + max + '개까지 입력할 수 있어요.\n누적 상자 ' + rareBoxesEarned(group) + '개 중 희귀 ' + rareHeadcount(group) + '마리를 이미 가지고 있어요.');
+        if(want > max) toast('최대 ' + max + '개까지 입력할 수 있어요.\n누적 상자 ' + rareBoxesEarned(group) + '개 중 희귀 ' + rareHeadcount(group) + '마리를 이미 가지고 있어요.');
         setRareBoxes(group, want);
         render();
       });
@@ -4752,25 +4827,30 @@
     var kept = accounts.list.filter(function(a){ return !files.some(function(f){ return f.id === a.id; }); });
     var msg = '백업의 모든 계정(' + labels(files) + ') 기록을 덮어쓸까요?\n(' + (data.savedAt || '알 수 없는 시각') + ' 백업)';
     if(kept.length) msg += '\n\n백업에 없는 계정(' + labels(kept) + ')은 그대로 둬요.';
-    if(!confirm(msg)) return;
-    var keptData = kept.some(function(a){ return hasData(accountRecords(a.id)); });
-    function put(key, value){ localStorage.setItem(key, JSON.stringify(value || {})); }
-    files.forEach(function(f){
-      put('pikminDecoState_v2' + accountSuffix(f.id), f.id === 1 ? data.state : f.state);
-      put('pikminDecoWait_v1' + accountSuffix(f.id), f.id === 1 ? data.wait : f.wait);
-    });
-    if(data.catalog && !IS_USER) put(CATALOG_KEY, data.catalog);
-    accounts.list = files.map(function(f){ return {id:f.id, name:String(f.name || '').slice(0, 12)}; }).concat(kept)
-      .sort(function(x, y){ return x.id - y.id; });
-    accounts.multi = accounts.multi || !!data.accounts.multi;
-    saveAccounts();
-    // 방금 가져온 파일이 곧 백업이다(파일에 없는 계정 기록이 있으면 "백업 필요"로 둔다)
-    backupInfo.last = Date.parse(data.savedAt) || backupInfo.last;
-    backupInfo.fresh = !keptData;
-    delete backupInfo.sig;
-    saveBackupInfo();
-    alert('가져오기를 완료했어요.');
-    location.reload();
+    askConfirm(msg, function(){
+      try{
+        var keptData = kept.some(function(a){ return hasData(accountRecords(a.id)); });
+        function put(key, value){ localStorage.setItem(key, JSON.stringify(value || {})); }
+        files.forEach(function(f){
+          put('pikminDecoState_v2' + accountSuffix(f.id), f.id === 1 ? data.state : f.state);
+          put('pikminDecoWait_v1' + accountSuffix(f.id), f.id === 1 ? data.wait : f.wait);
+        });
+        if(data.catalog && !IS_USER) put(CATALOG_KEY, data.catalog);
+        accounts.list = files.map(function(f){ return {id:f.id, name:String(f.name || '').slice(0, 12)}; }).concat(kept)
+          .sort(function(x, y){ return x.id - y.id; });
+        accounts.multi = accounts.multi || !!data.accounts.multi;
+        saveAccounts();
+        // 방금 가져온 파일이 곧 백업이다(파일에 없는 계정 기록이 있으면 "백업 필요"로 둔다)
+        backupInfo.last = Date.parse(data.savedAt) || backupInfo.last;
+        backupInfo.fresh = !keptData;
+        delete backupInfo.sig;
+        saveBackupInfo();
+        try{ sessionStorage.setItem('pikminImportDone', '1'); }catch(e){}
+        location.reload();
+      }catch(err){
+        toast('가져오기에 실패했어요: ' + err.message + '\n(올바른 백업 JSON 파일인지 확인해주세요)', 7000);
+      }
+    }, {okLabel: '덮어쓰기'});
   }
   document.getElementById('importFile').addEventListener('change', function(e){
     var file = e.target.files[0];
@@ -4786,54 +4866,60 @@
         var incomingWait = data.wait || null;
         var msg = accountLabel() + '가져온 데이터로 현재 진행 상황을' + (incomingCatalog && !IS_USER ? '(카탈로그 포함) ' : ' ') +
           '덮어쓸까요?\n(' + (data.savedAt || '알 수 없는 시각') + ' 백업)';
-        if(!confirm(msg)) return;
-        state = incomingState;
-        if(incomingWait) waitState = incomingWait;
-        // 유저용은 구성을 바꾸지 않고 기록만 가져온다
-        if(incomingCatalog && !IS_USER) CATALOG = incomingCatalog;
-        // migrate an older backup's flat/lumped special data into per-deco categories
-        if(!CATALOG.specialGroups){
-          CATALOG.specialGroups = regroupSpecialByName(CATALOG.special || []);
-        } else if(CATALOG.specialGroups.length === 1 && CATALOG.specialGroups[0].id === 'sg-1' && CATALOG.specialGroups[0].name === '스페셜'){
-          CATALOG.specialGroups = regroupSpecialByName(CATALOG.specialGroups[0].items);
-        }
-        if(!CATALOG.goal) CATALOG.goal = 5;
-        if(!CATALOG.colors) CATALOG.colors = deepClone(DEFAULT_CATALOG.colors);
-        // 예전(색상별 전역) 대기 피크민 기록은 새 구조와 호환되지 않아 정리한다
-        Object.keys(state).forEach(function(k){ if(k.indexOf('waiting::')===0) delete state[k]; });
-        migrateToFixedCatalog(IS_USER ? incomingCatalog : CATALOG);
-        migrateSplitColorCombos();
-        stripCatalogImages();
-        migrateReleaseDates();
-        defaultUnsure();
-        fixCatalogTypos();
-        normalizeSlotWaits();
-        saveState(); saveCatalog(); saveWaitState();
-        render();
-        // 방금 가져온 파일이 곧 백업이다. 다른 계정에도 기록이 있으면 그 파일에는 없으므로 그대로 둔다
-        var others = accounts.list.some(function(a){ return a.id !== accounts.current && hasData(accountRecords(a.id)); });
-        if(!others && Date.parse(data.savedAt)) markBackup(Date.parse(data.savedAt));
-        alert('가져오기를 완료했어요.');
+        askConfirm(msg, function(){
+          try{
+          state = incomingState;
+          if(incomingWait) waitState = incomingWait;
+          // 유저용은 구성을 바꾸지 않고 기록만 가져온다
+          if(incomingCatalog && !IS_USER) CATALOG = incomingCatalog;
+          // migrate an older backup's flat/lumped special data into per-deco categories
+          if(!CATALOG.specialGroups){
+            CATALOG.specialGroups = regroupSpecialByName(CATALOG.special || []);
+          } else if(CATALOG.specialGroups.length === 1 && CATALOG.specialGroups[0].id === 'sg-1' && CATALOG.specialGroups[0].name === '스페셜'){
+            CATALOG.specialGroups = regroupSpecialByName(CATALOG.specialGroups[0].items);
+          }
+          if(!CATALOG.goal) CATALOG.goal = 5;
+          if(!CATALOG.colors) CATALOG.colors = deepClone(DEFAULT_CATALOG.colors);
+          // 예전(색상별 전역) 대기 피크민 기록은 새 구조와 호환되지 않아 정리한다
+          Object.keys(state).forEach(function(k){ if(k.indexOf('waiting::')===0) delete state[k]; });
+          migrateToFixedCatalog(IS_USER ? incomingCatalog : CATALOG);
+          migrateSplitColorCombos();
+          stripCatalogImages();
+          migrateReleaseDates();
+          defaultUnsure();
+          fixCatalogTypos();
+          normalizeSlotWaits();
+          saveState(); saveCatalog(); saveWaitState();
+          render();
+          // 방금 가져온 파일이 곧 백업이다. 다른 계정에도 기록이 있으면 그 파일에는 없으므로 그대로 둔다
+          var others = accounts.list.some(function(a){ return a.id !== accounts.current && hasData(accountRecords(a.id)); });
+          if(!others && Date.parse(data.savedAt)) markBackup(Date.parse(data.savedAt));
+            toast('가져오기를 완료했어요.');
+          }catch(err){
+            toast('가져오기에 실패했어요: ' + err.message + '\n(올바른 백업 JSON 파일인지 확인해주세요)', 7000);
+          }
+        }, {okLabel: '덮어쓰기'});
       }catch(err){
-        alert('가져오기에 실패했어요: ' + err.message + '\n(올바른 백업 JSON 파일인지 확인해주세요)');
+        toast('가져오기에 실패했어요: ' + err.message + '\n(올바른 백업 JSON 파일인지 확인해주세요)', 7000);
       }
     };
     reader.onerror = function(){
-      alert('파일을 읽는 중 오류가 발생했어요. iCloud에서 파일이 아직 다운로드 중이면 잠시 후 다시 시도해주세요.');
+      toast('파일을 읽는 중 오류가 발생했어요. iCloud에서 파일이 아직 다운로드 중이면 잠시 후 다시 시도해주세요.', 7000);
     };
     reader.readAsText(file);
     e.target.value = '';
   });
 
   document.getElementById('resetBtn').addEventListener('click', function(){
-    if(!confirm(accountLabel() + '모든 수집 기록을 초기화할까요? (구성과 상단 고정은 유지됩니다. 직후에 "되돌리기"로 취소할 수 있어요)')) return;
-    var keep = {};
-    Object.keys(state).forEach(function(k){ if(k.indexOf('pin::') === 0 || k === MIGRATED_KEY) keep[k] = state[k]; });
-    state = keep;
-    waitState = {};
-    saveState();
-    saveWaitState();
-    render();
+    askConfirm(accountLabel() + '모든 수집 기록을 초기화할까요? (구성과 상단 고정은 유지됩니다. 직후에 "되돌리기"로 취소할 수 있어요)', function(){
+      var keep = {};
+      Object.keys(state).forEach(function(k){ if(k.indexOf('pin::') === 0 || k === MIGRATED_KEY) keep[k] = state[k]; });
+      state = keep;
+      waitState = {};
+      saveState();
+      saveWaitState();
+      render();
+    }, {okLabel: '초기화'});
   });
 
   // ---------- 되돌리기(최근 수정 5번까지) ----------
@@ -5221,15 +5307,18 @@
     accounts.list.push({id:id, name:''});
     saveAccounts();
   }
-  function removeAccount(id){
+  function removeAccount(id, after){
     var a = accounts.list.find(function(x){ return x.id === id; });
-    if(!a || id === 1 || !confirm('"' + accountName(a) + '" 계정과 그 기록을 삭제할까요? 되돌릴 수 없어요.')) return;
-    ['pikminDecoState_v2','pikminDecoWait_v1','pikminDecoBeforeFix'].forEach(function(k){
-      try{ localStorage.removeItem(k + accountSuffix(id)); }catch(e){}
-    });
-    accounts.list.splice(accounts.list.indexOf(a), 1);
-    if(accounts.current === id){ switchAccount(1); return; }
-    saveAccounts();
+    if(!a || id === 1) return;
+    askConfirm('"' + accountName(a) + '" 계정과 그 기록을 삭제할까요? 되돌릴 수 없어요.', function(){
+      ['pikminDecoState_v2','pikminDecoWait_v1','pikminDecoBeforeFix'].forEach(function(k){
+        try{ localStorage.removeItem(k + accountSuffix(id)); }catch(e){}
+      });
+      accounts.list.splice(accounts.list.indexOf(a), 1);
+      if(accounts.current === id){ switchAccount(1); return; }
+      saveAccounts();
+      if(after) after();
+    }, {okLabel: '삭제'});
   }
   function syncAccountUi(){
     document.getElementById('accountBtn').hidden = !accounts.multi;
@@ -5341,8 +5430,8 @@
       '<b>되돌리기로도 되살릴 수 없어요.</b><br><br>남겨 두고 싶다면 먼저 <b>내보내기</b>를 눌러 백업하세요.</div>', {
       okLabel: '모두 지우기', midLabel: '내보내기', midKeeps: true, onMid: exportBackup, back: back,
       onSubmit: function(){
-        if(!confirm('정말 모두 지울까요? 되돌릴 수 없어요.')) return false;
-        wipeAll();
+        askConfirm('정말 모두 지울까요? 되돌릴 수 없어요.', wipeAll, {okLabel: '모두 지우기'});
+        return false;
       }
     });
   }
@@ -5397,7 +5486,7 @@
         else if(act === 'wipe') openWipe(again);
         else if(act === 'switch') switchAccount(id);
         else if(act === 'add'){ addAccount(); redraw(); }
-        else if(act === 'remove'){ removeAccount(id); redraw(); }
+        else if(act === 'remove'){ removeAccount(id, redraw); }
         else if(act === 'theme'){ setTheme(el.getAttribute('data-mode')); redraw(); }
         else if(act === 'setup'){ closeModal(); if(setupMode) setSetupMode(false); else startSetup('start', at); }
         else if(act === 'guide'){ openSetupGuide('view', at); }
@@ -5632,6 +5721,7 @@
   // 가져온 뒤 새로 연 경우: 불러올 때의 정리까지 끝난 내용을 "백업됨"의 기준으로 삼는다
   if(backupInfo.fresh){ delete backupInfo.fresh; markBackup(backupInfo.last); }
   updateBackupBar();
+  try{ if(sessionStorage.getItem('pikminImportDone')){ sessionStorage.removeItem('pikminImportDone'); toast('가져오기를 완료했어요.'); } }catch(e){}
   // 첫 화면이 그려지기 전에 목록 시작 위치를 상단 높이에 맞춘다(나중에 맞추면 목록이 밀린다)
   syncHdrHeight();
   setHdrPad(hdr.offsetHeight);
