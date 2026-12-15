@@ -5842,9 +5842,9 @@
   // 업데이트 안내: 끝자리 업데이트(1.2.1 등)는 띄우지 않는다. 끝자리가 0인 가장 최근 기록에
   // 마무리 문구 말고도 알릴 내용이 있을 때(두 줄 이상) 처음 한 번만 띄우므로, 그 판을 못 본 사람은
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
-  // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 앞의 0 판을 못 본 사람에게는 함께 보여 준다.
+  // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 못 본 앞선 안내는 함께 보여 준다.
   // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
-  var NOTICE_PATCHES = ['1.4.1'];
+  var NOTICE_PATCHES = ['1.4.1', '1.4.2'];
   function showUpdateNotice(returning, after){
     var log = document.getElementById('changelog-content').content;
     var heads = Array.prototype.slice.call(log.querySelectorAll('h2'));
@@ -5861,15 +5861,24 @@
     var list = title.nextElementSibling.cloneNode(true);
     var main = heads.find(isMain);
     var seenAt = heads.findIndex(function(h){ return h.textContent === seen; });
-    if(main && main !== title && (seenAt < 0 || seenAt > heads.indexOf(main))){
-      var older = Array.prototype.slice.call(main.nextElementSibling.children);
-      var texts = older.map(function(li){ return li.textContent; });
-      // 겹치는 줄(마무리 문구)은 한 번만, 맨 아래에 남긴다
-      Array.prototype.slice.call(list.children).forEach(function(li){ if(texts.indexOf(li.textContent) >= 0) list.removeChild(li); });
-      older.forEach(function(li){ list.appendChild(li.cloneNode(true)); });
+    // 아직 못 본 앞선 안내(끝자리 0 판까지)를 함께 보여 준다. 겹치는 줄(마무리 문구)은 한 번만, 맨 아래에 남긴다
+    var mainAt = main ? heads.indexOf(main) : -1;
+    for(var i = heads.indexOf(title) + 1; i <= mainAt; i++){
+      var h = heads[i];
+      if(!(isMain(h) || NOTICE_PATCHES.indexOf(h.textContent.split(' ')[0]) >= 0)) continue;
+      if(seenAt >= 0 && i >= seenAt) continue;
+      Array.prototype.slice.call(h.nextElementSibling.children).forEach(function(li){
+        Array.prototype.slice.call(list.children).forEach(function(x){ if(x.textContent === li.textContent) list.removeChild(x); });
+        list.appendChild(li.cloneNode(true));
+      });
     }
     if(!returning || isNoticeOff() || list.children.length < 2) return false;
-    openModal('업데이트 안내', '<div class="help-body home-guide">' + list.outerHTML + '</div>' + noticeOffHtml(), {
+    // 목록 아래에 이어지는 문단(감사 인사 등)도 함께 보여 준다
+    var extra = '';
+    for(var n = title.nextElementSibling.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling){
+      if(n.tagName === 'P') extra += n.outerHTML;
+    }
+    openModal('업데이트 안내', '<div class="help-body home-guide">' + list.outerHTML + extra + '</div>' + noticeOffHtml(), {
       note: '버전 ' + title.textContent.split(' ')[0],
       back: after,
       onSubmit: function(){},
