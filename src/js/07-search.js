@@ -406,7 +406,6 @@
       }
     }
     refreshChip(key);
-    if(item && found0.kind === 'loc' && groupHasRare(found0.group)) refreshRareBoxChips(found0.group);
     if(item){
       var combos = itemCombos(item);
       var owned=0, met=true;

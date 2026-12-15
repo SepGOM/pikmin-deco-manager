@@ -271,7 +271,7 @@
       '데코를 입으면 칩을 눌러요. 데코는 1마리 늘고 일반은 1마리 줄어요.']},
     {title:'희귀 데코와 선물상자', img:'rare', lines:[
       '일반 데코를 모든 색까지 모으면 희귀 데코가 열려요.',
-      '<b>🎁 숫자</b>는 안 연 상자예요. 희귀를 입력하면 상자 1개와 같은 이름의 일반 데코 1마리가 줄어요.',
+      '카테고리 제목 아래의 <b>🎁 상자 N</b>은 안 연 상자예요. 희귀를 입력하면 상자 1개와 같은 이름의 일반 데코 1마리가 줄어요.',
       '레벨이 게임과 다르면 <b>🎁 Lv</b> 표시를 눌러 맞춰요.']},
     {title:'이미 모은 게 있다면', img:'guide-setup', lines:[
       '<b>설정(⚙) → 초기 설정 시작</b>에서 가진 피크민을 입력해요.',
@@ -340,7 +340,7 @@
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
   // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 못 본 앞선 안내는 함께 보여 준다.
   // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
-  var NOTICE_PATCHES = ['1.4.1', '1.4.2'];
+  var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3'];
   function showUpdateNotice(returning, after){
     var log = document.getElementById('changelog-content').content;
     var heads = Array.prototype.slice.call(log.querySelectorAll('h2'));

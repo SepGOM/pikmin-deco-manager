@@ -512,13 +512,7 @@
     background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:700;-moz-appearance:textfield;appearance:textfield;}
   .rareBoxInput::-webkit-inner-spin-button, .rareBoxInput::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
   .rareBoxInput:disabled{opacity:.5;}
-  /* 희귀 선물상자: 희귀 데코 카드 오른쪽 위에 🎁 개수 칩. 열지 않은 상자가 없으면 칩이 없다 */
-  .rare-box-slot{display:contents;}
-  .rare-box-slot:empty{display:none;}
-  .rare-box{flex:none;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:12px;
-    border:1px solid color-mix(in srgb, var(--pin) 55%, var(--border));background:color-mix(in srgb, var(--pin) 14%, var(--bg-elev));
-    color:var(--text);line-height:1.3;}
-  .rare-box b{font-weight:800;}
+  /* 희귀 선물상자: 카테고리 요약 줄(총 N마리 …) 끝에 한 번만. 열지 않은 상자가 없으면 없다 */
   .rareUnlockBtn,.rareCancelBtn{border:1px solid color-mix(in srgb, var(--pin) 55%, var(--border));border-radius:8px;padding:5px 10px;
     background:color-mix(in srgb, var(--pin) 12%, var(--bg-elev));color:color-mix(in srgb, var(--pin) 70%, var(--text));
     font-size:11.5px;font-weight:700;}
@@ -706,6 +700,7 @@
   summary .headcount-line{margin-top:2px;font-size:11px;}
   .hc-deco{color:var(--accent);font-weight:600;}
   .hc-wait{color:color-mix(in srgb, var(--met) 80%, var(--text-dim));font-weight:600;}
+  .hc-box{color:color-mix(in srgb, var(--pin) 80%, var(--text));font-weight:700;}
   /* 칩을 길게 누르면 창이 손가락 밑에 뜨는데, iPhone이 그 글자를 선택해버리지 않게
      칩과 창에서는 글자 선택/말풍선 메뉴를 끈다(입력칸은 그대로) */
   .chip, .chip *, .overlay, .overlay *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
@@ -837,9 +832,10 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.4.3 (2026-12-16)</h2>
+<ul><li>희귀 선물상자 수를 카테고리 요약 줄 끝 <b>'🎁 상자'</b> 표시 한 곳에서 볼 수 있게 정리했습니다.</li><li>색상 필터나 검색으로 색을 좁혀 두면, 🥚 일반 피크민 창에서도 <b>해당하는 색만</b> 보여 줍니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.4.2 (2026-12-15)</h2>
 <ul><li>도움말의 게임 내 검색어 모음에 <b>'동굴'</b>을 추가했습니다. 블룸에서 '동굴'을 검색하면 동굴을 탐험 중이거나, 탐험 후 휴식 중인 피크민을 찾아볼 수 있습니다.</li><li>앱 안의 알림과 확인 창을 앱 화면에 맞게 바꿨습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
-<p>여전히 잘 사용해 주시는 분들께 감사 인사를 드리고 싶어요! 꾸준히 이용해 주셔서 감사합니다!! 🙇‍♂️ 사용하며 느낀 개선점과 아이디어는 언제든 환영합니다! <b>'의견 보내기'</b>를 통해 이야기를 나눠 주세요.</p>
 <h2 class="help-toc-title">1.4.1 (2026-12-10)</h2>
 <ul><li>0마리인데 수집함만 남은 칩은 <b>×</b> 버튼으로 바로 해제할 수 있습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.4.0 (2026-12-10)</h2>
@@ -926,6 +922,7 @@
 <p><b>일반 피크민</b>은 어떤 데코를 입을지 정해졌지만 아직 데코를 입지 않은 피크민입니다. <b>위치별</b> 탭의 일반 데코에서 관리합니다. (희귀 데코, 스페셜 데코, 🎫 표시 데코는 제외됩니다.)</p>
 <h3>마릿수 입력하기</h3>
 <ol><li>데코 이름 옆의 <b>🥚</b> 버튼을 누릅니다. 카드와 같은 배치로 알이 그려진 칩이 나타납니다.</li><li>칩을 누르면 1마리씩 늘고, <b>−</b>를 누르면 줄어듭니다. 길게 누르면 숫자로 입력할 수 있습니다.</li><li>누를 때마다 바로 저장됩니다. 다 입력했으면 <b>닫기</b>를 누릅니다.</li></ol>
+<p>색상 버튼이나 검색으로 색을 좁힌 상태에서는 보이는 색의 칩만 나타납니다. 다른 색은 필터를 풀고 입력해 주세요.</p>
 <figure class="help-fig"><img src="assets/help/wait.webp" alt="일반 피크민 입력 창. 빨간 번호는 위 단계 2, 3입니다." loading="lazy" decoding="async" width="300" height="212"><figcaption>일반 피크민 입력 창. 빨간 번호는 위 단계 2, 3입니다.</figcaption></figure>
 <h3>칩에 표시되는 숫자</h3>
 <p>칩의 <code>3/2</code>는 <b>데코 3마리 / 일반 피크민 2마리</b>를 뜻합니다. 색상 하나가 여러 칸으로 나뉜 데코는 칸마다 따로 셉니다.</p>
@@ -944,7 +941,7 @@
 <div class="note">두 분류의 색과 날짜 순서가 우연히 이어지면 경계가 보이지 않을 수 있습니다.</div>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="4">데코 피크민 기록하기</a><a href="#" data-goto="6">클리어 예정 카테고리</a><a href="#" data-goto="8">검색어</a></nav>
 <h2 id="help-6">6. 완료 표시 확인하기</h2>
-<table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td>✅</td><td>카테고리의 모든 종류를 수집함</td></tr><tr><td>🏅</td><td>카테고리의 모든 종류를 5마리 이상 보유함</td></tr><tr><td>완료까지 N종</td><td>수집을 시작한 <b>위치별</b> 카테고리에서 남은 종류가 3개 이하일 때 안내. 남은 데코가 칩으로 나옴. 희귀 해금 전에는 <b>해금까지 N종</b>으로 표시되며 일반 데코만 셈</td></tr><tr><td>🎁 Lv · P</td><td>카테고리 제목 옆의 희귀 레벨</td></tr><tr><td>🎁 숫자</td><td>희귀 데코 카드 오른쪽 위의 <b>열지 않은 희귀 선물상자</b> 수</td></tr><tr><td>🎫</td><td>모으지 않아도 카테고리 완료로 인정되는 데코</td></tr></tbody></table>
+<table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td>✅</td><td>카테고리의 모든 종류를 수집함</td></tr><tr><td>🏅</td><td>카테고리의 모든 종류를 5마리 이상 보유함</td></tr><tr><td>완료까지 N종</td><td>수집을 시작한 <b>위치별</b> 카테고리에서 남은 종류가 3개 이하일 때 안내. 남은 데코가 칩으로 나옴. 희귀 해금 전에는 <b>해금까지 N종</b>으로 표시되며 일반 데코만 셈</td></tr><tr><td>🎁 Lv · P</td><td>카테고리 제목 옆의 희귀 레벨</td></tr><tr><td>🎁 상자 N</td><td>카테고리 제목 아래 줄(총 N마리 …) 끝의 <b>열지 않은 희귀 선물상자</b> 수</td></tr><tr><td>🎫</td><td>모으지 않아도 카테고리 완료로 인정되는 데코</td></tr></tbody></table>
 <div class="note">칩 하나가 데코 하나이고, 칩 안의 색 점이 아직 모으지 못한 색입니다. 같은 색이 여러 칸 남았으면 점 옆에 <code>×2</code>처럼 표시되고, 데코가 4개를 넘으면 나머지는 <code>+N</code>으로 줄여 보여 줍니다. 칩을 누르면 카테고리가 펼쳐지고 그 데코로 이동합니다.</div>
 <figure class="help-fig"><img src="assets/help/almost.webp" alt="빨간 테두리 안이 완료까지 남은 데코 칩입니다." loading="lazy" decoding="async" width="382" height="141"><figcaption>빨간 테두리 안이 완료까지 남은 데코 칩입니다.</figcaption></figure>
 <h3>클리어 예정 카테고리</h3>
@@ -969,8 +966,8 @@
 <h3>희귀 데코 기록하기</h3>
 <ul><li>희귀 칩을 누르면 <b>같은 이름의 일반 데코가 1마리 줄어듭니다.</b> (일반 데코가 희귀 데코로 바뀐 것으로 처리합니다. <a href="#" data-goto="2">초기 설정</a> 중에는 줄지 않습니다.)</li></ul>
 <h3>희귀 선물상자</h3>
-<p>희귀 레벨이 1 오를 때마다 희귀 선물상자가 1개씩 누적된다고 보고, 열지 않은 상자 수를 희귀 데코 카드 오른쪽 위에 <code>🎁 숫자</code> 칩으로 보여 줍니다. 상자가 없으면 칩은 나타나지 않습니다.</p>
-<figure class="help-fig"><img src="assets/help/rare.webp" alt="빨간 테두리: 열지 않은 희귀 선물상자 수" loading="lazy" decoding="async" width="380" height="236"><figcaption>빨간 테두리: 열지 않은 희귀 선물상자 수</figcaption></figure>
+<p>희귀 레벨이 1 오를 때마다 희귀 선물상자가 1개씩 누적된다고 보고, 열지 않은 상자 수를 카테고리 제목 아래 줄 끝에 <code>🎁 상자 N</code>으로 보여 줍니다. 상자는 카테고리에 하나씩 쌓이므로 희귀 데코 카드마다 따로 표시하지 않습니다. 상자가 없으면 나타나지 않습니다.</p>
+<figure class="help-fig"><img src="assets/help/rare.webp" alt="빨간 테두리: 열지 않은 희귀 선물상자 수" loading="lazy" decoding="async" width="380" height="234"><figcaption>빨간 테두리: 열지 않은 희귀 선물상자 수</figcaption></figure>
 <ul><li>희귀 칩을 누르면 상자를 하나 연 것으로 처리해 숫자가 1 줄어듭니다.</li><li>희귀 데코를 <b>−</b> 로 돌려보내도 이미 연 상자는 되살아나지 않습니다.</li><li>열지 않은 상자가 없으면 희귀 데코를 입력할 수 없고 안내 창이 뜹니다. 칩을 길게 눌러 마릿수를 고칠 때도 상자 수보다 많이 늘릴 수 없습니다. 게임에서 희귀 레벨이 이미 올랐다면 레벨 표시를 눌러 먼저 <a href="#" data-goto="7">레벨을 맞춰</a> 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적을 때는 <b>초기 설정</b>에서 입력해 주세요.</li><li>상자 수는 <b>누적 상자 − 열어 본 상자</b>로 자동 계산합니다. 지금 가진 희귀 데코 마릿수는 모두 연 상자로 칩니다.</li><li>희귀 데코를 버린 적이 있는 등의 이유로 상자 수가 게임과 다르면, <a href="#" data-goto="2">초기 설정</a>에서 🔓 카테고리의 <b>🎁 선물상자</b> 칸에 열지 않은 상자 수를 입력하거나 <b>−</b> / <b>+</b> 버튼으로 맞춰 주세요. 칸 옆에 <b>누적 상자 · 보유 희귀 · 최대 N개</b>가 표시되며, 최대 개수보다 많이 입력할 수 없습니다. 누적 상자만큼 희귀 데코를 이미 가지고 있으면 입력할 수 없습니다.</li></ul>
 <figure class="help-fig"><img src="assets/help/setup-box.webp" alt="초기 설정의 🎁 선물상자 칸(빨간 테두리)" loading="lazy" decoding="async" width="382" height="207"><figcaption>초기 설정의 <b>🎁 선물상자</b> 칸(빨간 테두리)</figcaption></figure>
 <h3>희귀 레벨과 포인트</h3>
@@ -1615,9 +1612,12 @@
       return '<div class="headcount-line">총 <span class="hc-deco">' + t.deco + '</span>마리</div>';
     }
     var mode = searchQuery && searchQuery.displayMode;
-    if(mode === 'deco') return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-deco">데코 ' + t.deco + '</span></div>';
-    if(mode === 'wait') return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-wait">일반 ' + t.wait + '</span></div>';
-    return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-deco">데코 ' + t.deco + '</span> · <span class="hc-wait">일반 ' + t.wait + '</span></div>';
+    // 희귀 선물상자는 카테고리에 하나씩 쌓이므로 희귀 카드마다 붙이지 않고 이 줄에만 보여 준다
+    var boxes = rareBoxesPending(group);
+    var box = boxes > 0 ? ' · <span class="hc-box" title="열지 않은 희귀 선물상자 ' + boxes + '개 · 희귀 칩을 +로 누르면 하나씩 줄어요">🎁 상자 ' + boxes + '</span>' : '';
+    if(mode === 'deco') return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-deco">데코 ' + t.deco + '</span>' + box + '</div>';
+    if(mode === 'wait') return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-wait">일반 ' + t.wait + '</span>' + box + '</div>';
+    return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-deco">데코 ' + t.deco + '</span> · <span class="hc-wait">일반 ' + t.wait + '</span>' + box + '</div>';
   }
   function totalPikminCount(){
     var decorated = 0, waiting = 0;
@@ -1665,8 +1665,11 @@
   // o: {title, combos, rowLayout, from, hint}
   function openEggModal(o, session){
     session = session || {borrowed:{}};
-    var combos = o.combos;
-    var layout = validRowLayout(o.rowLayout) || defaultRowLayout(combos.length);
+    // 색상 필터나 검색 색 조건이 걸려 있으면 카드와 같이 보이는 색만 보여 준다
+    var combos = o.combos.filter(function(cb){ return colorPassesFilters(cb.color); });
+    if(!combos.length) combos = o.combos;
+    var narrowed = combos.length < o.combos.length;
+    var layout = (narrowed ? null : validRowLayout(o.rowLayout)) || defaultRowLayout(combos.length);
     function comboOf(el){
       var chip = el.closest('.chip');
       return chip && combos.find(function(cb){ return cb.key === chip.getAttribute('data-key'); });
@@ -1685,7 +1688,8 @@
       });
     }
     openModal(o.title, '<div id="eggBox"></div><div class="waiting-hint" id="eggLeft"></div><div class="waiting-hint">' + o.hint +
-      '<br>누르면 1마리씩 늘고 −로 줄여요. 길게 누르면 숫자로 입력해요.</div>', {
+      '<br>누르면 1마리씩 늘고 −로 줄여요. 길게 누르면 숫자로 입력해요.' +
+      (narrowed ? '<br>필터 중이라 해당하는 색만 보여요.' : '') + '</div>', {
       okLabel: '닫기', onSubmit: function(){}, x: true,
       afterOpen: function(){
         document.getElementById('mCancel').style.display = 'none';
@@ -1915,16 +1919,6 @@
       '<br><br>게임에서 레벨이 이미 올랐다면 카테고리 제목 옆의 🎁 Lv 표시를 눌러 맞춰 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적는 거라면 "초기 설정"에서 입력해 주세요.</div>';
     openModal('희귀 선물상자가 ' + (left > 0 ? '부족해요' : '없어요'), body, {onSubmit: function(){}});
     document.getElementById('mCancel').style.display = 'none';
-  }
-  function rareBoxSlotHtml(group){
-    var n = rareBoxesPending(group);
-    var chip = n > 0 ? '<span class="rare-box" title="열지 않은 희귀 선물상자 ' + n + '개 · 희귀 칩을 +로 누르면 하나씩 줄어요">🎁 <b>' + n + '</b></span>' : '';
-    return '<span class="rare-box-slot">' + chip + '</span>';
-  }
-  function refreshRareBoxChips(group){
-    var el = document.querySelector('#main details.loc[data-group-id="' + group.id + '"]');
-    if(!el) return;
-    Array.prototype.forEach.call(el.querySelectorAll('.rare-box-slot'), function(slot){ slot.outerHTML = rareBoxSlotHtml(group); });
   }
   // 희귀 레벨은 "일반(비희귀) 데코 카테고리 완성" 후에만 해금된다 - 희귀 아이템
   // 자체는 이 판정에서 제외한다 (닭이 먼저냐 달걀이 먼저냐 문제 방지).
@@ -3527,8 +3521,6 @@
     var chipsHtml = layout ? chipRowsHtml(chips, layout) : chips.join('');
     var customBadge = item.colorTargets && !IS_USER ? '<span class="loc-badge" title="색상별 알 개수 지정됨">🎯</span>' : '';
     if(editMode && !isReleased(item)) customBadge += hiddenBadgeHtml(item);
-    var boxGroup = group || (item.isRare ? (findItemAndList(item.id) || {}).group : null);
-    var rareBoxSlot = item.isRare && kind === 'loc' && boxGroup ? rareBoxSlotHtml(boxGroup) : '';
     var optionalBadge = item.optional ? '<span class="loc-badge" title="획득 인정 안 함 - 없어도 카테고리 완료로 처리">🎫</span>' : '';
     var waitTotal = itemHasWait(item, kind) ? itemWaitTotal(item) : 0;
     var waitBtn = itemHasWait(item, kind) ? '<button class="waitItemBtn" data-item-id="' + item.id + '" title="일반 피크민">🥚' +
@@ -3543,7 +3535,7 @@
     return '<div class="item' + (complete?' complete':'') + (allMet?' goalmet':'') + (item.isRare?' rare-item':'') + '" data-item-id="' + item.id + '" data-search="' +
       esc(item.name.toLowerCase()) + '" data-complete="' + (complete?'1':'0') + '" data-colors="' +
       esc(item.colors.join(' ')) + '">' +
-      '<div class="item-head"><div class="item-name">' + esc(item.name) + customBadge + optionalBadge + '</div>' + rareBoxSlot + allPlusBtn + waitBtn + editBtns + '</div>' +
+      '<div class="item-head"><div class="item-name">' + esc(item.name) + customBadge + optionalBadge + '</div>' + allPlusBtn + waitBtn + editBtns + '</div>' +
       itemHeadcountHtml(item, kind) +
       '<div class="chips' + (layout?' rows':'') + '">' + chipsHtml + '</div></div>';
   }
@@ -4226,7 +4218,6 @@
       }
     }
     refreshChip(key);
-    if(item && found0.kind === 'loc' && groupHasRare(found0.group)) refreshRareBoxChips(found0.group);
     if(item){
       var combos = itemCombos(item);
       var owned=0, met=true;
@@ -5775,7 +5766,7 @@
       '데코를 입으면 칩을 눌러요. 데코는 1마리 늘고 일반은 1마리 줄어요.']},
     {title:'희귀 데코와 선물상자', img:'rare', lines:[
       '일반 데코를 모든 색까지 모으면 희귀 데코가 열려요.',
-      '<b>🎁 숫자</b>는 안 연 상자예요. 희귀를 입력하면 상자 1개와 같은 이름의 일반 데코 1마리가 줄어요.',
+      '카테고리 제목 아래의 <b>🎁 상자 N</b>은 안 연 상자예요. 희귀를 입력하면 상자 1개와 같은 이름의 일반 데코 1마리가 줄어요.',
       '레벨이 게임과 다르면 <b>🎁 Lv</b> 표시를 눌러 맞춰요.']},
     {title:'이미 모은 게 있다면', img:'guide-setup', lines:[
       '<b>설정(⚙) → 초기 설정 시작</b>에서 가진 피크민을 입력해요.',
@@ -5844,7 +5835,7 @@
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
   // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 못 본 앞선 안내는 함께 보여 준다.
   // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
-  var NOTICE_PATCHES = ['1.4.1', '1.4.2'];
+  var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3'];
   function showUpdateNotice(returning, after){
     var log = document.getElementById('changelog-content').content;
     var heads = Array.prototype.slice.call(log.querySelectorAll('h2'));

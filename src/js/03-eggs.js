@@ -44,9 +44,12 @@
       return '<div class="headcount-line">총 <span class="hc-deco">' + t.deco + '</span>마리</div>';
     }
     var mode = searchQuery && searchQuery.displayMode;
-    if(mode === 'deco') return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-deco">데코 ' + t.deco + '</span></div>';
-    if(mode === 'wait') return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-wait">일반 ' + t.wait + '</span></div>';
-    return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-deco">데코 ' + t.deco + '</span> · <span class="hc-wait">일반 ' + t.wait + '</span></div>';
+    // 희귀 선물상자는 카테고리에 하나씩 쌓이므로 희귀 카드마다 붙이지 않고 이 줄에만 보여 준다
+    var boxes = rareBoxesPending(group);
+    var box = boxes > 0 ? ' · <span class="hc-box" title="열지 않은 희귀 선물상자 ' + boxes + '개 · 희귀 칩을 +로 누르면 하나씩 줄어요">🎁 상자 ' + boxes + '</span>' : '';
+    if(mode === 'deco') return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-deco">데코 ' + t.deco + '</span>' + box + '</div>';
+    if(mode === 'wait') return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-wait">일반 ' + t.wait + '</span>' + box + '</div>';
+    return '<div class="headcount-line">총 ' + t.total + '마리 <span class="hc-deco">데코 ' + t.deco + '</span> · <span class="hc-wait">일반 ' + t.wait + '</span>' + box + '</div>';
   }
   function totalPikminCount(){
     var decorated = 0, waiting = 0;
@@ -94,8 +97,11 @@
   // o: {title, combos, rowLayout, from, hint}
   function openEggModal(o, session){
     session = session || {borrowed:{}};
-    var combos = o.combos;
-    var layout = validRowLayout(o.rowLayout) || defaultRowLayout(combos.length);
+    // 색상 필터나 검색 색 조건이 걸려 있으면 카드와 같이 보이는 색만 보여 준다
+    var combos = o.combos.filter(function(cb){ return colorPassesFilters(cb.color); });
+    if(!combos.length) combos = o.combos;
+    var narrowed = combos.length < o.combos.length;
+    var layout = (narrowed ? null : validRowLayout(o.rowLayout)) || defaultRowLayout(combos.length);
     function comboOf(el){
       var chip = el.closest('.chip');
       return chip && combos.find(function(cb){ return cb.key === chip.getAttribute('data-key'); });
@@ -114,7 +120,8 @@
       });
     }
     openModal(o.title, '<div id="eggBox"></div><div class="waiting-hint" id="eggLeft"></div><div class="waiting-hint">' + o.hint +
-      '<br>누르면 1마리씩 늘고 −로 줄여요. 길게 누르면 숫자로 입력해요.</div>', {
+      '<br>누르면 1마리씩 늘고 −로 줄여요. 길게 누르면 숫자로 입력해요.' +
+      (narrowed ? '<br>필터 중이라 해당하는 색만 보여요.' : '') + '</div>', {
       okLabel: '닫기', onSubmit: function(){}, x: true,
       afterOpen: function(){
         document.getElementById('mCancel').style.display = 'none';
@@ -344,16 +351,6 @@
       '<br><br>게임에서 레벨이 이미 올랐다면 카테고리 제목 옆의 🎁 Lv 표시를 눌러 맞춰 주세요. 이미 가지고 있던 희귀 데코를 옮겨 적는 거라면 "초기 설정"에서 입력해 주세요.</div>';
     openModal('희귀 선물상자가 ' + (left > 0 ? '부족해요' : '없어요'), body, {onSubmit: function(){}});
     document.getElementById('mCancel').style.display = 'none';
-  }
-  function rareBoxSlotHtml(group){
-    var n = rareBoxesPending(group);
-    var chip = n > 0 ? '<span class="rare-box" title="열지 않은 희귀 선물상자 ' + n + '개 · 희귀 칩을 +로 누르면 하나씩 줄어요">🎁 <b>' + n + '</b></span>' : '';
-    return '<span class="rare-box-slot">' + chip + '</span>';
-  }
-  function refreshRareBoxChips(group){
-    var el = document.querySelector('#main details.loc[data-group-id="' + group.id + '"]');
-    if(!el) return;
-    Array.prototype.forEach.call(el.querySelectorAll('.rare-box-slot'), function(slot){ slot.outerHTML = rareBoxSlotHtml(group); });
   }
   // 희귀 레벨은 "일반(비희귀) 데코 카테고리 완성" 후에만 해금된다 - 희귀 아이템
   // 자체는 이 판정에서 제외한다 (닭이 먼저냐 달걀이 먼저냐 문제 방지).

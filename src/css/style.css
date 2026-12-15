@@ -505,13 +505,7 @@
     background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:700;-moz-appearance:textfield;appearance:textfield;}
   .rareBoxInput::-webkit-inner-spin-button, .rareBoxInput::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
   .rareBoxInput:disabled{opacity:.5;}
-  /* 희귀 선물상자: 희귀 데코 카드 오른쪽 위에 🎁 개수 칩. 열지 않은 상자가 없으면 칩이 없다 */
-  .rare-box-slot{display:contents;}
-  .rare-box-slot:empty{display:none;}
-  .rare-box{flex:none;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:12px;
-    border:1px solid color-mix(in srgb, var(--pin) 55%, var(--border));background:color-mix(in srgb, var(--pin) 14%, var(--bg-elev));
-    color:var(--text);line-height:1.3;}
-  .rare-box b{font-weight:800;}
+  /* 희귀 선물상자: 카테고리 요약 줄(총 N마리 …) 끝에 한 번만. 열지 않은 상자가 없으면 없다 */
   .rareUnlockBtn,.rareCancelBtn{border:1px solid color-mix(in srgb, var(--pin) 55%, var(--border));border-radius:8px;padding:5px 10px;
     background:color-mix(in srgb, var(--pin) 12%, var(--bg-elev));color:color-mix(in srgb, var(--pin) 70%, var(--text));
     font-size:11.5px;font-weight:700;}
@@ -699,6 +693,7 @@
   summary .headcount-line{margin-top:2px;font-size:11px;}
   .hc-deco{color:var(--accent);font-weight:600;}
   .hc-wait{color:color-mix(in srgb, var(--met) 80%, var(--text-dim));font-weight:600;}
+  .hc-box{color:color-mix(in srgb, var(--pin) 80%, var(--text));font-weight:700;}
   /* 칩을 길게 누르면 창이 손가락 밑에 뜨는데, iPhone이 그 글자를 선택해버리지 않게
      칩과 창에서는 글자 선택/말풍선 메뉴를 끈다(입력칸은 그대로) */
   .chip, .chip *, .overlay, .overlay *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}

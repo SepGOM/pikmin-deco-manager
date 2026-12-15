@@ -478,8 +478,6 @@
     var chipsHtml = layout ? chipRowsHtml(chips, layout) : chips.join('');
     var customBadge = item.colorTargets && !IS_USER ? '<span class="loc-badge" title="색상별 알 개수 지정됨">🎯</span>' : '';
     if(editMode && !isReleased(item)) customBadge += hiddenBadgeHtml(item);
-    var boxGroup = group || (item.isRare ? (findItemAndList(item.id) || {}).group : null);
-    var rareBoxSlot = item.isRare && kind === 'loc' && boxGroup ? rareBoxSlotHtml(boxGroup) : '';
     var optionalBadge = item.optional ? '<span class="loc-badge" title="획득 인정 안 함 - 없어도 카테고리 완료로 처리">🎫</span>' : '';
     var waitTotal = itemHasWait(item, kind) ? itemWaitTotal(item) : 0;
     var waitBtn = itemHasWait(item, kind) ? '<button class="waitItemBtn" data-item-id="' + item.id + '" title="일반 피크민">🥚' +
@@ -494,7 +492,7 @@
     return '<div class="item' + (complete?' complete':'') + (allMet?' goalmet':'') + (item.isRare?' rare-item':'') + '" data-item-id="' + item.id + '" data-search="' +
       esc(item.name.toLowerCase()) + '" data-complete="' + (complete?'1':'0') + '" data-colors="' +
       esc(item.colors.join(' ')) + '">' +
-      '<div class="item-head"><div class="item-name">' + esc(item.name) + customBadge + optionalBadge + '</div>' + rareBoxSlot + allPlusBtn + waitBtn + editBtns + '</div>' +
+      '<div class="item-head"><div class="item-name">' + esc(item.name) + customBadge + optionalBadge + '</div>' + allPlusBtn + waitBtn + editBtns + '</div>' +
       itemHeadcountHtml(item, kind) +
       '<div class="chips' + (layout?' rows':'') + '">' + chipsHtml + '</div></div>';
   }

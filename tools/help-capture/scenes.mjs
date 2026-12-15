@@ -171,7 +171,7 @@ export const shots = [
   // 7. 희귀 선물상자: 상자 칩에 테두리
   { name: 'rare', height: 1400, setup: M + ONLY(['1']) + OPEN('1') + `(() => {
     const c = ${card('1')};
-    __mark(c.querySelector('.rare-box'), null, {pad:2, radius:14});
+    __mark(c.querySelector('summary .hc-box'), null, {pad:2, radius:8});
     return __rect([c.querySelector('summary'), c.querySelector('.item')], 8); })()` },
   // 2. 희귀 해금 표시하기: 단계 3(이미 해금했어요)
   { name: 'setup', height: 1400, setup: M + SETUP_ONLY_LOCK + ONLY(['2']) + later(500, `
