@@ -3,8 +3,32 @@
   // 우선순위는 일반적인 불리언 표기와 같이 NOT > AND > OR - 괄호로 얼마든지 뒤집을 수 있다.
   // 키워드: 카테고리명/데코명은 부분일치, 색상 이름은 카탈로그 색상과 완전일치일 때만
   // 색상으로 인식, "데코"/"일반"(예전 이름 "대기")은 예약어로 각각 데코·일반 피크민 유무를 뜻한다.
+  // 검색 대상 이름: 위치·스페셜의 카테고리 이름과 데코 이름
+  function searchNames(){
+    var names = [];
+    CATALOG.locations.concat(CATALOG.specialGroups).forEach(function(g){
+      names.push(g.name);
+      g.items.forEach(function(it){ names.push(it.name); });
+    });
+    return names;
+  }
+  // "셰프 모자(희귀)", "대학 & 전문대학"처럼 연산자 글자가 든 이름
+  function operatorNames(){
+    return searchNames().filter(function(n){ return /[&;!()]/.test(n); });
+  }
+  // str의 i 자리에서 그런 이름이 통째로 시작하면 끝 위치를, 아니면 0을 돌려준다
+  function operatorNameEnd(str, i, names){
+    var lead = str.slice(i).match(/^\s*=?\s*/)[0].length, start = i + lead, best = 0;
+    var body = str.slice(start).toLowerCase();
+    names.forEach(function(n){
+      var end = start + n.length;
+      if(end > best && body.indexOf(n.toLowerCase()) === 0 && /^\s*([&;!()]|$)/.test(str.slice(end))) best = end;
+    });
+    return best;
+  }
   function tokenizeQuery(str){
     var tokens = [];
+    var names = operatorNames();
     var i = 0;
     while(i < str.length){
       var c = str[i];
@@ -12,8 +36,8 @@
         tokens.push({type:c});
         i++;
       } else {
-        var j = i;
-        while(j < str.length && '&;!()'.indexOf(str[j]) === -1) j++;
+        var j = operatorNameEnd(str, i, names);
+        if(!j){ j = i; while(j < str.length && '&;!()'.indexOf(str[j]) === -1) j++; }
         var raw = str.slice(i,j).trim();
         if(raw) tokens.push({type:'TERM', value:raw});
         i = j;
@@ -101,6 +125,8 @@
     if(v === '데코') return itemDecoTotalForKeyword(item) > 0;
     if(v === '대기') return itemWaitTotalForKeyword(item) > 0 || itemMayBeUnsure(item, group);
     if(v === '동굴') return CAVE_PLACES.indexOf(group.name) !== -1;
+    // "희귀"는 이름에 (희귀)가 붙은 데코가 아니라, 희귀를 해금한 카테고리 전체를 가리킨다
+    if(v === '희귀') return groupHasRare(group) && isRareUnlocked(group);
     if(isColorTermValue(v)){
       return item.colors.indexOf(v) !== -1;
     }
@@ -617,12 +643,197 @@
       window.scrollTo(0, 0);
     });
   });
-  document.getElementById('search').addEventListener('input', function(){
+  // ---------- 검색 도우미: 최근·추천 검색어와 자동완성 ----------
+  // 빈 검색창: 최근 검색(직접 입력을 마쳤거나 고른 것 3개)과 추천 검색어.
+  // 글자를 치면: 마지막 검색어(연산자 뒤)에 맞는 키워드·색상·카테고리·데코를 세부 내용과 함께 보여 준다.
+  // 연산자(& ; ! ()로 끝나면: 이어서 붙일 검색어를 보여 준다.
+  var RECENT_KEY = 'pikminDecoRecentSearch_v1' + KEY_SUFFIX;
+  var RECENT_MAX = 3, SUGGEST_MAX = 30;
+  var searchInput = document.getElementById('search');
+  var searchPop = document.getElementById('searchPop');
+  var typedTerm = ''; // 지우기 버튼(×)으로 비워도 방금 검색한 말을 남기려고 기억해 둔다
+  var activeRow = -1; // 방향키로 고른 자동완성 줄
+  function recentSearches(){
+    try {
+      var list = JSON.parse(localStorage.getItem(RECENT_KEY));
+      return Array.isArray(list) ? list.slice(0, RECENT_MAX) : [];
+    } catch(e){ return []; }
+  }
+  function addRecentSearch(term){
+    term = term.trim();
+    if(!term) return;
+    var list = [term].concat(recentSearches().filter(function(t){ return t !== term; })).slice(0, RECENT_MAX);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch(e){}
+  }
+
+  // 검색 데이터: 지금 탭에서 결과가 나오는 값만 모은다. 순서는 키워드 → 색상 → 카테고리 → 데코(도감 순서)
+  function searchGroups(){
+    var list = curTab === 'special' ? CATALOG.specialGroups : curTab === 'loc' ? CATALOG.locations
+      : CATALOG.locations.concat(CATALOG.specialGroups);
+    return list.filter(isReleased);
+  }
+  function searchKeywords(){
+    var list = [{name:'데코', info:'데코 피크민을 보유한 곳'}];
+    if(curTab === 'special') return list; // 스페셜에는 일반 피크민·희귀·동굴이 없다
+    list.push({name:'일반', info:'일반 피크민이 있는 곳'});
+    if(CATALOG.locations.some(function(g){ return isReleased(g) && groupHasRare(g) && isRareUnlocked(g); }))
+      list.push({name:'희귀', info:'희귀를 해금한 카테고리'});
+    list.push({name:'동굴', info:CAVE_PLACES.join(' · ')});
+    return list;
+  }
+  // 이름이 다른 이름에도 들어 있으면(레스토랑 → 카레 레스토랑) 완전일치로 검색한다
+  function exactTerm(name, names){
+    return (names.some(function(n){ return n !== name && n.indexOf(name) !== -1; }) ? '=' : '') + name;
+  }
+  function searchIndex(){
+    var names = searchNames(), colors = colorTotals(), categories = [], items = [];
+    searchGroups().forEach(function(g){
+      var st = groupStatus(g), special = CATALOG.specialGroups.indexOf(g) !== -1;
+      categories.push({name:g.name, term:exactTerm(g.name, names),
+        info:(special ? '스페셜' : '카테고리') + ' · ' + st.owned + '/' + st.total});
+      obtainableItems(g).forEach(function(it){
+        if(it.name === g.name) return;
+        var combos = itemCombos(it);
+        items.push({name:it.name, term:exactTerm(it.name, names), path:g.name,
+          info:combos.filter(function(cb){ return isCollected(cb.key); }).length + '/' + combos.length});
+      });
+    });
+    return searchKeywords().map(function(k){ return {name:k.name, term:k.name, info:k.info}; })
+      .concat(CATALOG.colors.map(function(c){
+        var t = colors[c.key];
+        return {name:c.key, term:c.key, hex:c.hex, info:'색상 · ' + t.met + '/' + t.total};
+      }), categories, items);
+  }
+  // 입력값을 마지막 검색어와 그 앞부분으로 나눈다
+  function splitLastTerm(value){
+    var starts = [0], i;
+    for(i = 0; i < value.length; i++) if('&;!()'.indexOf(value[i]) !== -1) starts.push(i + 1);
+    function body(from){ return value.slice(from).replace(/^\s*=?\s*/, ''); }
+    var names = operatorNames();
+    for(i = 0; i < starts.length; i++){
+      var rest = body(starts[i]);
+      if(!/[&;!()]/.test(rest)) continue;
+      var low = rest.toLowerCase();
+      if(names.some(function(n){ return n.toLowerCase().indexOf(low) === 0; })) return {head:value.slice(0, starts[i]), term:rest};
+    }
+    var last = starts[starts.length - 1];
+    return {head:value.slice(0, last), term:body(last).trim()};
+  }
+
+  function suggestedSearches(){
+    var list = searchKeywords().map(function(k){ return {label:k.name, term:k.name}; });
+    if(curTab === 'special') return list;
+    var names = searchNames();
+    return list.concat(almostCategories().slice(0, 2).map(function(a){
+      return {label:a.group.name, term:exactTerm(a.group.name, names)};
+    }));
+  }
+  function searchPopSection(title, chips){
+    if(!chips.length) return '';
+    return '<div class="sp-sec"><span class="sp-title">' + title + '</span><div class="sp-chips">' + chips.map(function(x){
+      return '<button type="button" class="sp-chip sp-pick" data-value="' + esc(x.value || x.term) + '">' +
+        (x.hex ? '<i class="sp-dot" style="background:' + x.hex + '"></i>' : '') + esc(x.label) + '</button>';
+    }).join('') + '</div></div>';
+  }
+  function markMatch(name, q){
+    var at = name.toLowerCase().indexOf(q.toLowerCase());
+    if(at === -1) return esc(name);
+    return esc(name.slice(0, at)) + '<mark>' + esc(name.slice(at, at + q.length)) + '</mark>' + esc(name.slice(at + q.length));
+  }
+  function searchRows(head, q){
+    var low = q.toLowerCase();
+    var found = searchIndex().filter(function(e){ return e.name.toLowerCase().indexOf(low) !== -1; });
+    // 이름이 완전히 같은 것을 맨 위에, 나머지는 데이터 순서 그대로
+    var exact = found.filter(function(e){ return e.name.toLowerCase() === low; });
+    var partial = found.filter(function(e){ return e.name.toLowerCase() !== low; });
+    return exact.concat(partial).slice(0, SUGGEST_MAX).map(function(e){
+      return '<button type="button" class="sp-row sp-pick" data-value="' + esc(head + e.term) + '">' +
+        (e.hex ? '<i class="sp-dot" style="background:' + e.hex + '"></i>' : '') +
+        '<span class="sp-name">' + markMatch(e.name, q) + '</span>' +
+        '<span class="sp-info">' + (e.path ? esc(e.path) + ' &gt; ' + markMatch(e.name, q) + ' · ' : '') + esc(e.info) + '</span></button>';
+    }).join('');
+  }
+  function searchPopHtml(value){
+    if(!value.trim()){
+      return searchPopSection('최근 검색', recentSearches().map(function(t){ return {label:t, term:t}; })) +
+        searchPopSection('추천 검색어', suggestedSearches());
+    }
+    var last = splitLastTerm(value);
+    if(last.term) return searchRows(last.head, last.term);
+    if(!/[&;!(]\s*=?\s*$/.test(value)) return '';
+    var colors = CATALOG.colors.map(function(c){ return {label:c.key, term:c.key, hex:c.hex}; });
+    return searchPopSection('이어서 검색', suggestedSearches().concat(colors).map(function(x){
+      return {label:x.label, hex:x.hex, value:last.head + x.term};
+    }));
+  }
+  // 검색창 아래, 화면 키보드와 하단 버튼에 가리지 않는 높이까지
+  function placeSearchPop(){
+    var bar = document.getElementById('toolbarRow').getBoundingClientRect();
+    var box = searchInput.getBoundingClientRect(), head = searchPop.parentNode.getBoundingClientRect();
+    var view = window.visualViewport;
+    var bottom = view ? view.offsetTop + view.height : window.innerHeight;
+    var footer = document.querySelector('footer.bar');
+    if(footer && footer.offsetHeight) bottom = Math.min(bottom, footer.getBoundingClientRect().top);
+    searchPop.style.top = (box.bottom - head.top + 4) + 'px';
+    searchPop.style.left = (bar.left - head.left) + 'px';
+    searchPop.style.width = Math.min(bar.width, 520) + 'px';
+    searchPop.style.maxHeight = Math.max(150, bottom - box.bottom - 12) + 'px';
+  }
+  function showSearchPop(){
+    var html = searchPopHtml(searchInput.value);
+    activeRow = -1;
+    searchPop.innerHTML = html;
+    searchPop.hidden = !html;
+    searchPop.scrollTop = 0;
+    if(html) placeSearchPop();
+  }
+  function hideSearchPop(){ searchPop.hidden = true; activeRow = -1; }
+  function applySearchTerm(value){
     // 대소문자는 매칭 시 내부에서 처리하고, 연산자(&;!()=)는 원문 그대로 유지해야
     // 하니 여기서는 앞뒤 공백만 정리한다.
-    searchTerm = this.value.trim();
+    searchTerm = value.trim();
     pendingFreshOpen = true;
     applyFilters();
+  }
+  function pickSearch(value){
+    searchInput.value = value;
+    typedTerm = value;
+    addRecentSearch(value);
+    applySearchTerm(value);
+    hideSearchPop();
+    searchInput.blur();
+  }
+  searchInput.addEventListener('input', function(e){
+    var value = this.value.trim();
+    if(!value && typedTerm.length > 1 && !/^delete/.test(e.inputType || '')) addRecentSearch(typedTerm);
+    typedTerm = value;
+    applySearchTerm(value);
+    showSearchPop();
+  });
+  searchInput.addEventListener('change', function(){ addRecentSearch(this.value); });
+  searchInput.addEventListener('focus', showSearchPop);
+  searchInput.addEventListener('click', function(){ if(searchPop.hidden) showSearchPop(); });
+  searchInput.addEventListener('blur', hideSearchPop);
+  // PC: 방향키로 자동완성 줄을 고르고 Enter로 검색한다
+  searchInput.addEventListener('keydown', function(e){
+    var rows = searchPop.hidden ? [] : searchPop.querySelectorAll('.sp-row');
+    if(!rows.length || e.isComposing) return;
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      activeRow = e.key === 'ArrowDown' ? (activeRow + 1) % rows.length : (activeRow <= 0 ? rows.length : activeRow) - 1;
+      Array.prototype.forEach.call(rows, function(r, i){ r.classList.toggle('on', i === activeRow); });
+      rows[activeRow].scrollIntoView({block:'nearest'});
+    } else if(e.key === 'Enter' && activeRow >= 0){
+      e.preventDefault(); e.stopPropagation();
+      pickSearch(rows[activeRow].getAttribute('data-value'));
+    }
+  });
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', function(){ if(!searchPop.hidden) placeSearchPop(); });
+  // 목록을 누르는 동안 검색창의 포커스가 빠지면 누르기 전에 목록이 닫힌다
+  searchPop.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  searchPop.addEventListener('click', function(e){
+    var pick = e.target.closest('.sp-pick');
+    if(pick) pickSearch(pick.getAttribute('data-value'));
   });
   document.getElementById('filterBtn').addEventListener('click', function(){
     onlyIncomplete = !onlyIncomplete;
