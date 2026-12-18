@@ -375,6 +375,10 @@
     background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);}
   .searchPop[hidden]{display:none;}
   .searchPop:has(.sp-row){gap:0;padding-top:4px;padding-bottom:4px;}
+  .searchPop:has(.sp-ops){padding-top:0;}
+  .sp-ops{flex:none;position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 6px;
+    background:var(--bg-elev);border-bottom:1px solid var(--border);}
+  .sp-op b{color:var(--accent);}
   .sp-sec{display:flex;flex-direction:column;gap:6px;}
   .sp-title{font-size:11px;font-weight:700;color:var(--text-dim);}
   .sp-chips{display:flex;flex-wrap:wrap;gap:6px;}
@@ -851,6 +855,8 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.5.1 (2026-12-18)</h2>
+<ul><li>자동완성 목록 맨 위에 <b>기호 버튼</b>(<b>&amp; 그리고</b>, <b>; 또는</b>, <b>&amp;! 제외</b>)을 추가했습니다. 누르면 검색어 뒤에 바로 붙어 더 쉽게 검색할 수 있습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.5.0 (2026-12-18)</h2>
 <ul><li>검색창을 더욱 잘 활용하실 수 있도록 검색창에 <b>자동완성</b>을 추가했습니다. 입력하는 글자에 맞는 키워드, 색상, 카테고리, 데코를 골라 바로 검색할 수 있습니다.</li><li>빈 검색창을 누르면 <b>최근 검색</b>과 <b>추천 검색어</b>가 나타납니다.</li><li><b>'희귀'</b> 검색어 필터링 방식을 변경했습니다. <b>'희귀'</b>를 입력하면 희귀를 해금한 카테고리를 모아 볼 수 있습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.4.3 (2026-12-16)</h2>
@@ -1008,7 +1014,7 @@
 <p>비어 있는 검색창을 누르면 <b>최근 검색</b>(최대 3개)과 <b>추천 검색어</b>가 나타나고, 누르면 바로 검색합니다. 추천 검색어는 데코, 일반, 희귀, 동굴과 곧 클리어할 카테고리 2곳입니다. 희귀는 해금한 카테고리가 있을 때만 보이며, 스페셜 탭에서는 데코만 보입니다.</p>
 <p>글자를 입력하면 <b>자동완성</b> 목록이 나타납니다. 맞는 글자는 색으로 강조되고, 오른쪽에 내용이 함께 보입니다.</p>
 <table><thead><tr><th>종류</th><th>오른쪽에 보이는 내용</th></tr></thead><tbody><tr><td>키워드</td><td>키워드가 찾는 대상</td></tr><tr><td>색상</td><td>수집한 수 / 전체 수</td></tr><tr><td>카테고리</td><td>수집한 종류 / 전체 종류</td></tr><tr><td>데코</td><td>카테고리 &gt; 데코 이름, 수집한 색 / 전체 색</td></tr></tbody></table>
-<p><code>&amp;</code>, <code>;</code>, <code>!</code>, <code>(</code> 를 입력하면 이어서 붙일 검색어가 나타납니다. 목록은 누르거나, PC에서는 방향키로 고른 뒤 Enter를 누릅니다.</p>
+<p>검색어를 입력하면 목록 맨 위에 <b>&amp; 그리고 / ; 또는 / &amp;! 제외</b> 기호 버튼이 함께 나타납니다. 누르면 기호가 입력창 끝에 붙고, 이어서 붙일 검색어가 나타납니다. <code>&amp;</code>, <code>;</code>, <code>!</code>, <code>(</code> 를 직접 입력해도 같습니다. 목록은 누르거나, PC에서는 방향키로 고른 뒤 Enter를 누릅니다.</p>
 <p>게임 안에서 피크민을 찾는 검색어는 <a href="#" data-goto="14">블룸 내 피크민 검색 필터링 모음</a>에 정리되어 있습니다.</p>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="3">화면 구성</a><a href="#" data-goto="5">일반 피크민 관리하기</a><a href="#" data-goto="9">스페셜 상단 고정</a><a href="#" data-goto="14">블룸 내 피크민 검색 필터링 모음</a></nav>
 <h2 id="help-9">9. 스페셜 상단 고정</h2>
@@ -4510,11 +4516,11 @@
     return list.filter(isReleased);
   }
   function searchKeywords(){
-    var list = [{name:'데코', info:'데코 피크민을 보유한 곳'}];
+    var list = [{name:'데코', info:'보유한 데코 피크민'}];
     if(curTab === 'special') return list; // 스페셜에는 일반 피크민·희귀·동굴이 없다
-    list.push({name:'일반', info:'일반 피크민이 있는 곳'});
+    list.push({name:'일반', info:'보유한 데코를 입지 않은 피크민'});
     if(CATALOG.locations.some(function(g){ return isReleased(g) && groupHasRare(g) && isRareUnlocked(g); }))
-      list.push({name:'희귀', info:'희귀를 해금한 카테고리'});
+      list.push({name:'희귀', info:'해금한 희귀 카테고리'});
     list.push({name:'동굴', info:CAVE_PLACES.join(' · ')});
     return list;
   }
@@ -4590,13 +4596,24 @@
         '<span class="sp-info">' + (e.path ? esc(e.path) + ' &gt; ' + markMatch(e.name, q) + ' · ' : '') + esc(e.info) + '</span></button>';
     }).join('');
   }
+  // 검색어를 다 쓴 뒤에 이어 붙일 기호. !는 검색어 앞에 붙는 기호라 &!(그리고 제외)로 붙인다
+  var SEARCH_OPS = [['&', '그리고', '모두 만족'], [';', '또는', '하나라도 만족'], ['&!', '제외', '뒤의 검색어를 뺌']];
+  function searchOpsHtml(){
+    return '<div class="sp-ops">' + SEARCH_OPS.map(function(o){
+      return '<button type="button" class="sp-chip sp-op" data-op="' + esc(o[0]) + '" title="' + esc(o[2]) + '"><b>' + esc(o[0]) + '</b> ' + o[1] + '</button>';
+    }).join('') + '</div>';
+  }
   function searchPopHtml(value){
     if(!value.trim()){
       return searchPopSection('최근 검색', recentSearches().map(function(t){ return {label:t, term:t}; })) +
         searchPopSection('추천 검색어', suggestedSearches());
     }
     var last = splitLastTerm(value);
-    if(last.term) return searchRows(last.head, last.term);
+    if(last.term){
+      var found = searchRows(last.head, last.term);
+      return found ? searchOpsHtml() + found : '';
+    }
+    if(/\)\s*$/.test(value)) return searchOpsHtml();
     if(!/[&;!(]\s*=?\s*$/.test(value)) return '';
     var colors = CATALOG.colors.map(function(c){ return {label:c.key, term:c.key, hex:c.hex}; });
     return searchPopSection('이어서 검색', suggestedSearches().concat(colors).map(function(x){
@@ -4669,6 +4686,16 @@
   // 목록을 누르는 동안 검색창의 포커스가 빠지면 누르기 전에 목록이 닫힌다
   searchPop.addEventListener('mousedown', function(e){ e.preventDefault(); });
   searchPop.addEventListener('click', function(e){
+    var op = e.target.closest('.sp-op');
+    if(op){
+      // 기호는 입력창을 닫지 않고 이어 쓰게 한다
+      var value = searchInput.value.replace(/\s+$/, '') + op.getAttribute('data-op');
+      searchInput.value = value;
+      typedTerm = value;
+      applySearchTerm(value);
+      showSearchPop();
+      return;
+    }
     var pick = e.target.closest('.sp-pick');
     if(pick) pickSearch(pick.getAttribute('data-value'));
   });
@@ -6071,7 +6098,7 @@
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
   // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 못 본 앞선 안내는 함께 보여 준다.
   // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
-  var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3'];
+  var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3', '1.5.1'];
   function showUpdateNotice(returning, after){
     var log = document.getElementById('changelog-content').content;
     var heads = Array.prototype.slice.call(log.querySelectorAll('h2'));

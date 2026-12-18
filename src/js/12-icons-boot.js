@@ -340,7 +340,7 @@
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
   // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 못 본 앞선 안내는 함께 보여 준다.
   // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
-  var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3'];
+  var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3', '1.5.1'];
   function showUpdateNotice(returning, after){
     var log = document.getElementById('changelog-content').content;
     var heads = Array.prototype.slice.call(log.querySelectorAll('h2'));

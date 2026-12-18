@@ -673,11 +673,11 @@
     return list.filter(isReleased);
   }
   function searchKeywords(){
-    var list = [{name:'데코', info:'데코 피크민을 보유한 곳'}];
+    var list = [{name:'데코', info:'보유한 데코 피크민'}];
     if(curTab === 'special') return list; // 스페셜에는 일반 피크민·희귀·동굴이 없다
-    list.push({name:'일반', info:'일반 피크민이 있는 곳'});
+    list.push({name:'일반', info:'보유한 데코를 입지 않은 피크민'});
     if(CATALOG.locations.some(function(g){ return isReleased(g) && groupHasRare(g) && isRareUnlocked(g); }))
-      list.push({name:'희귀', info:'희귀를 해금한 카테고리'});
+      list.push({name:'희귀', info:'해금한 희귀 카테고리'});
     list.push({name:'동굴', info:CAVE_PLACES.join(' · ')});
     return list;
   }
@@ -753,13 +753,24 @@
         '<span class="sp-info">' + (e.path ? esc(e.path) + ' &gt; ' + markMatch(e.name, q) + ' · ' : '') + esc(e.info) + '</span></button>';
     }).join('');
   }
+  // 검색어를 다 쓴 뒤에 이어 붙일 기호. !는 검색어 앞에 붙는 기호라 &!(그리고 제외)로 붙인다
+  var SEARCH_OPS = [['&', '그리고', '모두 만족'], [';', '또는', '하나라도 만족'], ['&!', '제외', '뒤의 검색어를 뺌']];
+  function searchOpsHtml(){
+    return '<div class="sp-ops">' + SEARCH_OPS.map(function(o){
+      return '<button type="button" class="sp-chip sp-op" data-op="' + esc(o[0]) + '" title="' + esc(o[2]) + '"><b>' + esc(o[0]) + '</b> ' + o[1] + '</button>';
+    }).join('') + '</div>';
+  }
   function searchPopHtml(value){
     if(!value.trim()){
       return searchPopSection('최근 검색', recentSearches().map(function(t){ return {label:t, term:t}; })) +
         searchPopSection('추천 검색어', suggestedSearches());
     }
     var last = splitLastTerm(value);
-    if(last.term) return searchRows(last.head, last.term);
+    if(last.term){
+      var found = searchRows(last.head, last.term);
+      return found ? searchOpsHtml() + found : '';
+    }
+    if(/\)\s*$/.test(value)) return searchOpsHtml();
     if(!/[&;!(]\s*=?\s*$/.test(value)) return '';
     var colors = CATALOG.colors.map(function(c){ return {label:c.key, term:c.key, hex:c.hex}; });
     return searchPopSection('이어서 검색', suggestedSearches().concat(colors).map(function(x){
@@ -832,6 +843,16 @@
   // 목록을 누르는 동안 검색창의 포커스가 빠지면 누르기 전에 목록이 닫힌다
   searchPop.addEventListener('mousedown', function(e){ e.preventDefault(); });
   searchPop.addEventListener('click', function(e){
+    var op = e.target.closest('.sp-op');
+    if(op){
+      // 기호는 입력창을 닫지 않고 이어 쓰게 한다
+      var value = searchInput.value.replace(/\s+$/, '') + op.getAttribute('data-op');
+      searchInput.value = value;
+      typedTerm = value;
+      applySearchTerm(value);
+      showSearchPop();
+      return;
+    }
     var pick = e.target.closest('.sp-pick');
     if(pick) pickSearch(pick.getAttribute('data-value'));
   });
