@@ -338,7 +338,7 @@
   // 업데이트 안내: 끝자리 업데이트(1.2.1 등)는 띄우지 않는다. 끝자리가 0인 가장 최근 기록에
   // 마무리 문구 말고도 알릴 내용이 있을 때(두 줄 이상) 처음 한 번만 띄우므로, 그 판을 못 본 사람은
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
-  // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 못 본 앞선 안내는 함께 보여 준다.
+  // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 못 본 앞선 안내는 판마다 제목을 붙여 함께 보여 준다.
   // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
   var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3', '1.5.1'];
   function showUpdateNotice(returning, after){
@@ -354,27 +354,46 @@
       if(seen === title.textContent) return false;
       localStorage.setItem(key, title.textContent);
     }catch(e){ return false; }
-    var list = title.nextElementSibling.cloneNode(true);
     var main = heads.find(isMain);
     var seenAt = heads.findIndex(function(h){ return h.textContent === seen; });
-    // 아직 못 본 앞선 안내(끝자리 0 판까지)를 함께 보여 준다. 겹치는 줄(마무리 문구)은 한 번만, 맨 아래에 남긴다
+    // 아직 못 본 안내(최신 판부터 끝자리 0 판까지)를 모은다. 오래된 판이 위, 최신 판이 아래
     var mainAt = main ? heads.indexOf(main) : -1;
+    var unseen = [title];
     for(var i = heads.indexOf(title) + 1; i <= mainAt; i++){
       var h = heads[i];
       if(!(isMain(h) || NOTICE_PATCHES.indexOf(h.textContent.split(' ')[0]) >= 0)) continue;
       if(seenAt >= 0 && i >= seenAt) continue;
-      Array.prototype.slice.call(h.nextElementSibling.children).forEach(function(li){
-        Array.prototype.slice.call(list.children).forEach(function(x){ if(x.textContent === li.textContent) list.removeChild(x); });
-        list.appendChild(li.cloneNode(true));
-      });
+      unseen.unshift(h);
     }
-    if(!returning || isNoticeOff() || list.children.length < 2) return false;
+    var CLOSING = '더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.';
+    var body, count;
+    if(unseen.length === 1){
+      var list = title.nextElementSibling;
+      count = list.children.length;
+      body = list.outerHTML;
+    }else{
+      // 여러 판이면 판마다 제목과 내용을 나누고, 마무리 문구는 맨 아래에 한 번만 둔다
+      var hasClosing = false;
+      body = ''; count = 0;
+      unseen.forEach(function(h){
+        var items = Array.prototype.slice.call(h.nextElementSibling.children).filter(function(li){
+          if(li.textContent.trim() === CLOSING){ hasClosing = true; return false; }
+          return true;
+        });
+        if(!items.length) return;
+        count += items.length;
+        body += '<h4 class="notice-ver">' + esc(h.textContent.split(' ')[0]) + ' 업데이트</h4><ul>' +
+          items.map(function(li){ return li.outerHTML; }).join('') + '</ul><hr class="notice-sep">';
+      });
+      if(hasClosing){ count++; body += '<ul><li>' + CLOSING + '</li></ul>'; }
+    }
+    if(!returning || isNoticeOff() || count < 2) return false;
     // 목록 아래에 이어지는 문단(감사 인사 등)도 함께 보여 준다
     var extra = '';
     for(var n = title.nextElementSibling.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling){
       if(n.tagName === 'P') extra += n.outerHTML;
     }
-    openModal('업데이트 안내', '<div class="help-body home-guide">' + list.outerHTML + extra + '</div>' + noticeOffHtml(), {
+    openModal('업데이트 안내', '<div class="help-body home-guide">' + body + extra + '</div>' + noticeOffHtml(), {
       note: '버전 ' + title.textContent.split(' ')[0],
       back: after,
       onSubmit: function(){},

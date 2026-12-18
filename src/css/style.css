@@ -731,5 +731,8 @@
   .modal .actions button.on{border-color:var(--accent);color:var(--accent);}
   .modal .actions #mMid{white-space:nowrap;} /* '아이폰/아이패드'가 좁은 폰에서 꺾이지 않게 */
   .modal .home-guide{flex:none;max-height:44vh;margin-top:10px;padding:0 2px;}
+  .home-guide .notice-ver{font-size:14px;margin:12px 0 2px;color:var(--accent);}
+  .home-guide .notice-ver:first-child{margin-top:2px;}
+  .home-guide .notice-sep{border:0;border-top:1px solid var(--border);margin:10px 0 4px;}
   .modal .actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
   .modal .actions button.danger{background:var(--danger);border-color:var(--danger);color:#fff;}
