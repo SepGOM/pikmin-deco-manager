@@ -110,6 +110,13 @@
   .modal .login-box{display:flex;flex-direction:column;gap:8px;}
   .modal .login-box input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;}
   .modal .waiting-hint + .login-box{margin-top:12px;}
+  .modal .code-box{position:relative;display:flex;gap:8px;align-self:center;}
+  .modal .code-box span{width:38px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:9px;
+    border:1px solid var(--border);background:var(--bg);font-size:22px;font-weight:700;}
+  .modal .code-box span.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim);}
+  .modal .login-box .code-box input{position:absolute;inset:0;height:100%;margin:0;padding:0;border:0;outline:0;background:transparent;
+    color:transparent;caret-color:transparent;}
+  .modal .code-box input::selection{background:transparent;}
   .modal .login-or{font-size:11px;color:var(--text-dim);text-align:center;}
   .modal .login-link{border:0;background:transparent;color:var(--text-dim);font-size:12px;text-decoration:underline;padding:4px;}
   .modal .consent .consent-all{display:flex;align-items:center;gap:10px;margin:0 0 4px;padding-bottom:10px;
@@ -1207,7 +1214,7 @@
 <figure class="help-fig"><img src="assets/help/gate.webp" alt="첫 화면" loading="lazy" decoding="async" width="300" height="649"><figcaption>첫 화면</figcaption></figure>
 <h3>가입하기</h3>
 <p>로그인 창에서 <b>회원가입</b>을 누르고 동의 항목을 확인한 뒤 <b>동의하고 계속</b>을 누릅니다. 그다음 가입 방법을 고릅니다.</p>
-<ul><li><b>Google로 계속하기</b>: Google 계정을 고르면 가입이 끝납니다.</li><li><b>이메일과 비밀번호</b>: 이메일, 비밀번호, 비밀번호 확인을 입력한 뒤 <b>가입하기</b>를 누릅니다. 확인 메일이 옵니다. 메일의 링크를 <b>가입을 시작한 브라우저에서</b> 열어 주세요. 메일이 보이지 않으면 스팸함을 확인해 주세요.</li></ul>
+<ul><li><b>Google로 계속하기</b>: Google 계정을 고르면 가입이 끝납니다.</li><li><b>이메일과 비밀번호</b>: 이메일, 비밀번호, 비밀번호 확인을 입력한 뒤 <b>가입하기</b>를 누릅니다. 확인 메일이 옵니다. 메일에 적힌 <b>코드</b>를 앱에 입력하고 <b>가입 완료</b>를 누릅니다. 홈 화면 앱에서는 이 방법을 써 주세요. 메일의 링크를 <b>가입을 시작한 브라우저에서</b> 열어도 됩니다. 입력 창을 닫았다면 같은 이메일과 비밀번호로 <b>로그인</b>하면 다시 열립니다. 메일이 보이지 않으면 스팸함을 확인해 주세요.</li></ul>
 <p>필수 항목에 동의해야 가입할 수 있습니다. 로그인 창의 <b>Google로 계속하기</b>로 처음 들어온 경우에는 들어온 뒤에 동의 항목을 묻습니다. <b>수집 기록 통계 활용</b>은 선택 항목이며 동의하지 않아도 모든 기능을 쓸 수 있습니다. 가입을 마치지 않은 계정은 24시간 뒤 삭제됩니다.</p>
 <p>Google로 가입한 뒤 <b>설정 → 계정 관리 → 이메일 로그인 추가</b>를 누르면 비밀번호로도 로그인할 수 있습니다.</p>
 <h3>동기화</h3>
@@ -5831,7 +5838,7 @@
   // ---------- 로그인 ----------
   // AUTH_CONFIG는 build.py가 채운다. 비어 있으면(유저용·관리자용) 로그인 화면이 아예 없다.
   // Supabase 인증 API를 직접 부른다(외부 라이브러리 없음). 기록 동기화는 11-sync.js.
-  var AUTH_CONFIG = {"url": "https://pcfwulrsrrptokjisaxq.supabase.co", "key": "sb_publishable_Fr6BvuvkMP4D7pHJg7LPnQ_KL3B4k-b"};
+  var AUTH_CONFIG = {"url": "https://pcfwulrsrrptokjisaxq.supabase.co", "key": "sb_publishable_Fr6BvuvkMP4D7pHJg7LPnQ_KL3B4k-b", "captcha": "1x00000000000000000000AA"};
   var AUTH_KEY = 'pikminDecoAuth_v1' + KEY_SUFFIX;
   var EXPIRED_KEY = 'pikminDecoExpired_v1' + KEY_SUFFIX; // 직접 로그아웃하지 않았는데 로그인이 풀린 표시
   var PKCE_KEY = 'pikminDecoPkce_v1' + KEY_SUFFIX; // 메일 링크는 새 탭에서 열려서 localStorage에 둔다
@@ -5924,16 +5931,90 @@
 
   var AUTH_ERRORS = {
     invalid_credentials: '이메일이나 비밀번호가 맞지 않아요.',
-    email_not_confirmed: '메일함의 확인 링크를 먼저 눌러 주세요.',
+    email_not_confirmed: '가입 확인을 먼저 마쳐 주세요.',
     user_already_exists: '이미 가입한 이메일이에요.',
     weak_password: '더 긴 비밀번호를 써 주세요.',
     same_password: '지금과 다른 비밀번호를 써 주세요.',
     reauthentication_needed: '로그아웃했다가 다시 로그인한 뒤에 해 주세요.',
+    otp_expired: '코드가 맞지 않거나 시간이 지났어요. 가장 최근 메일의 코드를 입력해 주세요.',
     over_email_send_rate_limit: '메일을 너무 자주 보냈어요. 잠시 뒤에 다시 해 주세요.',
-    over_request_rate_limit: '요청이 많아요. 잠시 뒤에 다시 해 주세요.'
+    over_request_rate_limit: '요청이 많아요. 잠시 뒤에 다시 해 주세요.',
+    captcha_failed: '사람인지 확인하지 못했어요. 다시 해 주세요.'
   };
   function authError(err){
     toast(AUTH_ERRORS[err.code] || (err.status ? '실패했어요: ' + err.message : '서버에 연결하지 못했어요.'));
+  }
+
+  // 봇 차단(Cloudflare Turnstile). AUTH_CONFIG.captcha(사이트 키)가 있을 때만 쓴다.
+  // 토큰은 한 번만 쓸 수 있어서, 요청에 넣을 때마다 새로 받는다
+  var CAPTCHA_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  var CAPTCHA_WAIT = 30000;
+  var captchaScript = null;
+  function loadCaptcha(){
+    if(!captchaScript) captchaScript = new Promise(function(resolve, reject){
+      var script = document.createElement('script');
+      script.src = CAPTCHA_SRC;
+      script.onload = function(){ resolve(window.turnstile); };
+      script.onerror = function(){ captchaScript = null; script.remove(); reject(captchaError()); };
+      document.head.appendChild(script);
+    });
+    return captchaScript;
+  }
+  function captchaError(){
+    var err = new Error('captcha_failed');
+    err.code = 'captcha_failed';
+    return err;
+  }
+  // 창의 #captchaBox에 위젯을 띄우고, 토큰을 하나 꺼내는 함수를 돌려준다
+  var captchaWidget = null;
+  function mountCaptcha(){
+    var box = document.getElementById('captchaBox');
+    if(!AUTH_CONFIG.captcha || !box) return function(){ return Promise.resolve(''); };
+    var token = '', waiting = null, api = null, id = null;
+    function give(){
+      if(!waiting || !token) return;
+      var done = waiting, value = token;
+      waiting = null; token = '';
+      clearTimeout(done.timer);
+      done.resolve(value);
+      api.reset(id);
+    }
+    function fail(){
+      if(!waiting) return;
+      var done = waiting;
+      waiting = null;
+      clearTimeout(done.timer);
+      done.reject(captchaError());
+    }
+    function start(){
+      return loadCaptcha().then(function(turnstile){
+        if(!box.isConnected || id !== null) return;
+        api = turnstile;
+        if(captchaWidget !== null) try{ api.remove(captchaWidget); }catch(e){} // 닫힌 창의 위젯
+        id = captchaWidget = api.render(box, {
+          sitekey: AUTH_CONFIG.captcha, size: 'flexible', appearance: 'interaction-only', language: 'ko',
+          callback: function(value){ token = value; give(); },
+          'expired-callback': function(){ token = ''; },
+          'error-callback': function(){ token = ''; fail(); return true; }
+        });
+      });
+    }
+    start().catch(function(){}); // 못 불러오면 요청할 때 다시 시도한다
+    return function(){
+      return start().then(function(){
+        return new Promise(function(resolve, reject){
+          if(!api || !box.isConnected) return reject(captchaError());
+          fail();
+          waiting = {resolve: resolve, reject: reject, timer: setTimeout(function(){ fail(); api.reset(id); }, CAPTCHA_WAIT)};
+          if(token) give();
+        });
+      });
+    };
+  }
+  var CAPTCHA_BOX = '<div id="captchaBox"></div>';
+  function withCaptcha(body, captcha){
+    if(captcha) body.gotrue_meta_security = {captcha_token: captcha};
+    return body;
   }
 
   // PKCE: 로그인 뒤 주소에 실려 오는 code는 이 브라우저에 둔 verifier가 있어야 쓸 수 있다
@@ -5955,8 +6036,8 @@
         encodeURIComponent(returnUrl()) + '&code_challenge=' + challenge + '&code_challenge_method=s256');
     });
   }
-  function signInPassword(email, password){
-    return authFetch('/auth/v1/token?grant_type=password', {body: {email: email, password: password}})
+  function signInPassword(email, password, captcha){
+    return authFetch('/auth/v1/token?grant_type=password', {body: withCaptcha({email: email, password: password}, captcha)})
       .then(function(data){
         setSession(data);
         authSession.password = true;
@@ -5965,26 +6046,36 @@
         return checkMember(true);
       });
   }
-  function signUpPassword(email, password){
+  function signUpPassword(email, password, captcha){
     return newChallenge().then(function(challenge){
       return authFetch('/auth/v1/signup?redirect_to=' + encodeURIComponent(returnUrl()), {
-        body: {email: email, password: password, code_challenge: challenge, code_challenge_method: 's256'}
+        body: withCaptcha({email: email, password: password, code_challenge: challenge, code_challenge_method: 's256'}, captcha)
       });
+    });
+  }
+  // 메일의 코드로 가입 확인. 메일 링크와 달리 브라우저를 거치지 않아, 홈 화면 웹 앱에서도 바로 끝난다
+  function verifySignup(email, code){
+    return authFetch('/auth/v1/verify', {body: {type: 'email', email: email, token: code}}).then(function(data){
+      setSession(data);
+      authSession.password = true;
+      saveSession();
+      closeModal();
+      return checkMember(true);
     });
   }
   // 가입 확인 메일 다시 보내기. 새 verifier를 쓰므로 가장 최근 메일의 링크를 열어야 한다
   var RESEND_WAIT = 60; // 초. 서버도 같은 주소로는 1분에 한 번만 보낸다
-  function resendSignup(email){
+  function resendSignup(email, captcha){
     return newChallenge().then(function(challenge){
       return authFetch('/auth/v1/resend?redirect_to=' + encodeURIComponent(returnUrl()), {
-        body: {type: 'signup', email: email, code_challenge: challenge, code_challenge_method: 's256'}
+        body: withCaptcha({type: 'signup', email: email, code_challenge: challenge, code_challenge_method: 's256'}, captcha)
       });
     });
   }
-  function sendRecovery(email){
+  function sendRecovery(email, captcha){
     return newChallenge().then(function(challenge){
       return authFetch('/auth/v1/recover?redirect_to=' + encodeURIComponent(returnUrl('recovery')), {
-        body: {email: email, code_challenge: challenge, code_challenge_method: 's256'}
+        body: withCaptcha({email: email, code_challenge: challenge, code_challenge_method: 's256'}, captcha)
       });
     });
   }
@@ -6071,6 +6162,11 @@
         ['이전 항목', '이메일 주소 및 이메일 내용'],
         ['이전 국가', '미국 및 일본'],
         ['보유 및 이용 기간', '발송일로부터 30일']]) +
+      '<h6>3. Cloudflare, Inc.</h6>' + rows([
+        ['이전 목적', '회원가입·로그인 시 봇 차단'],
+        ['이전 항목', '접속 IP 주소, 기기·브라우저 정보'],
+        ['이전 국가', '미국'],
+        ['보유 및 이용 기간', '업체 정책에 따름']]) +
       '<h6>이전 시점 및 방법</h6><p>회원가입, 로그인, 데이터 저장 및 인증 이메일 발송 시 암호화된 네트워크를 통해 전송됩니다.</p>' +
       '<h6>동의 거부 권리 및 불이익</h6><p>개인정보 국외 이전에 대한 동의를 거부할 수 있습니다. 다만, 동의하지 않을 경우 회원가입이 제한되며 비회원으로 서비스를 이용할 수 있습니다.</p>';
   }
@@ -6161,15 +6257,25 @@
       '<label class="switch-row"><span><b>자동 로그인</b><small>30일 넘게 쓰지 않으면 다시 로그인해요.</small></span>' +
         '<input type="checkbox" role="switch" id="loginAuto"' + (!gate || gate.auto ? ' checked' : '') + '></label>' +
       '<button type="button" class="login-link" data-login="forgot">비밀번호를 잊었어요</button>' +
+      CAPTCHA_BOX +
       '<button type="button" class="set-btn" data-login="signup">회원가입</button></div>';
+    var captcha = null;
     openModal('로그인', body, {
       okLabel: '로그인', cancelLabel: '닫기', back: back,
       onSubmit: function(){
         var email = fieldValue('loginEmail').trim(), pw = fieldValue('loginPw');
-        if(validLogin(email, pw)) signInPassword(email, pw).catch(authError);
+        if(!validLogin(email, pw)) return false;
+        var ok = document.getElementById('mOk');
+        ok.disabled = true;
+        captcha().then(function(token){ return signInPassword(email, pw, token); }).catch(function(err){
+          ok.disabled = false;
+          authError(err);
+          if(err.code === 'email_not_confirmed') openSignupSent(back, email, true); // 코드를 넣을 곳을 다시 연다
+        });
         return false;
       },
       afterOpen: function(){
+        captcha = mountCaptcha();
         if(email) document.getElementById('loginEmail').value = email;
         // 구글은 다른 페이지로 다녀오므로 바꾸는 즉시 저장한다
         document.getElementById('loginAuto').addEventListener('change', function(){ saveGate({auto: this.checked}); });
@@ -6181,7 +6287,7 @@
           if(act === 'signup'){ startSignup(back, typed); return; }
           if(!validLogin(typed, null)) return;
           el.disabled = true;
-          sendRecovery(typed).then(function(){
+          captcha().then(function(token){ return sendRecovery(typed, token); }).then(function(){
             el.disabled = false;
             toast('가입한 이메일이면 재설정 메일이 가요. 링크를 이 브라우저에서 열어 주세요.', 8000);
           }, function(err){ el.disabled = false; authError(err); });
@@ -6195,12 +6301,12 @@
       onAgree: function(stats){ openSignup(back, email, {stats: stats}); }});
   }
   function openSignup(back, email, agreed){
-    var sent = false;
+    var sent = false, captcha = null;
     openModal('회원가입', '<div class="login-box">' + GOOGLE_BUTTON +
       loginField('email', 'signEmail', '이메일', 'email') +
       loginField('password', 'signPw', '비밀번호 (' + PW_MIN + '자 이상)', 'new-password') +
       loginField('password', 'signPw2', '비밀번호 확인', 'new-password') +
-      '<p class="set-note" id="signMatch" aria-live="polite"></p></div>', {
+      '<p class="set-note" id="signMatch" aria-live="polite"></p>' + CAPTCHA_BOX + '</div>', {
       okLabel: '가입하기', cancelLabel: '뒤로',
       back: function(){ if(!sent) startSignup(back, email, agreed); },
       onSubmit: function(){
@@ -6209,7 +6315,7 @@
         if(pw !== fieldValue('signPw2')){ toast('두 비밀번호가 달라요.'); return false; }
         var ok = document.getElementById('mOk');
         ok.disabled = true;
-        signUpPassword(address, pw).then(function(){
+        captcha().then(function(token){ return signUpPassword(address, pw, token); }).then(function(){
           keepAgreed({email: address.toLowerCase(), stats: agreed.stats});
           if(!ok.isConnected) return; // 그사이 창을 닫았다
           sent = true;
@@ -6218,6 +6324,7 @@
         return false;
       },
       afterOpen: function(){
+        captcha = mountCaptcha();
         if(email) document.getElementById('signEmail').value = email;
         document.getElementById('signEmail').addEventListener('input', function(){ email = this.value.trim(); });
         document.querySelector('[data-login="google"]').addEventListener('click', function(){
@@ -6233,14 +6340,49 @@
       }
     });
   }
-  function openSignupSent(back, email){
-    openModal('메일을 확인해 주세요', '<div class="waiting-hint"><b>' + esc(email) + '</b>로 확인 메일을 보냈어요. 메일의 링크를 <b>이 브라우저에서</b> 열면 가입이 이어져요.' +
+  var CODE_LENGTH = 6; // Supabase의 Email OTP Length와 같아야 한다
+  // 칸 모양은 그림이고 실제 입력칸은 그 위의 하나다. 그래야 메일의 코드 자동 완성과 붙여넣기가 한 번에 들어온다
+  function codeField(id){
+    return '<div class="code-box"><input type="text" id="' + id + '" inputmode="numeric" autocomplete="one-time-code" aria-label="메일의 ' + CODE_LENGTH + '자리 코드">' +
+      new Array(CODE_LENGTH + 1).join('<span aria-hidden="true"></span>') + '</div>';
+  }
+  function bindCodeField(id){
+    var input = document.getElementById(id), cells = input.parentNode.querySelectorAll('span');
+    function paint(){
+      var digits = input.value.replace(/\D/g, '').slice(0, CODE_LENGTH);
+      if(input.value !== digits) input.value = digits;
+      var focused = document.activeElement === input;
+      cells.forEach(function(cell, i){
+        cell.textContent = digits.charAt(i);
+        cell.classList.toggle('on', focused && i === Math.min(digits.length, CODE_LENGTH - 1));
+      });
+    }
+    // 가운데를 눌러도 늘 끝에서 이어 쓰고 지운다
+    function toEnd(){ setTimeout(function(){ input.setSelectionRange(input.value.length, input.value.length); }, 0); }
+    ['input', 'focus', 'blur'].forEach(function(type){ input.addEventListener(type, paint); });
+    input.addEventListener('focus', toEnd);
+    input.addEventListener('click', toEnd);
+    input.focus();
+    paint();
+  }
+  function openSignupSent(back, email, again){
+    openModal('메일을 확인해 주세요', '<div class="waiting-hint"><b>' + esc(email) + '</b>' +
+      (again ? '의 가입 확인이 남아 있어요. 받은 메일의 코드를 입력해 주세요.' : '로 확인 메일을 보냈어요. 메일에 적힌 코드를 아래에 입력하면 가입이 끝나요.') +
       '<br><br>오지 않으면 스팸함을 확인해 주세요. 이미 가입한 이메일이면 메일이 오지 않아요.</div>' +
-      '<div class="login-box"><button type="button" class="set-btn" id="signResend"></button></div>', {
-      okLabel: '확인', back: back, onSubmit: function(){},
+      '<div class="login-box">' + codeField('signCode') +
+      '<button type="button" class="set-btn" id="signResend"></button>' + CAPTCHA_BOX + '</div>', {
+      okLabel: '가입 완료', cancelLabel: '닫기', back: back,
+      onSubmit: function(){
+        var code = fieldValue('signCode');
+        if(code.length !== CODE_LENGTH){ toast('메일에 적힌 ' + CODE_LENGTH + '자리 코드를 입력해 주세요.'); return false; }
+        var ok = document.getElementById('mOk');
+        ok.disabled = true;
+        verifySignup(email, code).catch(function(err){ ok.disabled = false; authError(err); });
+        return false;
+      },
       afterOpen: function(){
-        document.getElementById('mCancel').style.display = 'none';
-        var button = document.getElementById('signResend'), timer = null;
+        bindCodeField('signCode');
+        var button = document.getElementById('signResend'), timer = null, captcha = mountCaptcha();
         function wait(){
           var left = RESEND_WAIT;
           clearInterval(timer);
@@ -6255,9 +6397,9 @@
         }
         button.addEventListener('click', function(){
           button.disabled = true;
-          resendSignup(email).then(function(){
+          captcha().then(function(token){ return resendSignup(email, token); }).then(function(){
             wait();
-            toast('다시 보냈어요. 가장 최근 메일의 링크를 열어 주세요.');
+            toast('다시 보냈어요. 가장 최근 메일의 코드를 입력해 주세요.');
           }, function(err){ button.disabled = false; authError(err); });
         });
         wait();
@@ -6676,7 +6818,7 @@
       ['<b>Supabase Inc.</b>(미국): 계정·기록 저장과 로그인 처리. 1항의 정보. 서버 위치는 대한민국(서울). 탈퇴할 때까지 보관',
         '<b>Resend</b>(미국, 처리 지역 일본): 가입 확인·비밀번호 재설정 등 메일 발송. 이메일 주소와 메일 내용. 발송일로부터 30일 보관',
         '<b>GitHub, Inc.</b>(미국): 웹사이트 제공. 접속 IP 주소와 브라우저 정보. 업체 정책에 따라 보관',
-        '<b>Cloudflare, Inc.</b>(미국): 방문 통계(Web Analytics). 방문한 주소, 브라우저·기기 종류 등 개인을 식별하지 않는 정보. 업체 정책에 따라 보관'],
+        '<b>Cloudflare, Inc.</b>(미국): 방문 통계(Web Analytics)와 가입·로그인 봇 차단(Turnstile). 통계는 방문한 주소, 브라우저·기기 종류 등 개인을 식별하지 않는 정보, 봇 차단은 접속 IP 주소와 브라우저 정보. 업체 정책에 따라 보관'],
       '국외 이전을 원하지 않으면 가입하지 않고 이용할 수 있습니다. 가입한 뒤에는 탈퇴해 거부할 수 있습니다.',
       'Google 계정으로 로그인하면 Google이 자체 처리방침에 따라 본인 확인을 처리합니다.'],
     ['5. 이용자의 권리와 행사 방법',

@@ -81,10 +81,14 @@ MANIFEST = {
 # 베타에서만 쓰는 로그인 서버(dev). 공개해도 되는 값만 넣는다(secret/service_role 키 금지).
 # 유저용에는 아래의 운영 서버를 넣고, 관리자용에는 로그인을 넣지 않는다.
 AUTH_DEV = {'url': 'https://pcfwulrsrrptokjisaxq.supabase.co',
-            'key': 'sb_publishable_Fr6BvuvkMP4D7pHJg7LPnQ_KL3B4k-b'}
+            'key': 'sb_publishable_Fr6BvuvkMP4D7pHJg7LPnQ_KL3B4k-b',
+            # 봇 차단 사이트 키. 지금은 Cloudflare의 시험용 키(항상 통과)다
+            'captcha': '1x00000000000000000000AA'}
 # 배포본(docs/index.html)에 들어가는 운영 서버(prod). 여기도 publishable 키만 넣는다.
 AUTH_PROD = {'url': 'https://qmlrxqfldyzibjoikfdb.supabase.co',
-             'key': 'sb_publishable_OWPs7o8m1f7LELHSk9x-LA_xJWNbjdC'}
+             'key': 'sb_publishable_OWPs7o8m1f7LELHSk9x-LA_xJWNbjdC',
+             # Turnstile 사이트 키(공개 값). 비밀 키는 Supabase에만 넣는다(순서는 운영서버_설정.md)
+             'captcha': '0x4AAAAAAHCxFklT5h0kj4fB'}
 TARGETS = {
     'docs/index.html': ('user', '', ''),
     'index_admin.html': ('admin', '_admin', '관리자'),
