@@ -226,6 +226,16 @@
       return checkMember(true);
     });
   }
+  // 재설정 메일의 코드로 로그인한 뒤 바로 새 비밀번호를 정한다
+  function verifyRecovery(email, code, back){
+    return authFetch('/auth/v1/verify', {body: {type: 'recovery', email: email, token: code}}).then(function(data){
+      setSession(data);
+      authSession.password = true;
+      saveSession();
+      closeModal();
+      return checkMember(false).then(function(){ openNewPassword(false, back); });
+    });
+  }
   // 가입 확인 메일 다시 보내기. 새 verifier를 쓰므로 가장 최근 메일의 링크를 열어야 한다
   var RESEND_WAIT = 60; // 초. 서버도 같은 주소로는 1분에 한 번만 보낸다
   function resendSignup(email, captcha){
@@ -451,8 +461,7 @@
           if(!validLogin(typed, null)) return;
           el.disabled = true;
           captcha().then(function(token){ return sendRecovery(typed, token); }).then(function(){
-            el.disabled = false;
-            toast('가입한 이메일이면 재설정 메일이 가요. 링크를 이 브라우저에서 열어 주세요.', 8000);
+            openRecoverySent(back, typed);
           }, function(err){ el.disabled = false; authError(err); });
         });
       }
@@ -528,31 +537,30 @@
     input.focus();
     paint();
   }
-  function openSignupSent(back, email, again){
-    openModal('메일을 확인해 주세요', '<div class="waiting-hint"><b>' + esc(email) + '</b>' +
-      (again ? '의 가입 확인이 남아 있어요. 받은 메일의 코드를 입력해 주세요.' : '로 확인 메일을 보냈어요. 메일에 적힌 코드를 아래에 입력하면 가입이 끝나요.') +
-      '<br><br>오지 않으면 스팸함을 확인해 주세요. 이미 가입한 이메일이면 메일이 오지 않아요.</div>' +
-      '<div class="login-box">' + codeField('signCode') +
-      '<button type="button" class="set-btn" id="signResend"></button>' + CAPTCHA_BOX + '</div>', {
-      okLabel: '가입 완료', cancelLabel: '닫기', back: back,
+  // 가입 확인과 비밀번호 재설정이 함께 쓰는 코드 입력 창. o: {email, back, text, okLabel, verify(code), resend(captcha)}
+  function openCodeSent(o){
+    openModal('메일을 확인해 주세요', '<div class="waiting-hint">' + o.text + '</div>' +
+      '<div class="login-box">' + codeField('mailCode') +
+      '<button type="button" class="set-btn" id="mailResend"></button>' + CAPTCHA_BOX + '</div>', {
+      okLabel: o.okLabel, cancelLabel: '닫기', back: o.back,
       onSubmit: function(){
-        var code = fieldValue('signCode');
+        var code = fieldValue('mailCode');
         if(code.length !== CODE_LENGTH){ toast('메일에 적힌 ' + CODE_LENGTH + '자리 코드를 입력해 주세요.'); return false; }
         var ok = document.getElementById('mOk');
         ok.disabled = true;
-        verifySignup(email, code).catch(function(err){ ok.disabled = false; authError(err); });
+        o.verify(code).catch(function(err){ ok.disabled = false; authError(err); });
         return false;
       },
       afterOpen: function(){
-        bindCodeField('signCode');
-        var button = document.getElementById('signResend'), timer = null, captcha = mountCaptcha();
+        bindCodeField('mailCode');
+        var button = document.getElementById('mailResend'), timer = null, captcha = mountCaptcha();
         function wait(){
           var left = RESEND_WAIT;
           clearInterval(timer);
           function tick(){
             if(!button.isConnected){ clearInterval(timer); return; }
             button.disabled = left > 0;
-            button.textContent = '확인 메일 다시 보내기' + (left > 0 ? ' (' + left + '초)' : '');
+            button.textContent = '메일 다시 보내기' + (left > 0 ? ' (' + left + '초)' : '');
             if(left-- <= 0) clearInterval(timer);
           }
           tick();
@@ -560,7 +568,7 @@
         }
         button.addEventListener('click', function(){
           button.disabled = true;
-          captcha().then(function(token){ return resendSignup(email, token); }).then(function(){
+          captcha().then(function(token){ return o.resend(token); }).then(function(){
             wait();
             toast('다시 보냈어요. 가장 최근 메일의 코드를 입력해 주세요.');
           }, function(err){ button.disabled = false; authError(err); });
@@ -569,7 +577,22 @@
       }
     });
   }
-  // 비밀번호 재설정(메일 링크)과 구글 계정의 이메일 로그인 추가가 함께 쓴다
+  function openSignupSent(back, email, again){
+    openCodeSent({email: email, back: back, okLabel: '가입 완료',
+      text: '<b>' + esc(email) + '</b>' +
+        (again ? '의 가입 확인이 남아 있어요. 받은 메일의 코드를 입력해 주세요.' : '로 확인 메일을 보냈어요. 메일에 적힌 코드를 아래에 입력하면 가입이 끝나요.') +
+        '<br><br>오지 않으면 스팸함을 확인해 주세요. 이미 가입한 이메일이면 메일이 오지 않아요.',
+      verify: function(code){ return verifySignup(email, code); },
+      resend: function(token){ return resendSignup(email, token); }});
+  }
+  function openRecoverySent(back, email){
+    openCodeSent({email: email, back: back, okLabel: '다음',
+      text: '<b>' + esc(email) + '</b>로 가입했다면 코드가 담긴 메일이 가요. 코드를 입력하면 새 비밀번호를 정할 수 있어요.' +
+        '<br><br>오지 않으면 스팸함을 확인해 주세요.',
+      verify: function(code){ return verifyRecovery(email, code, back); },
+      resend: function(token){ return sendRecovery(email, token); }});
+  }
+  // 비밀번호 재설정(코드나 메일 링크)과 구글 계정의 이메일 로그인 추가가 함께 쓴다
   function openNewPassword(adding, back){
     var field = function(id, label){
       return '<input type="password" id="' + id + '" autocomplete="new-password" placeholder="' + label + '" aria-label="' + label + '">';
