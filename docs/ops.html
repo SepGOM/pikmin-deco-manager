@@ -12,6 +12,7 @@
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;}
   main{max-width:860px;margin:0 auto;padding:20px 14px 48px;}
+  nav{display:flex;align-items:center;gap:10px;} a{color:var(--c1);}
   h1{font-size:20px;margin:0;} h2{font-size:14px;margin:0 0 8px;}
   header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;}
   button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:7px 10px;}
@@ -34,7 +35,7 @@
 </head>
 <body>
 <main>
-  <header><h1>운영 현황</h1><button type="button" id="reload">새로고침</button></header>
+  <header><h1>운영 현황</h1><nav><a id="back">← 앱으로</a> <button type="button" id="reload">새로고침</button></nav></header>
   <p id="message" role="status">불러오는 중…</p>
   <div id="board" hidden>
     <div class="cards" id="cards"></div>
@@ -182,6 +183,7 @@
     $('more').hidden = list.length <= limit;
   }
 
+  $('back').href = APP_PAGE;
   $('reload').addEventListener('click', load);
   $('more').addEventListener('click', function(){ limit += PAGE; table(); });
   ['order', 'group', 'search'].forEach(function(id){

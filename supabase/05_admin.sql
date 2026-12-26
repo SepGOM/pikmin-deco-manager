@@ -34,22 +34,32 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke execute on function private.aggregate_members() from public, anon, authenticated;
 
+-- 운영자로 등록된 계정의 Google(oauth) 로그인인가. 운영자 함수와 앱의 버튼이 같은 기준을 쓴다
+create or replace function private.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from private.admins a where a.user_id = (select auth.uid()))
+     and exists (select 1 from jsonb_array_elements(coalesce((select auth.jwt()) -> 'amr', '[]'::jsonb)) m
+                 where m ->> 'method' = 'oauth');
+$$;
+revoke execute on function private.is_admin() from public, anon, authenticated;
+
+-- 앱 설정의 "운영자 화면" 버튼을 보일지 묻는다. 본인 것만 답한다
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.is_admin();
+$$;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
 -- 합계만 돌려준다. 이메일, 사용자 ID, 닉네임, 개인 기록은 넣지 않는다
 create or replace function public.admin_dashboard() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
-  uid uuid := auth.uid();
   min_sample constant int := 5; -- 대상이 이보다 적으면 데코 통계를 보내지 않는다
   today date := (now() at time zone 'Asia/Seoul')::date;
   stats_day date;
 begin
-  -- 운영자로 등록된 계정의 Google(oauth) 로그인만
-  if uid is null
-     or not exists (select 1 from private.admins a where a.user_id = uid)
-     or not exists (select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) m
-                    where m ->> 'method' = 'oauth')
-  then raise exception 'not_admin';
-  end if;
+  if not private.is_admin() then raise exception 'not_admin'; end if;
 
   select max(day) into stats_day from private.stats_daily where metric = 'own_rate';
 

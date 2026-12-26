@@ -86,6 +86,7 @@
   .modal .set-sec:has(+ .set-sec) .set-note:last-child{margin-bottom:6px;}
   .modal .login-state{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding:8px 10px;border-radius:10px;
     border:1px solid var(--border);background:var(--bg);}
+  .modal #devSec[hidden]{display:none;}
   .modal .login-who{flex:1;min-width:0;}
   .modal .login-who b{display:flex;align-items:center;gap:5px;font-size:13px;}
   .modal .login-who small{display:block;font-size:11px;color:var(--text-dim);overflow-wrap:anywhere;}

@@ -30,12 +30,19 @@ begin
     raise exception 'FAIL: 비로그인이 조회함';
   exception when insufficient_privilege then passed := passed + 1;
   end;
+  begin
+    perform public.is_admin();
+    raise exception 'FAIL: 비로그인이 운영자 여부를 물음';
+  exception when insufficient_privilege then passed := passed + 1;
+  end;
   reset role;
 
   -- 일반 사용자(Google 로그인)는 거절
   perform set_config('request.jwt.claims', oauth_b, true);
   perform set_config('request.jwt.claim.sub', b::text, true);
   set local role authenticated;
+  if public.is_admin() is not false then raise exception 'FAIL: 일반 사용자를 운영자로 답함'; end if;
+  passed := passed + 1;
   begin
     perform public.admin_dashboard();
     raise exception 'FAIL: 일반 사용자가 조회함';
@@ -63,6 +70,8 @@ begin
   perform set_config('request.jwt.claims', password_a, true);
   perform set_config('request.jwt.claim.sub', a::text, true);
   set local role authenticated;
+  if public.is_admin() is not false then raise exception 'FAIL: 비밀번호 로그인을 운영자로 답함'; end if;
+  passed := passed + 1;
   begin
     perform public.admin_dashboard();
     raise exception 'FAIL: 비밀번호 로그인으로 조회함';
@@ -83,6 +92,8 @@ begin
 
   perform set_config('request.jwt.claims', oauth_a, true);
   set local role authenticated;
+  if public.is_admin() is not true then raise exception 'FAIL: 운영자를 아니라고 답함'; end if;
+  passed := passed + 1;
   res := public.admin_dashboard();
   reset role;
 

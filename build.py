@@ -91,6 +91,8 @@ AUTH_PROD = {'url': 'https://qmlrxqfldyzibjoikfdb.supabase.co',
              'captcha': '0x4AAAAAAHCxFklT5h0kj4fB'}
 # 운영자 화면(src/ops.html)을 웹에 올릴지. 운영 서버에 05_admin.sql을 넣기 전에는 False로 둔다
 OPS_PUBLISH = True
+# 데코 관리 화면의 파일 이름(예: 'deco.html'). 화면을 만들어 올릴 때 넣는다. 비어 있으면 배포본에는 버튼이 없다
+DECO_PAGE = ''
 TARGETS = {
     'docs/index.html': ('user', '', ''),
     'index_admin.html': ('admin', '_admin', '관리자'),
@@ -355,6 +357,8 @@ def main():
         if found != 1:
             sys.exit('원본에서 %s 자리를 찾지 못했어요.' % key)
     beta = replace_exact(source, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_DEV), 1)
+    beta = replace_exact(beta, "var OPS_URL = '';", "var OPS_URL = 'ops.html';", 1)
+    beta = replace_exact(beta, "var DECO_URL = '';", "var DECO_URL = %s;" % (json.dumps(DECO_PAGE) if DECO_PAGE else "''"), 1)
     BETA.write_text(beta, encoding='utf-8')
     print('만듦:', BETA.name)
     (ROOT / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')  # 베타에서 열어 보는 용도
@@ -375,6 +379,10 @@ def main():
         path.parent.mkdir(exist_ok=True)
         if mode == 'user':
             out = replace_exact(out, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_PROD), 1)
+            if DECO_PAGE:
+                out = replace_exact(out, "var DECO_URL = '';", "var DECO_URL = %s;" % json.dumps(DECO_PAGE), 1)
+            if OPS_PUBLISH:  # 화면을 올리지 않는 배포에는 버튼도 없다
+                out = replace_exact(out, "var OPS_URL = '';", "var OPS_URL = 'ops.html';", 1)
             out = replace_exact(out, '</head>', WEB_HEAD + ANALYTICS_HEAD + '</head>', 1)
             (path.parent / 'manifest.webmanifest').write_text(
                 json.dumps(MANIFEST, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

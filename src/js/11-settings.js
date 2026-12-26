@@ -196,6 +196,7 @@
         (accounts.multi ? '<div class="set-row">' + btn('add', '+ 부계정 추가') + '</div>' : '') +
         '<label class="customToggleRow"><input type="checkbox" class="multiToggle"' + (accounts.multi ? ' checked' : '') + '> 부계정 사용</label>' +
         '<p class="set-note">계정마다 기록을 따로 관리해요. 내보내기에는 모든 계정이 함께 담겨요. 끄면 본계정만 보이고, 부계정 기록은 남아 있어요.</p></div>' +
+      devSectionHtml() +
       backupSection +
       '<div class="set-sec"><h4>화면 모드</h4><div class="set-row">' + themes.map(function(t){
         return '<button type="button" class="set-btn' + (themeMode === t[0] ? ' on' : '') + '" data-act="theme" data-mode="' + t[0] + '">' + t[1] + '</button>';
@@ -265,6 +266,7 @@
       if(top) modal.scrollTop = top;
       var box = document.getElementById('settingsBox');
       loadStatsConsent();
+      checkOpsAdmin();
       box.addEventListener('change', function(e){ if(e.target.id === 'statsToggle') setStatsConsent(e.target.checked); });
       function redraw(){ box.innerHTML = settingsHtml(); syncAccountUi(); }
       // 닉네임은 입력하는 대로 저장되고, 저장 버튼과 Enter는 저장됐다고 알려 준다(Enter로 창이 닫히지 않게 한다)
