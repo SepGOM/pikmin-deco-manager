@@ -203,27 +203,49 @@
     e.target.value = '';
   });
 
-  // 지금 계정의 기록만 지운다(설정의 "기록 초기화")
-  // 전체 초기화 창과 같은 모양. back: 취소했을 때 돌아갈 곳
+  // 고른 계정의 수집 기록만 지운다(설정의 "수집 기록 지우기"). 설정, 닉네임, 상단 고정은 남는다.
+  // back: 취소했을 때 돌아갈 곳. after(message): 지운 뒤에 할 일
+  function keptOnReset(records){
+    var keep = {};
+    Object.keys(records).forEach(function(k){ if(k.indexOf('pin::') === 0 || k === MIGRATED_KEY) keep[k] = records[k]; });
+    return keep;
+  }
   function resetRecords(back, after){
     var done = false;
-    openModal('기록 초기화', '<div class="waiting-hint">' +
-      (accounts.multi ? '<b>' + esc(accountName(currentAccount())) + '</b> 계정의' : '') +
-      ' <b>수집 기록</b>을 지워요. 설정, 닉네임, 상단 고정은 남고, <b>직후에는 ↩ 되돌리기로 취소할 수 있어요.</b>' +
-      (AUTH_CONFIG && authSession ? ' 로그인 중이라 서버의 기록도 비워져요.' : '') +
+    var picker = !accounts.multi ? '' : '<div class="reset-picks">' + accounts.list.map(function(a){
+      return '<label class="sync-pick"><input type="checkbox" data-reset="' + a.id + '"' + (a.id === accounts.current ? ' checked' : '') + '><span><b>' +
+        esc(accountName(a)) + (a.id === accounts.current ? ' (사용 중)' : '') + '</b><small>' + recordSummary(accountRecords(a.id)) + '</small></span></label>';
+    }).join('') + '</div>';
+    openModal('수집 기록 지우기', '<div class="waiting-hint">' + (picker ? '고른 계정의 ' : '') +
+      '<b>수집 기록</b>을 지워요. 설정, 닉네임, 상단 고정은 남아요.' +
+      (AUTH_CONFIG && authSession ? ' 로그인 중이라 서버의 기록도 비워져요.' : '') + '</div>' + picker +
+      '<div class="waiting-hint">' + (picker ? '지금 사용 중인 계정은 직후에 ↩ 되돌리기로 취소할 수 있지만, <b>다른 계정은 되돌릴 수 없어요.</b>'
+        : '<b>직후에는 ↩ 되돌리기로 취소할 수 있어요.</b>') +
       '<br><br>남겨 두고 싶다면 먼저 <b>내보내기</b>를 눌러 백업하세요.</div>', {
-      okLabel: '초기화', okDanger: true, midLabel: '내보내기', midKeeps: true, onMid: exportBackup,
+      okLabel: '지우기', okDanger: true, midLabel: '내보내기', midKeeps: true, onMid: exportBackup,
       back: function(){ if(!done && back) back(); },
       onSubmit: function(){
+        var ids = !picker ? [accounts.current] : Array.from(document.querySelectorAll('[data-reset]:checked'))
+          .map(function(box){ return Number(box.getAttribute('data-reset')); });
+        if(!ids.length){ toast('지울 계정을 골라 주세요.'); return false; }
         done = true;
-        var keep = {};
-        Object.keys(state).forEach(function(k){ if(k.indexOf('pin::') === 0 || k === MIGRATED_KEY) keep[k] = state[k]; });
-        state = keep;
-        waitState = {};
-        saveState();
-        saveWaitState();
-        render();
-        if(after) setTimeout(after, 0);
+        ids.forEach(function(id){
+          if(id === accounts.current) return;
+          try{
+            localStorage.setItem('pikminDecoState_v2' + accountSuffix(id), JSON.stringify(keptOnReset(accountRecords(id).state)));
+            localStorage.setItem('pikminDecoWait_v1' + accountSuffix(id), '{}');
+          }catch(e){}
+        });
+        var here = ids.indexOf(accounts.current) >= 0;
+        if(here){
+          state = keptOnReset(state);
+          waitState = {};
+          saveState();
+          saveWaitState();
+          render();
+        }
+        else syncSoon();
+        if(after) setTimeout(function(){ after(here ? '수집 기록을 지웠어요. ↩ 버튼으로 되돌릴 수 있어요.' : '수집 기록을 지웠어요.'); }, 0);
       }
     });
   }

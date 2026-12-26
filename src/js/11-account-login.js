@@ -172,49 +172,98 @@
   function checkMember(announce){
     return userFetch('/rest/v1/profiles?select=user_id', {method: 'GET'}).then(function(rows){
       authMember = rows.length > 0;
-      if(!authMember){ openConsent(); return; }
+      if(!authMember){
+        var agreed = takeAgreed();
+        if(!agreed){ openConsent(); return; }
+        authMember = false;
+        return completeSignup(agreed.stats).catch(function(err){ authError(err); openConsent(); });
+      }
+      takeAgreed();
       if(announce) toast('로그인했어요.');
       syncNow();
       return rpc('touch_seen');
     });
   }
 
-  // 로그인한 정보를 다루는 안내. 공개 전에 처리방침 본문으로 바꾼다
+  // 가입 창에서 먼저 받은 동의. 메일 확인이나 Google을 다녀온 뒤에 그대로 기록한다.
+  // 다른 사람의 로그인에 붙지 않게, 가입을 시작한 그 주소(또는 방금 누른 Google 가입)에만 쓴다
+  var AGREED_KEY = 'pikminDecoAgreed_v1' + KEY_SUFFIX;
+  function keepAgreed(data){
+    try{ localStorage.setItem(AGREED_KEY, JSON.stringify(Object.assign({version: CONSENT_VERSION, at: Date.now()}, data))); }catch(e){}
+  }
+  function forgetAgreed(){ try{ localStorage.removeItem(AGREED_KEY); }catch(e){} }
+  function takeAgreed(){
+    var a = null;
+    try{ a = JSON.parse(localStorage.getItem(AGREED_KEY) || 'null'); }catch(e){}
+    forgetAgreed();
+    if(!a || !authSession || a.version !== CONSENT_VERSION) return null;
+    var age = Date.now() - a.at;
+    var mine = a.google ? authSession.google && age < 10 * 60 * 1000
+      : a.email === String(authSession.email).toLowerCase() && age < 24 * 60 * 60 * 1000;
+    return mine ? a : null;
+  }
+  function completeSignup(stats){
+    return rpc('complete_signup', {p_age_ok: true, p_version: CONSENT_VERSION, p_stats: !!stats}).then(function(){
+      authMember = true;
+      toast('가입을 마쳤어요.');
+      guideNewMember();
+      syncNow();
+    });
+  }
+
+  // 가입 동의 항목. 모으는 것과 맡기는 업체는 처리방침(POLICY_DOC)과 맞아야 한다
   var CONSENT_ITEMS = [
-    {id:'age', label:'만 14세 이상이에요', need:true},
-    {id:'terms', label:'이용 약관에 동의해요', need:true},
-    {id:'privacy', label:'개인정보 수집·이용에 동의해요', need:true},
-    {id:'overseas', label:'개인정보의 국외 처리에 동의해요', need:true},
-    {id:'stats', label:'내 데코 기록을 사용자 수집 통계에 써도 돼요', need:false}
+    {id:'age', label:'만 14세 이상입니다.', need:true},
+    {id:'terms', label:'이용약관 동의', need:true},
+    {id:'privacy', label:'개인정보 수집·이용 동의', need:true},
+    {id:'overseas', label:'개인정보 국외 이전 동의', need:true},
+    {id:'stats', label:'수집 기록 통계 활용 동의', need:false}
   ];
   // 눌러서 펼쳐 보는 내용. 없는 항목은 ''
   var PRIVACY = [
-    '모으는 정보: 이메일, 비밀번호(암호화), 구글로 가입하면 이름·프로필 사진, 동의 내역, 접속 시각, 데코 기록',
-    '쓰는 목적: 로그인, 가입 확인, 기록 보관',
-    '보관 기간: 탈퇴하면 삭제해요.',
-    '동의하지 않으면 가입할 수 없어요. 가입하지 않아도 지금처럼 이 기기에서 모두 쓸 수 있어요.'
+    '<b>수집 항목</b><br>이메일 주소, 암호화된 비밀번호, 약관 동의 내역, 접속 일시, 접속 IP 주소, 기기·브라우저 정보, 데코 수집 기록, 게임 계정 닉네임(입력한 경우) 및 Google 계정으로 가입한 경우 이름과 프로필 사진',
+    '<b>수집 및 이용 목적</b><br>회원가입 및 본인 인증, 계정 관리, 서비스 제공 및 수집 기록 저장, 서비스 운영 및 부정 이용 방지',
+    '<b>보유 및 이용 기간</b><br>회원 탈퇴 시까지 보유하며, 탈퇴 시 지체 없이 파기합니다.',
+    '<b>동의 거부 권리 및 불이익</b><br>개인정보 수집·이용에 대한 동의를 거부할 수 있습니다. 다만, 동의하지 않을 경우 회원가입이 제한되며 비회원으로 서비스를 이용할 수 있습니다.'
   ];
+  function bullets(list){ return '<ul>' + list.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  function overseasHtml(){
+    function rows(list){ return bullets(list.map(function(x){ return '<b>' + x[0] + '</b> — ' + x[1]; })); }
+    return '<p>서비스 제공을 위해 다음과 같이 개인정보의 처리 및 보관 업무를 외부 전문업체에 위탁합니다.</p>' +
+      '<h6>1. Supabase Inc.</h6>' + rows([
+        ['이전 목적', '회원 인증, 계정 관리 및 데이터 저장'],
+        ['이전 항목', '이메일 주소, 암호화된 비밀번호, 이름 및 프로필 사진(Google 가입 시), 약관 동의 내역, 접속 일시, 접속 IP 주소, 기기·브라우저 정보, 데코 수집 기록, 게임 계정 닉네임(입력한 경우)'],
+        ['사업자 소재지', '미국'],
+        ['데이터 저장 지역', '대한민국(서울)'],
+        ['보유 및 이용 기간', '회원 탈퇴 시까지']]) +
+      '<h6>2. Resend</h6>' + rows([
+        ['이전 목적', '회원가입 인증 및 비밀번호 재설정 이메일 발송'],
+        ['이전 항목', '이메일 주소 및 이메일 내용'],
+        ['이전 국가', '미국 및 일본'],
+        ['보유 및 이용 기간', '발송일로부터 30일']]) +
+      '<h6>이전 시점 및 방법</h6><p>회원가입, 로그인, 데이터 저장 및 인증 이메일 발송 시 암호화된 네트워크를 통해 전송됩니다.</p>' +
+      '<h6>동의 거부 권리 및 불이익</h6><p>개인정보 국외 이전에 대한 동의를 거부할 수 있습니다. 다만, 동의하지 않을 경우 회원가입이 제한되며 비회원으로 서비스를 이용할 수 있습니다.</p>';
+  }
+  var STATS_AGREE = '본계정의 데코 수집 기록을 서비스 통계 산출에 활용하는 데 동의합니다.';
   var STATS = [
-    '<b>쓰는 기록</b>: 본계정의 데코 수집 기록. 부계정, 닉네임, 이메일은 통계에 넣지 않아요.',
-    '<b>만드는 통계</b>: 동의한 사용자를 모아 데코별 보유율, 희귀 데코 획득률, 평균 남은 종류 수를 하루 한 번 계산해요.',
-    '<b>쓰는 곳</b>: 서비스를 고치고 데코 안내를 정할 때 운영자가 참고해요. 누가 무엇을 가졌는지 공개하거나 팔지 않아요.',
-    '<b>끄면</b>: 다음 계산부터 내 기록이 빠져요. 이미 계산한 통계 숫자는 남아요.',
-    '동의하지 않아도 모든 기능을 쓸 수 있어요.'
-  ];
-  var OVERSEAS = [
-    '<b>Supabase Inc.</b> (미국): 계정과 기록의 저장·로그인 처리. 이메일, 암호화한 비밀번호, 이름·프로필 사진(구글 가입), 동의 내역, 접속 시각, 데코 기록. 서버 위치는 서울이고, 탈퇴할 때까지 보관해요.',
-    '<b>Resend</b> (미국, 처리 지역 일본): 가입 확인·비밀번호 재설정 메일 발송. 이메일 주소와 메일 내용. 발송 기록은 업체 정책에 따라 보관해요.',
-    '가입하거나 로그인할 때, 메일을 보낼 때 인터넷(암호화 연결)으로 전달돼요.',
-    '동의하지 않으면 가입할 수 없어요. 가입하지 않아도 지금처럼 이 기기에서 모두 쓸 수 있어요.'
+    '<b>활용 대상</b><br>본계정의 데코 수집 기록만 활용하며, 부계정 기록, 닉네임 및 이메일은 통계 산출에서 제외합니다.',
+    '<b>통계 산출 항목</b><br>동의한 이용자의 기록을 바탕으로 데코별 보유율, 희귀 데코 획득률, 평균 미수집 종류 수 등을 매일 1회 산출합니다.',
+    '<b>활용 목적</b><br>서비스 개선 및 데코 수집 관련 정보 제공을 위한 참고 자료로 활용합니다. 이용자별 수집 내역은 공개하거나 판매하지 않습니다.',
+    '<b>동의 철회</b><br>언제든지 설정에서 동의를 철회할 수 있으며, 철회 이후 다음 통계 산출 시부터 해당 기록이 제외됩니다. 이미 산출된 통계 결과는 유지됩니다.',
+    '<b>동의 거부에 따른 불이익</b><br>동의하지 않더라도 서비스의 모든 기능을 제한 없이 이용할 수 있습니다.'
   ];
   function consentDetail(id){
     if(id === 'terms') return termsHtml();
-    var list = {privacy: PRIVACY, overseas: OVERSEAS, stats: STATS}[id];
-    var html = list ? '<ul class="terms">' + list.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '';
+    var inner = id === 'privacy' ? bullets(PRIVACY) : id === 'overseas' ? overseasHtml()
+      : id === 'stats' ? '<p>' + STATS_AGREE + '</p>' + bullets(STATS) : '';
+    if(!inner) return '';
     // 처리방침 요약 아래에 전문을 접어 둔다
-    return id === 'privacy' ? html + '<details class="policy-full"><summary>개인정보 처리방침 전문 보기</summary>' + docHtml(POLICY_DOC) + '</details>' : html;
+    return '<div class="terms consent-text">' + inner + '</div>' +
+      (id === 'privacy' ? '<details class="policy-full"><summary>개인정보 처리방침 전문 보기</summary>' + docHtml(POLICY_DOC) + '</details>' : '');
   }
-  function openConsent(){
+  // signup: 가입 정보를 입력하기 전에 받을 때. {back, agreed, onAgree(stats)}
+  // 없으면 이미 로그인했는데 동의 기록이 없는 사람(로그인 창의 Google로 처음 온 경우 등)에게 받는다
+  function openConsent(signup){
     var body = '<div class="consent"><label class="customToggleRow consent-all"><input type="checkbox" id="consentAll">' +
       '<span>전체 동의 (선택 항목 포함)</span></label>' + CONSENT_ITEMS.map(function(c){
       var detail = consentDetail(c.id);
@@ -223,10 +272,11 @@
       return '<div class="consent-row"><input type="checkbox" data-consent="' + c.id + '" aria-label="' + c.label + '">' +
         (detail ? '<details class="consent-doc"><summary>' + text + '</summary>' + detail + '</details>'
           : '<div class="consent-doc plain">' + text + '</div>') + '</div>';
-    }).join('') + '</div>';
+    }).join('') + '<p class="consent-foot">선택 항목에 동의하지 않아도 회원가입 및 서비스 이용이 가능합니다.</p></div>';
     function checked(id){ return document.querySelector('[data-consent="' + id + '"]').checked; }
     openModal('가입 동의', body, {
-      locked: true, okLabel: '동의하고 가입', cancelLabel: '가입 취소',
+      locked: !signup, okLabel: signup ? '동의하고 계속' : '동의하고 가입하기', cancelLabel: signup ? '뒤로' : '취소',
+      back: signup && signup.back,
       afterOpen: function(){
         var box = document.querySelector('.consent'), all = document.getElementById('consentAll');
         var each = Array.from(box.querySelectorAll('[data-consent]'));
@@ -238,8 +288,14 @@
           if(e.target === all) each.forEach(function(c){ c.checked = all.checked; });
           else all.checked = each.every(function(c){ return c.checked; });
         });
+        // 가입 정보 창에서 돌아오면 전에 고른 대로 둔다
+        if(signup && signup.agreed){
+          each.forEach(function(c){ c.checked = c.getAttribute('data-consent') !== 'stats' || signup.agreed.stats; });
+          all.checked = signup.agreed.stats;
+        }
       },
       onCancel: function(){
+        if(signup) return; // 아직 계정이 없으니 창만 닫는다
         deleteAccount().then(function(){ leaveToGate(); toast('가입을 취소하고 계정을 지웠어요.'); }, authError);
       },
       onSubmit: function(){
@@ -248,13 +304,9 @@
           return false;
         }
         var ok = document.getElementById('mOk'), stats = checked('stats');
+        if(signup){ signup.onAgree(stats); return false; }
         ok.disabled = true;
-        rpc('complete_signup', {p_age_ok: true, p_version: CONSENT_VERSION, p_stats: stats}).then(function(){
-          authMember = true;
-          closeModal();
-          toast('가입을 마쳤어요.');
-          syncNow();
-        }, function(err){ ok.disabled = false; authError(err); });
+        completeSignup(stats).then(closeModal, function(err){ ok.disabled = false; authError(err); });
         return false;
       }
     });
@@ -265,73 +317,122 @@
     if(password !== null && password.length < PW_MIN){ toast('비밀번호는 ' + PW_MIN + '자 이상이에요.'); return false; }
     return true;
   }
-  function openLogin(back){
+  var GOOGLE_BUTTON = '<button type="button" class="set-btn" data-login="google">Google로 계속하기</button><div class="login-or">또는 이메일</div>';
+  function loginField(type, id, label, autocomplete){
+    return '<input type="' + type + '" id="' + id + '" autocomplete="' + autocomplete + '" placeholder="' + label + '" aria-label="' + label + '">';
+  }
+  function fieldValue(id){ return document.getElementById(id).value; }
+  // email: 가입 창에서 돌아올 때 적어 둔 주소
+  function openLogin(back, email){
     var gate = loadGate();
-    var body = '<div class="login-box">' +
-      '<button type="button" class="set-btn" data-login="google">Google로 계속하기</button>' +
-      '<div class="login-or">또는 이메일</div>' +
-      '<input type="email" id="loginEmail" autocomplete="email" placeholder="이메일" aria-label="이메일">' +
-      '<input type="password" id="loginPw" autocomplete="current-password" placeholder="비밀번호 (' + PW_MIN + '자 이상)" aria-label="비밀번호">' +
+    var body = '<div class="login-box">' + GOOGLE_BUTTON +
+      loginField('email', 'loginEmail', '이메일', 'email') +
+      loginField('password', 'loginPw', '비밀번호', 'current-password') +
       '<label class="switch-row"><span><b>자동 로그인</b><small>30일 넘게 쓰지 않으면 다시 로그인해요.</small></span>' +
         '<input type="checkbox" role="switch" id="loginAuto"' + (!gate || gate.auto ? ' checked' : '') + '></label>' +
-      '<button type="button" class="set-btn" data-login="signup">이 이메일로 가입</button>' +
-      '<button type="button" class="login-link" data-login="forgot">비밀번호를 잊었어요</button></div>';
+      '<button type="button" class="login-link" data-login="forgot">비밀번호를 잊었어요</button>' +
+      '<button type="button" class="set-btn" data-login="signup">회원가입</button></div>';
     openModal('로그인', body, {
       okLabel: '로그인', cancelLabel: '닫기', back: back,
       onSubmit: function(){
-        var email = value('loginEmail').trim(), pw = value('loginPw');
+        var email = fieldValue('loginEmail').trim(), pw = fieldValue('loginPw');
         if(validLogin(email, pw)) signInPassword(email, pw).catch(authError);
         return false;
       },
       afterOpen: function(){
-        var box = document.querySelector('.login-box');
-        var signBtn = box.querySelector('[data-login="signup"]');
-        var sentTo = '', timer = null; // 확인 메일을 보낸 주소. 있으면 버튼은 '다시 보내기'
-        function resetSignup(){
-          clearInterval(timer);
-          sentTo = '';
-          signBtn.disabled = false;
-          signBtn.textContent = '이 이메일로 가입';
-        }
-        function waitResend(email){
+        if(email) document.getElementById('loginEmail').value = email;
+        // 구글은 다른 페이지로 다녀오므로 바꾸는 즉시 저장한다
+        document.getElementById('loginAuto').addEventListener('change', function(){ saveGate({auto: this.checked}); });
+        document.querySelector('.login-box').addEventListener('click', function(e){
+          var el = e.target.closest('[data-login]');
+          if(!el) return;
+          var act = el.getAttribute('data-login'), typed = fieldValue('loginEmail').trim();
+          if(act === 'google'){ forgetAgreed(); signInGoogle(); return; }
+          if(act === 'signup'){ startSignup(back, typed); return; }
+          if(!validLogin(typed, null)) return;
+          el.disabled = true;
+          sendRecovery(typed).then(function(){
+            el.disabled = false;
+            toast('가입한 이메일이면 재설정 메일이 가요. 링크를 이 브라우저에서 열어 주세요.', 8000);
+          }, function(err){ el.disabled = false; authError(err); });
+        });
+      }
+    });
+  }
+  // 가입: 동의를 먼저 받고, 그다음에 가입 정보를 정한다
+  function startSignup(back, email, agreed){
+    openConsent({back: function(){ openLogin(back, email); }, agreed: agreed,
+      onAgree: function(stats){ openSignup(back, email, {stats: stats}); }});
+  }
+  function openSignup(back, email, agreed){
+    var sent = false;
+    openModal('회원가입', '<div class="login-box">' + GOOGLE_BUTTON +
+      loginField('email', 'signEmail', '이메일', 'email') +
+      loginField('password', 'signPw', '비밀번호 (' + PW_MIN + '자 이상)', 'new-password') +
+      loginField('password', 'signPw2', '비밀번호 확인', 'new-password') +
+      '<p class="set-note" id="signMatch" aria-live="polite"></p></div>', {
+      okLabel: '가입하기', cancelLabel: '뒤로',
+      back: function(){ if(!sent) startSignup(back, email, agreed); },
+      onSubmit: function(){
+        var address = fieldValue('signEmail').trim(), pw = fieldValue('signPw');
+        if(!validLogin(address, pw)) return false;
+        if(pw !== fieldValue('signPw2')){ toast('두 비밀번호가 달라요.'); return false; }
+        var ok = document.getElementById('mOk');
+        ok.disabled = true;
+        signUpPassword(address, pw).then(function(){
+          keepAgreed({email: address.toLowerCase(), stats: agreed.stats});
+          if(!ok.isConnected) return; // 그사이 창을 닫았다
+          sent = true;
+          openSignupSent(back, address);
+        }, function(err){ ok.disabled = false; authError(err); });
+        return false;
+      },
+      afterOpen: function(){
+        if(email) document.getElementById('signEmail').value = email;
+        document.getElementById('signEmail').addEventListener('input', function(){ email = this.value.trim(); });
+        document.querySelector('[data-login="google"]').addEventListener('click', function(){
+          keepAgreed({google: true, stats: agreed.stats});
+          signInGoogle();
+        });
+        ['signPw', 'signPw2'].forEach(function(id){
+          document.getElementById(id).addEventListener('input', function(){
+            var again = fieldValue('signPw2');
+            document.getElementById('signMatch').textContent = !again ? '' : again === fieldValue('signPw') ? '비밀번호가 일치해요.' : '비밀번호가 달라요.';
+          });
+        });
+      }
+    });
+  }
+  function openSignupSent(back, email){
+    openModal('메일을 확인해 주세요', '<div class="waiting-hint"><b>' + esc(email) + '</b>로 확인 메일을 보냈어요. 메일의 링크를 <b>이 브라우저에서</b> 열면 가입이 이어져요.' +
+      '<br><br>오지 않으면 스팸함을 확인해 주세요. 이미 가입한 이메일이면 메일이 오지 않아요.</div>' +
+      '<div class="login-box"><button type="button" class="set-btn" id="signResend"></button></div>', {
+      okLabel: '확인', back: back, onSubmit: function(){},
+      afterOpen: function(){
+        document.getElementById('mCancel').style.display = 'none';
+        var button = document.getElementById('signResend'), timer = null;
+        function wait(){
           var left = RESEND_WAIT;
           clearInterval(timer);
-          sentTo = email;
-          signBtn.disabled = true;
           function tick(){
-            if(!signBtn.isConnected){ clearInterval(timer); return; }
-            signBtn.disabled = left > 0;
-            signBtn.textContent = '확인 메일 다시 보내기' + (left > 0 ? ' (' + left + '초)' : '');
+            if(!button.isConnected){ clearInterval(timer); return; }
+            button.disabled = left > 0;
+            button.textContent = '확인 메일 다시 보내기' + (left > 0 ? ' (' + left + '초)' : '');
             if(left-- <= 0) clearInterval(timer);
           }
           tick();
           timer = setInterval(tick, 1000);
         }
-        // 구글은 다른 페이지로 다녀오므로 바꾸는 즉시 저장한다
-        document.getElementById('loginAuto').addEventListener('change', function(){ saveGate({auto: this.checked}); });
-        // 주소를 고치면 새 가입으로 돌아간다
-        document.getElementById('loginEmail').addEventListener('input', function(){
-          if(sentTo && value('loginEmail').trim() !== sentTo) resetSignup();
+        button.addEventListener('click', function(){
+          button.disabled = true;
+          resendSignup(email).then(function(){
+            wait();
+            toast('다시 보냈어요. 가장 최근 메일의 링크를 열어 주세요.');
+          }, function(err){ button.disabled = false; authError(err); });
         });
-        box.addEventListener('click', function(e){
-          var el = e.target.closest('[data-login]');
-          if(!el) return;
-          var act = el.getAttribute('data-login');
-          if(act === 'google'){ signInGoogle(); return; }
-          var again = act === 'signup' && sentTo;
-          var email = value('loginEmail').trim(), pw = act === 'signup' && !again ? value('loginPw') : null;
-          if(!validLogin(email, pw)) return;
-          el.disabled = true;
-          var done = again ? resendSignup(email) : act === 'signup' ? signUpPassword(email, pw) : sendRecovery(email);
-          done.then(function(){
-            if(act === 'signup') waitResend(email); else el.disabled = false;
-            toast(act === 'signup' ? '확인 메일을 보냈어요. 가장 최근 메일의 링크를 이 브라우저에서 열어 주세요. 오지 않으면 스팸함을 확인해 주세요. 이미 가입한 이메일이면 메일이 오지 않아요.'
-              : '가입한 이메일이면 재설정 메일이 가요. 링크를 이 브라우저에서 열어 주세요.', 8000);
-          }, function(err){ el.disabled = false; authError(err); });
-        });
+        wait();
       }
     });
-    function value(id){ return document.getElementById(id).value; }
   }
   // 비밀번호 재설정(메일 링크)과 구글 계정의 이메일 로그인 추가가 함께 쓴다
   function openNewPassword(adding, back){
@@ -390,7 +491,7 @@
       statsConsent = {uid: uid, agreed: agreed};
       showStatsConsent();
       var when = new Date().toLocaleString('ko-KR', {dateStyle: 'long', timeStyle: 'short'});
-      toast(when + (agreed ? '에 통계 수집에 동의했어요.' : '에 통계 수집 동의를 철회했어요.'));
+      toast(when + (agreed ? '에 통계 활용에 동의했어요.' : '에 통계 활용 동의를 철회했어요.'));
     }, function(err){ showStatsConsent(); authError(err); });
   }
   function manageSectionHtml(){
@@ -403,12 +504,12 @@
       (authMember !== false && authSession.google && !authSession.password
         ? '<div class="set-row">' + authButton('addpw', '이메일 로그인 추가') + '</div>' : '') +
       (authMember === true
-        ? '<label class="switch-row stats-row"><span><b>사용자 수집 통계 동의 (선택)</b><small>내 본계정 기록을 사용자 통계에 넣어요.</small></span>' +
+        ? '<label class="switch-row stats-row"><span><b>수집 기록 통계 활용 동의 (선택)</b><small>' + STATS_AGREE + '</small></span>' +
           '<input type="checkbox" role="switch" id="statsToggle"' + (statsAgreed() === null ? ' disabled' : statsAgreed() ? ' checked' : '') + '></label>' +
-          '<details class="consent-doc stats-doc"><summary>어떻게 쓰이는지 보기</summary>' + consentDetail('stats') + '</details>'
+          '<details class="consent-doc stats-doc"><summary>통계 활용 안내</summary><ul class="terms">' + STATS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></details>'
         : '') +
       '<div class="set-row">' + authButton('leave', '회원 탈퇴', ' danger') + '</div>' +
-      '<p class="set-note">탈퇴하면 서버의 계정과 정보를 모두 지워요. 이 기기의 기록은 남아요.</p></div>';
+      '<p class="set-note">탈퇴하면 서버의 계정과 정보, 이 기기의 기록을 모두 지워요.</p></div>';
   }
   // 로그아웃하면 이 기기의 기록을 지운다. 서버에 저장된 것을 확인하지 못하면 한 번 더 묻는다
   function askLogout(back){
@@ -437,11 +538,33 @@
       onSubmit: function(){ done = true; removeAndLogout(); return false; }
     });
   }
+  // 탈퇴하면 서버의 계정과 함께 이 기기의 기록도 지운다
+  function askLeave(back){
+    var done = false;
+    openModal('회원 탈퇴', '<div class="waiting-hint">탈퇴하면 <b>서버의 계정과 정보, 이 기기의 기록</b>을 모두 지워요. <b>되돌릴 수 없어요.</b>' +
+      '<br><br>남겨 두려면 먼저 <b>내보내기</b>를 눌러 백업하세요.</div>', {
+      okLabel: '탈퇴', okDanger: true, midLabel: '내보내기', midKeeps: true, onMid: exportBackup,
+      back: function(){ if(!done && back) back(); },
+      onSubmit: function(){
+        var button = document.getElementById('mOk');
+        button.disabled = true;
+        deleteAccount().then(function(){
+          done = true;
+          removeLocalRecords();
+          saveGate({mode: ''});
+          
+          try{ sessionStorage.setItem('pikminAccountDeleted', '1'); }catch(e){}
+          location.reload();
+        }, function(err){ button.disabled = false; authError(err); });
+        return false;
+      }
+    });
+  }
   function removeAndLogout(){
     signOut();
     removeLocalRecords();
     saveGate({mode: ''});
-    setGateCookie(false);
+    
     try{ sessionStorage.setItem('pikminLoggedOut', '1'); }catch(e){}
     location.reload();
   }
@@ -453,9 +576,7 @@
     else if(act === 'logout') askLogout(back);
     else if(act === 'gate'){ closeModal(); showGate(); }
     else if(act === 'leave'){
-      askConfirm('탈퇴하면 서버의 계정과 정보를 모두 지워요. 이 기기의 기록은 남아요. 되돌릴 수 없어요.', function(){
-        deleteAccount().then(function(){ closeModal(); leaveToGate(); toast('탈퇴했어요.'); }, authError);
-      }, {okLabel: '탈퇴'});
+      askLeave(back);
     }
     else return false;
     return true;

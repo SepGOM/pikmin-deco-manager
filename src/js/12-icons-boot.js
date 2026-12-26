@@ -400,8 +400,8 @@
     });
     return true;
   }
-  startGate();
-  afterGate(function(){
+  var gateReady = startGate();
+  function firstGuide(){
     var key = 'pikminDecoSetupAsked' + KEY_SUFFIX;
     function markAsked(){ try{ localStorage.setItem(key, '1'); }catch(e){} }
     var asked;
@@ -432,8 +432,18 @@
     var installed = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
     function afterHome(){ intro(askSetup); }
     if(window.matchMedia('(pointer:coarse)').matches && !installed) openHomeGuide(afterHome); else afterHome();
-  });
-  startAuth();
+  }
+  // 새로 가입했고 이 기기에 수집 기록이 없으면 처음 온 사람으로 본다. 안내를 본 브라우저에서도 다시 띄운다
+  function guideNewMember(){
+    if(hasRecord()) return;
+    try{
+      localStorage.removeItem(INTRO_KEY);
+      localStorage.removeItem('pikminDecoSetupAsked' + KEY_SUFFIX);
+    }catch(e){}
+    if(gateQueue.indexOf(firstGuide) < 0) afterGate(firstGuide); // 가입 창이 닫히고 동기화한 뒤에 뜬다
+  }
+  afterGate(firstGuide);
+  gateReady.then(startAuth);
   try{
     if(sessionStorage.getItem('pikminSynced')){
       sessionStorage.removeItem('pikminSynced');
@@ -442,6 +452,10 @@
     if(sessionStorage.getItem('pikminLoggedOut')){
       sessionStorage.removeItem('pikminLoggedOut');
       toast('로그아웃하고 이 기기의 기록을 지웠어요.');
+    }
+    if(sessionStorage.getItem('pikminAccountDeleted')){
+      sessionStorage.removeItem('pikminAccountDeleted');
+      toast('탈퇴했어요. 이 기기의 기록도 지웠어요.');
     }
   }catch(e){}
 })();

@@ -2,7 +2,7 @@
   // 로그인이 있는 빌드에서만, 앱 위를 덮는 첫 화면. 로그인할지 그냥 쓸지 고른다.
   // 자동 로그인을 켜 두면 다음부터 바로 들어가고, 로그아웃했거나 로그인이 풀렸거나 오래 쓰지 않았으면 다시 보인다.
   var GATE_KEY = 'pikminDecoGate_v1' + KEY_SUFFIX; // {auto, mode: 'login'|'guest'|'', seen}
-  var GATE_COOKIE = 'pikminDecoOpen' + KEY_SUFFIX; // 브라우저를 닫으면 사라진다. 자동 로그인을 끈 사람을 가른다
+  var GATE_LOCK = 'pikminDecoAlive' + KEY_SUFFIX; // 열려 있는 탭마다 쥐고 있다. 탭이 닫히면 저절로 풀린다
   var GATE_IDLE_DAYS = 30;
   var gateQueue = []; // 대문을 지난 뒤에 할 일(처음 안내 등)
   var gateTimer = null, gateReturning = false; // 로그인하고 돌아와 처리하는 중
@@ -12,9 +12,22 @@
     var pref = Object.assign({auto: true, mode: '', seen: Date.now()}, loadGate(), patch);
     try{ localStorage.setItem(GATE_KEY, JSON.stringify(pref)); }catch(e){}
   }
-  function setGateCookie(on){
-    document.cookie = GATE_COOKIE + '=1; path=/; SameSite=Lax' + (on ? '' : '; Max-Age=0');
+  // 새로고침이 아니면 앱을 새로 연 것이다. 브라우저를 껐다 켜며 탭이 되살아난 것도 여기에 든다.
+  // 세션 쿠키는 브라우저가 되살려 둘 수 있어 쓰지 않는다
+  function openedAnew(){
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    return !nav || nav.type !== 'reload';
   }
+  function otherTabOpen(){
+    if(!navigator.locks) return Promise.resolve(false);
+    return navigator.locks.query().then(function(all){
+      return all.held.some(function(l){ return l.name === GATE_LOCK; });
+    }, function(){ return false; });
+  }
+  function holdTab(){
+    if(navigator.locks) navigator.locks.request(GATE_LOCK, {mode: 'shared'}, function(){ return new Promise(function(){}); }).catch(function(){});
+  }
+  function gateIdle(pref){ return !!pref && Date.now() - pref.seen > GATE_IDLE_DAYS * 24 * 60 * 60 * 1000; }
   function gateOpen(){ return !document.getElementById('gate').hidden; }
   function gateBackground(on){
     document.documentElement.classList.toggle('gate-open', on);
@@ -22,7 +35,6 @@
   }
   function showGate(notice){
     if(!AUTH_CONFIG) return;
-    setGateCookie(false);
     document.getElementById('gateIcon').src = document.querySelector('.app-icon').src;
     document.getElementById('gateOther').hidden = !authSession;
     document.getElementById('gateLogin').textContent = authSession ? authSession.email + ' 계속하기' : '로그인하고 시작';
@@ -34,7 +46,6 @@
   }
   // 대문을 닫는다. 로그인에 성공해도 불린다
   function passGate(){
-    setGateCookie(true);
     gateReturning = false;
     if(gateOpen()){
       document.getElementById('gate').hidden = true;
@@ -74,22 +85,34 @@
     }catch(e){}
   }
 
-  // 앱을 열 때 대문을 보일지 정한다. startAuth보다 먼저 부른다
+  // 앱을 열 때 대문을 보일지 정한다. 로그인 처리(startAuth)는 돌려준 약속이 끝난 뒤에 시작한다
   function startGate(){
-    if(!AUTH_CONFIG) return;
+    if(!AUTH_CONFIG) return Promise.resolve();
     // 로그인에서 돌아온 주소는 그대로 통과시킨다(성공하면 로그인 처리에서 대문 표시를 남긴다)
-    if(/[?&#](code|auth|error_description)=/.test(location.search + location.hash)){ setGateCookie(true); gateReturning = true; return; }
+    if(/[?&#](code|auth|error_description)=/.test(location.search + location.hash)){ gateReturning = true; holdTab(); return Promise.resolve(); }
     var pref = loadGate();
-    var fresh = document.cookie.split('; ').indexOf(GATE_COOKIE + '=1') < 0; // 브라우저를 새로 연 것
-    var idle = !!pref && Date.now() - pref.seen > GATE_IDLE_DAYS * 24 * 60 * 60 * 1000;
-    var show = !pref || idle || (!pref.auto && fresh) || (pref.mode === 'login' && !authSession) || !pref.mode;
+    var idle = gateIdle(pref);
+    var show = !pref || idle || (pref.mode === 'login' && !authSession) || !pref.mode;
     var notice = '';
-    if(pref && authSession && (idle || (!pref.auto && fresh))){
+    // 자동 로그인을 끈 사람이 새로 열었다. 다른 탭이 열려 있으면 이어 쓰는 것이다
+    var check = !!pref && !idle && !!authSession && !pref.auto && openedAnew();
+    if(pref && authSession && idle){
       signOut();
-      if(idle) notice = '오랫동안 사용하지 않아 로그아웃했어요.';
+      notice = '오랫동안 사용하지 않아 로그아웃했어요.';
     } else if(pref && pref.mode === 'login' && !authSession) notice = '로그인이 풀렸어요.';
     saveGate(pref ? {} : {mode: ''});
-    if(show) showGate(notice); else setGateCookie(true);
+    if(!check){
+      holdTab();
+      if(show) showGate(notice);
+      return Promise.resolve();
+    }
+    showGate(); // 확인하는 잠깐 동안 화면을 가린다
+    return otherTabOpen().then(function(open){
+      holdTab();
+      if(open){ passGate(); return; }
+      signOut();
+      showGate();
+    });
   }
 
   document.getElementById('gateLogin').addEventListener('click', function(){
@@ -105,4 +128,9 @@
     refreshNotices();
     passGate();
   });
-  document.addEventListener('visibilitychange', function(){ if(AUTH_CONFIG && loadGate() && !gateOpen()) saveGate({seen: Date.now()}); });
+  document.addEventListener('visibilitychange', function(){
+    if(!AUTH_CONFIG || !loadGate() || gateOpen()) return;
+    // 켜 둔 채 오래 지난 탭으로 돌아오면, 마지막 사용 시각을 새로 쓰지 않고 다시 열어 판정한다
+    if(!document.hidden && authSession && gateIdle(loadGate())){ location.reload(); return; }
+    saveGate({seen: Date.now()});
+  });

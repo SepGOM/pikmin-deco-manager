@@ -206,12 +206,13 @@
       // 올리지 않는 옛 키만 있는 기기는 빈 것으로 본다
       var mineHas = hasData(toServer(mine));
       if(!srv){
-        // 다른 기기에서 지운 부계정은 묻는다
-        if(base && base.rev && id !== 1 && !rows[id]){
+        // 다른 기기에서 지운 것(부계정 삭제, 처음 상태로 되돌리기)은 다시 올리지 않고 묻는다
+        if(base && base.rev && !rows[id] && (mineHas || id !== 1)){
           if(choice === 'server') drops.push(id);
           else if(choice === 'local') uploads.push({id: id, rev: 0});
           else conflicts.push({id: id, mine: mine});
         } else if(mineHas) uploads.push({id: id, rev: 0});
+        else if(!rows[id]) delete meta.slots[id];
         return;
       }
       var mineHash = localHash(id), theirHash = serverHash(srv);
@@ -289,6 +290,12 @@
       meta.slots[id] = Object.assign(meta.slots[id] || {}, {rev: srv.rev, hash: serverHash(srv)});
     });
     drops.forEach(function(id){
+      if(id === 1){ // 본계정은 남기고 기록만 비운다
+        ['pikminDecoState_v2', 'pikminDecoWait_v1'].forEach(function(k){ localStorage.setItem(k + accountSuffix(1), '{}'); });
+        if(accounts.current === 1){ state = {}; waitState = {}; }
+        delete meta.slots[id];
+        return;
+      }
       ['pikminDecoState_v2', 'pikminDecoWait_v1'].forEach(function(k){ localStorage.removeItem(k + accountSuffix(id)); });
       accounts.list = accounts.list.filter(function(a){ return a.id !== id; });
       if(accounts.current === id) accounts.current = 1;
@@ -352,14 +359,17 @@
     }catch(e){}
   }
 
+  // 획득 데코: 수집함으로 남은 종류(지금 0마리여도 센다). 획득 마릿수: 지금 가진 데코 피크민
   function recordSummary(r){
-    var cells = 0, total = 0;
+    var got = {}, total = 0;
     Object.keys(r.state).forEach(function(k){
       var v = r.state[k];
-      if(typeof v !== 'number' || v <= 0 || /^(rare|pin::|migrated::)/.test(k) || /::seen$/.test(k)) return;
-      cells++; total += v;
+      if(/^(rare|pin::|migrated::)/.test(k)) return;
+      if(/::seen$/.test(k)){ if(v) got[k.slice(0, -6)] = true; return; }
+      if(typeof v !== 'number' || v <= 0) return;
+      got[k] = true; total += v;
     });
-    return '보유 ' + cells + '칸 · ' + total + '마리';
+    return '획득 데코 ' + Object.keys(got).length + '종 · 획득 마릿수 ' + total + '마리';
   }
   function askConflicts(list){
     var body = '<p class="set-note">기기와 서버의 기록이 달라요. 계정마다 쓸 쪽을 골라 주세요. 고르지 않은 쪽은 덮어써져요.</p>' +
@@ -372,7 +382,7 @@
         return '<div class="sync-acc"><h4>' + esc(accountName(a)) + '</h4>' +
           pick('local', '이 기기 기록', recordSummary(toServer(c.mine))) +
           (c.theirs ? pick('server', '서버 기록', recordSummary(c.theirs) + ' · ' + stampText(Date.parse(c.theirs.updated_at)) + ' 저장')
-            : pick('server', '여기서도 삭제', '다른 기기에서 지운 계정이에요')) + '</div>';
+            : pick('server', '여기서도 삭제', '다른 기기에서 지웠어요')) + '</div>';
       }).join('');
     openModal('기록 고르기', body, {
       locked: true, okLabel: '적용', cancelLabel: '나중에',

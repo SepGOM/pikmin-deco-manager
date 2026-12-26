@@ -20,13 +20,14 @@
         try{ localStorage.removeItem(k + accountSuffix(id)); }catch(e){}
       });
       accounts.list.splice(accounts.list.indexOf(a), 1);
+      if(accounts.list.length < 2) accounts.multi = false;
       if(accounts.current === id){ switchAccount(1); return; }
       saveAccounts();
       if(after) after();
     }, {okLabel: '삭제'});
   }
   function syncAccountUi(){
-    document.getElementById('accountBtn').hidden = !accounts.multi;
+    document.getElementById('accountBtn').hidden = !accounts.multi || accounts.list.length < 2;
     updateAccountLine();
   }
   function openAccountPicker(){
@@ -52,7 +53,7 @@
     '방문 횟수를 파악하기 위해 쿠키 없는 익명 방문 통계(Cloudflare Web Analytics)를 사용합니다. 개인을 식별하는 정보는 수집하지 않으며, 입력한 기록은 통계에 포함되지 않습니다.',
     '브라우저 데이터를 지우거나 기기를 바꾸면 기록이 사라질 수 있습니다. <b>설정 → 백업 내보내기</b>로 백업해 주세요.',
     '데코 구성과 희귀 레벨 등의 계산은 게임과 다를 수 있습니다.',
-    KAKAO_URL ? '<b>의견 보내기</b>에서 고른 방식에 따라 Google 설문 페이지나 카카오톡 오픈채팅이 열립니다.'
+    SUPPORT_EMAIL ? '<b>의견 보내기</b>에서 고른 방식에 따라 Google 설문 페이지나 메일 앱이 열립니다.'
       : '<b>의견 보내기</b>를 누르면 Google 설문 페이지가 열립니다.'
   ];
   // 로그인이 있는 빌드의 이용약관. 내용을 바꾸면 시행일과 CONSENT_VERSION도 함께 바꾼다
@@ -86,9 +87,9 @@
         '<b>가입 확인(필수)</b>: 만 14세 이상 확인, 동의 내역과 시각. 목적: 가입 자격과 동의 여부 확인',
         '<b>기록 보관(필수)</b>: 데코 수집 기록, 일반 피크민 수, 게임 계정 닉네임, 이전 기록(계정마다 최근 5개). 목적: 기기 간 동기화와 기록 복구',
         '<b>이용 정보(자동)</b>: 마지막 접속 시각, 접속 IP 주소와 기기·브라우저 정보. 목적: 서비스 운영, 부정 이용 방지, 미접속 계정 정리',
-        '<b>사용자 수집 통계(선택)</b>: 본계정의 데코 기록. 목적: 동의한 사용자의 데코별 보유율, 희귀 데코 획득률, 평균 남은 종류 수를 계산해 서비스 개선과 안내에 참고. 동의하지 않아도 모든 기능을 쓸 수 있습니다.']],
+        '<b>수집 기록 통계 활용(선택)</b>: 본계정의 데코 수집 기록. 목적: 동의한 이용자의 데코별 보유율, 희귀 데코 획득률, 평균 미수집 종류 수 등을 매일 1회 산출해 서비스 개선 및 데코 수집 관련 정보 제공에 참고. 동의하지 않아도 모든 기능을 이용할 수 있습니다.']],
     ['2. 보유 기간',
-      ['회원 정보와 기록: 탈퇴할 때까지. 탈퇴하면 바로 삭제합니다.',
+      ['회원 정보와 기록: 탈퇴할 때까지. 탈퇴하면 서버의 정보와 탈퇴한 기기의 기록을 바로 삭제합니다. 다른 기기에 저장된 기록은 그 기기에서 초기화해 주세요.',
         '가입 동의를 마치지 않은 계정: 만든 지 24시간이 지나면 삭제합니다.',
         '1년 동안 접속하지 않은 계정: 30일 전에 메일로 알린 뒤 서버의 계정과 기록을 삭제합니다. 기기에 저장된 기록은 그대로입니다.',
         '개인을 알아볼 수 없는 합계 통계는 계속 보관할 수 있습니다.',
@@ -96,15 +97,15 @@
     ['3. 제3자 제공', '운영자는 개인정보를 판매하거나 제3자에게 제공하지 않습니다. 법령에 근거가 있는 경우는 예외입니다. 통계는 운영자만 봅니다.'],
     ['4. 처리 위탁과 국외 이전', '서비스 제공을 위해 아래 업체에 처리를 맡깁니다. 정보는 이용할 때마다 암호화된 연결로 전달됩니다.',
       ['<b>Supabase Inc.</b>(미국): 계정·기록 저장과 로그인 처리. 1항의 정보. 서버 위치는 대한민국(서울). 탈퇴할 때까지 보관',
-        '<b>Resend</b>(미국, 처리 지역 일본): 가입 확인·비밀번호 재설정 등 메일 발송. 이메일 주소와 메일 내용. 업체 정책에 따라 보관',
+        '<b>Resend</b>(미국, 처리 지역 일본): 가입 확인·비밀번호 재설정 등 메일 발송. 이메일 주소와 메일 내용. 발송일로부터 30일 보관',
         '<b>GitHub, Inc.</b>(미국): 웹사이트 제공. 접속 IP 주소와 브라우저 정보. 업체 정책에 따라 보관',
         '<b>Cloudflare, Inc.</b>(미국): 방문 통계(Web Analytics). 방문한 주소, 브라우저·기기 종류 등 개인을 식별하지 않는 정보. 업체 정책에 따라 보관'],
       '국외 이전을 원하지 않으면 가입하지 않고 이용할 수 있습니다. 가입한 뒤에는 탈퇴해 거부할 수 있습니다.',
       'Google 계정으로 로그인하면 Google이 자체 처리방침에 따라 본인 확인을 처리합니다.'],
     ['5. 이용자의 권리와 행사 방법',
       ['내 정보와 기록의 확인: 앱 화면과 <b>설정 → 백업 내보내기</b>',
-        '기록 고치기와 지우기: 앱 화면과 <b>설정 → 초기화</b>. 서버의 이전 기록까지 바로 지우려면 탈퇴해 주세요.',
-        '통계 수집 동의 철회: <b>설정 → 계정 관리 → 사용자 수집 통계 동의</b> 끄기',
+        '기록 고치기와 지우기: 앱 화면과 <b>설정 → 초기화</b>. 서버의 이전 기록까지 바로 지우려면 <b>처음 상태로 되돌리기</b>를 사용해 주세요.',
+        '통계 활용 동의 철회: <b>설정 → 계정 관리 → 수집 기록 통계 활용 동의</b> 끄기',
         '필수 동의 철회와 삭제: <b>설정 → 계정 관리 → 회원 탈퇴</b>',
         '그 밖의 열람·정정·삭제·처리정지 요청: <b>설정 → 의견 보내기</b>로 알려 주세요. 지체 없이 처리합니다.']],
     ['6. 파기 방법', '보유 기간이 끝나거나 탈퇴하면 데이터베이스에서 복구할 수 없게 삭제합니다.'],
@@ -112,10 +113,10 @@
       ['모든 전송 구간 암호화(HTTPS)', '비밀번호는 복원할 수 없는 형태로 저장',
         '이용자는 자기 정보만 읽고 쓸 수 있게 데이터베이스 접근 제한', '관리 계정과 비밀 키는 운영자만 보유']],
     ['8. 브라우저 저장 공간과 쿠키',
-      '기록, 설정, 로그인 상태는 브라우저 저장 공간(localStorage)에 저장합니다. 자동 로그인 여부를 가리기 위해 브라우저를 닫으면 사라지는 쿠키 하나를 씁니다. 광고나 추적용 쿠키는 쓰지 않습니다.',
+      '기록, 설정, 로그인 상태는 브라우저 저장 공간(localStorage)에 저장합니다. 광고나 추적용을 포함해 쿠키는 쓰지 않습니다.',
       '브라우저 설정에서 저장 공간과 쿠키를 지우거나 막을 수 있으며, 이 경우 기록이 사라지거나 로그인이 유지되지 않을 수 있습니다.'],
     ['9. 만 14세 미만', '만 14세 미만은 가입할 수 없습니다. 확인되면 계정을 삭제합니다.'],
-    ['10. 개인정보 보호책임자', '데코 도감 운영자. 문의: <b>설정 → 의견 보내기</b>'],
+    ['10. 개인정보 보호책임자', '데코 도감 운영자. 문의: <a href="mailto:support@mybloomdeco.app">support@mybloomdeco.app</a> 또는 <b>설정 → 의견 보내기</b>'],
     ['11. 권익침해 구제', '아래 기관에 상담이나 분쟁 해결을 요청할 수 있습니다.',
       ['개인정보침해 신고센터: 118 (privacy.kisa.or.kr)', '개인정보 분쟁조정위원회: 1833-6972 (kopico.go.kr)',
         '대검찰청: 1301 (spo.go.kr)', '경찰청: 182 (ecrm.police.go.kr)']],
@@ -138,18 +139,18 @@
     if(!AUTH_CONFIG) return '<ul class="terms">' + TERMS.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>';
     return docHtml(TERMS_DOC);
   }
-  // 카카오톡 주소가 있으면 의견 보내기에서 방식을 고른다. 아이콘은 상표 로고 대신 직접 그린 모양을 쓴다
-  var FEEDBACK_WAYS = [
-    {url:function(){ return FEEDBACK_URL; }, name:'설문 폼', desc:'버그나 요청을 남겨요',
-      icon:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'},
-    {url:function(){ return KAKAO_URL; }, name:'카카오톡 1:1', desc:'스크린샷과 함께 물어봐요. 답장이 늦을 수 있어요',
-      icon:'<path d="M12 4c5 0 9 3.100 9 7s-4 7-9 7c-.8 0-1.600-.1-2.300-.2L5 20.500l1.200-3.900C4.200 15.300 3 13.300 3 11c0-3.900 4-7 9-7z"/>'}
-  ];
+  // 메일 주소가 있으면 의견 보내기에서 방식을 고른다. 메일 앱이 없는 기기를 위해 주소를 보여 주고 복사도 되게 한다
   function openFeedback(back){
-    var body = '<div class="fb-list">' + FEEDBACK_WAYS.filter(function(w){ return w.url(); }).map(function(w){
-      return '<a class="fb-way" href="' + esc(w.url()) + '" target="_blank" rel="noopener noreferrer">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true">' + w.icon + '</svg><span><b>' + w.name + '</b><small>' + w.desc + '</small></span></a>';
-    }).join('') + '</div>';
+    function way(url, icon, name, desc, attrs){
+      return '<a class="fb-way" href="' + esc(url) + '"' + (attrs || '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icon +
+        '"/></svg><span><b>' + name + '</b><small>' + desc + '</small></span></a>';
+    }
+    var body = '<div class="fb-list">' +
+      (FEEDBACK_URL ? way(FEEDBACK_URL, 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', '오류 신고 및 제안', '서비스 이용 중 발견한 오류나 개선 의견을 보내 주세요.',
+        ' target="_blank" rel="noopener noreferrer"') : '') +
+      '<div class="fb-mail">' + way('mailto:' + SUPPORT_EMAIL, 'M3 6h18v12H3zM3 7l9 7 9-7', '이메일 문의', esc(SUPPORT_EMAIL)) +
+      '<button type="button" class="set-btn" id="fbCopy">주소 복사</button></div></div>' +
+      '<p class="set-note">답변이 필요하거나 스크린샷을 첨부할 경우 이메일로 문의해 주세요.</p>';
     openModal('의견 보내기', body, {
       okLabel: '닫기', onSubmit: function(){}, x: true, back: back,
       afterOpen: function(){
@@ -157,6 +158,11 @@
         // 링크가 열린 뒤에 창을 닫는다
         document.querySelector('.fb-list').addEventListener('click', function(e){
           if(e.target.closest('.fb-way')) setTimeout(closeModal, 0);
+        });
+        document.getElementById('fbCopy').addEventListener('click', function(){
+          function fail(){ toast('복사하지 못했어요. ' + SUPPORT_EMAIL + '로 보내 주세요.'); }
+          if(!navigator.clipboard){ fail(); return; }
+          navigator.clipboard.writeText(SUPPORT_EMAIL).then(function(){ toast('메일 주소를 복사했어요.'); }, fail);
         });
       }
     });
@@ -201,12 +207,12 @@
         '<label class="customToggleRow"><input type="checkbox" class="guideOff"' + (isGuideOff() ? ' checked' : '') + '> 초기 설정 안내 보지 않기</label></div>' +
       '<div class="set-sec"><h4>정보</h4><p class="set-note">버전 ' + esc(APP_VERSION) + '</p><div class="set-row">' +
         btn('log', '업데이트 기록') + btn('terms', '이용 약관') + (AUTH_CONFIG ? btn('policy', '개인정보 처리방침') : '') +
-        (KAKAO_URL ? '<button type="button" class="set-btn" data-act="feedback">의견 보내기</button>'
+        (SUPPORT_EMAIL ? '<button type="button" class="set-btn" data-act="feedback">의견 보내기</button>'
           : FEEDBACK_URL ? '<a class="set-btn" href="' + esc(FEEDBACK_URL) + '" target="_blank" rel="noopener noreferrer">의견 보내기</a>' : '') + '</div></div>' +
       // 설명은 마우스를 올리면 보이고, 누른 뒤 확인 창에서 다시 알린다
       '<div class="set-sec"><h4>초기화</h4><div class="set-row">' +
-        btn('reset', '기록 초기화').replace('set-btn', 'set-btn danger" title="지금 계정의 수집 기록만 지워요') +
-        btn('wipe', '전체 초기화').replace('set-btn', 'set-btn danger solid" title="모든 기록과 설정을 지워요') + '</div></div>' +
+        btn('reset', '수집 기록 지우기').replace('set-btn', 'set-btn danger" title="수집 기록만 지워요. 설정은 남아요') +
+        btn('wipe', '처음 상태로 되돌리기').replace('set-btn', 'set-btn danger solid" title="모든 계정의 기록과 설정을 지워요') + '</div></div>' +
       manageSectionHtml();
   }
   // 이 앱이 저장한 것을 모두 지우고 새로 연다. 관리자·베타의 데코 구성(편집한 내용)은 남긴다
@@ -216,6 +222,7 @@
       Object.keys(localStorage).forEach(function(k){
         if(own.test(k) && !(k === CATALOG_KEY && !IS_USER)) localStorage.removeItem(k);
       });
+      localStorage.setItem(PULLED_KEY, String(Date.now())); // 다른 탭도 새로 열어 지운 기록이 되살아나지 않게
       // 베타·관리자는 비어 있으면 같은 브라우저의 원본 기록을 복사해 오므로 빈 값을 남긴다
       if(KEY_SUFFIX) ['pikminDecoState_v2','pikminDecoWait_v1','pikminDecoDashView_v1'].forEach(function(k){
         localStorage.setItem(k + KEY_SUFFIX, '{}');
@@ -224,13 +231,28 @@
     }catch(e){}
     location.reload();
   }
+  // 로그인 중이면 서버의 기록·닉네임·이전 기록까지 지운다(로그인 계정은 남는다). 서버에서 지우지 못하면 아무것도 지우지 않는다
+  function serverHasRecords(){ return !!(AUTH_CONFIG && authSession && authSession.uid && authMember !== false); }
+  function wipeEverything(){
+    if(!serverHasRecords()){ wipeAll(); return; }
+    clearTimeout(syncTimer);
+    syncHeld = true; // 지우는 사이에 다시 올리지 않는다
+    if(syncing){ setTimeout(wipeEverything, 300); return; }
+    userFetch('/rest/v1/game_accounts?user_id=eq.' + authSession.uid, {method: 'DELETE'}).then(function(){
+      signOut();
+      wipeAll();
+    }, function(){
+      syncHeld = false;
+      toast('서버의 기록을 지우지 못해 아무것도 지우지 않았어요. 연결을 확인해 주세요.');
+    });
+  }
   function openWipe(back){
-    openModal('전체 초기화', '<div class="waiting-hint"><b>모든 계정의 기록, 닉네임, 설정</b>을 지우고 처음 상태로 되돌려요. ' +
-      '<b>되돌리기로도 되살릴 수 없어요.</b>' +
-      (AUTH_CONFIG && authSession ? ' 로그아웃되며, 서버에 저장된 기록은 남아서 다시 로그인하면 내려받아요.' : '') + '<br><br>남겨 두고 싶다면 먼저 <b>내보내기</b>를 눌러 백업하세요.</div>', {
+    openModal('처음 상태로 되돌리기', '<div class="waiting-hint"><b>모든 계정의 기록, 닉네임, 설정</b>을 지우고 처음 상태로 되돌려요. ' +
+      (serverHasRecords() ? '<b>서버에 저장된 기록도 함께 지우고</b> 로그아웃해요. 로그인 계정은 남아요. ' : '') +
+      '<b>되돌리기로도 되살릴 수 없어요.</b><br><br>남겨 두고 싶다면 먼저 <b>내보내기</b>를 눌러 백업하세요.</div>', {
       okLabel: '모두 지우기', okDanger: true, midLabel: '내보내기', midKeeps: true, onMid: exportBackup, back: back,
       onSubmit: function(){
-        askConfirm('정말 모두 지울까요? 되돌릴 수 없어요.', wipeAll, {okLabel: '모두 지우기'});
+        askConfirm('정말 모두 지울까요? 되돌릴 수 없어요.', wipeEverything, {okLabel: '모두 지우기'});
         return false;
       }
     });
@@ -288,7 +310,7 @@
         if(act === 'saveName') saved(el.closest('.set-row'));
         else if(act === 'wipe') openWipe(again);
         else if(act === 'sync') syncAgainNow();
-        else if(act === 'reset') resetRecords(again, function(){ toast('기록을 초기화했어요. ↩ 버튼으로 되돌릴 수 있어요.'); });
+        else if(act === 'reset') resetRecords(again, function(message){ toast(message); });
         else if(act === 'export'){ exportBackup(); redraw(); }
         else if(act === 'import'){ closeModal(); document.getElementById('importFile').click(); }
         else if(act === 'switch') switchAccount(id);
@@ -308,5 +330,5 @@
   }
   document.getElementById('settingsBtn').addEventListener('click', function(){ this.blur(); openSettings(); });
   document.getElementById('accountBtn').addEventListener('click', function(){ this.blur(); openAccountPicker(); });
-  document.getElementById('accountBtn').hidden = !accounts.multi;
+  document.getElementById('accountBtn').hidden = !accounts.multi || accounts.list.length < 2;
 
