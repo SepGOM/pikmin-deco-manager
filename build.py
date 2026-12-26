@@ -89,6 +89,8 @@ AUTH_PROD = {'url': 'https://qmlrxqfldyzibjoikfdb.supabase.co',
              'key': 'sb_publishable_OWPs7o8m1f7LELHSk9x-LA_xJWNbjdC',
              # Turnstile 사이트 키(공개 값). 비밀 키는 Supabase에만 넣는다(순서는 운영서버_설정.md)
              'captcha': '0x4AAAAAAHCxFklT5h0kj4fB'}
+# 운영자 화면(src/ops.html)을 웹에 올릴지. 운영 서버에 05_admin.sql을 넣기 전에는 False로 둔다
+OPS_PUBLISH = True
 TARGETS = {
     'docs/index.html': ('user', '', ''),
     'index_admin.html': ('admin', '_admin', '관리자'),
@@ -308,6 +310,16 @@ def privacy_page(source):
     return PRIVACY_PAGE % {'title': TITLE, 'body': '\n'.join(out)}
 
 
+def ops_page(config, auth_key, app_page):
+    page = (SRC / 'ops.html').read_text(encoding='utf-8')
+    for old, new in (('__CONNECT__', config['url']),
+                     ('var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps({k: config[k] for k in ('url', 'key')})),
+                     ("var AUTH_KEY = 'pikminDecoAuth_v1_beta';", "var AUTH_KEY = '%s';" % auth_key),
+                     ("var APP_PAGE = './index_beta.html';", "var APP_PAGE = '%s';" % app_page)):
+        page = replace_exact(page, old, new, 1)
+    return page
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != '--admin']
     admin_only = '--admin' in sys.argv[1:]
@@ -346,6 +358,7 @@ def main():
     BETA.write_text(beta, encoding='utf-8')
     print('만듦:', BETA.name)
     (ROOT / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')  # 베타에서 열어 보는 용도
+    (ROOT / 'ops.html').write_text(ops_page(AUTH_DEV, 'pikminDecoAuth_v1_beta', './index_beta.html'), encoding='utf-8')
     for name, (mode, suffix, label) in TARGETS.items():
         if admin_only and mode != 'admin':
             continue
@@ -367,6 +380,8 @@ def main():
                 json.dumps(MANIFEST, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             (path.parent / '.nojekyll').touch()
             (path.parent / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')
+            if OPS_PUBLISH:
+                (path.parent / 'ops.html').write_text(ops_page(AUTH_PROD, 'pikminDecoAuth_v1', './'), encoding='utf-8')
             # 도움말 그림은 배포본 옆에도 같은 경로로 둔다
             target = path.parent / 'assets' / 'help'
             if target.exists():

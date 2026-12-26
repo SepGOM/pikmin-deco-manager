@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://qmlrxqfldyzibjoikfdb.supabase.co">
+<title>데코 도감 운영 현황</title>
+<style>
+  :root{color-scheme:light dark;--bg:#f5f2eb;--card:#fff;--text:#2b2a26;--dim:#77736a;--border:#e2ded3;--c1:#2a78d6;--c2:#d9601f;--c3:#14875c;}
+  @media (prefers-color-scheme:dark){:root{--bg:#171714;--card:#22221e;--text:#eceae3;--dim:#a19d92;--border:#383731;--c1:#5b9ff0;--c2:#f0854f;--c3:#3cc492;}}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;}
+  main{max-width:860px;margin:0 auto;padding:20px 14px 48px;}
+  h1{font-size:20px;margin:0;} h2{font-size:14px;margin:0 0 8px;}
+  header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;}
+  button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:7px 10px;}
+  button[aria-pressed="true"]{border-color:var(--c1);color:var(--c1);font-weight:700;}
+  section,.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;}
+  section{margin-top:12px;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
+  .card small{color:var(--dim);display:block;} .card b{font-size:24px;}
+  .note{color:var(--dim);font-size:12px;margin:6px 0 0;}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-bottom:4px;}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;}
+  svg{width:100%;height:auto;display:block;} svg text{fill:var(--dim);font-size:11px;} svg .grid{stroke:var(--border);}
+  .controls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+  table{width:100%;border-collapse:collapse;} th,td{text-align:left;padding:6px 4px;border-top:1px solid var(--border);}
+  th{font-size:12px;color:var(--dim);font-weight:600;} td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  td small{color:var(--dim);display:block;}
+  #message{margin-top:24px;text-align:center;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>운영 현황</h1><button type="button" id="reload">새로고침</button></header>
+  <p id="message" role="status">불러오는 중…</p>
+  <div id="board" hidden>
+    <div class="cards" id="cards"></div>
+    <section><h2>활성 사용자 (최근 30일)</h2><div id="activeChart"></div></section>
+    <section><h2>가입자와 통계 동의 (최근 30일)</h2><div id="memberChart"></div></section>
+    <section><h2>날짜별 새 가입 (최근 30일)</h2><div id="signupChart"></div>
+      <p class="note">탈퇴한 계정은 빠져서 지난 날짜의 수가 줄 수 있어요.</p></section>
+    <section>
+      <h2>데코 통계</h2>
+      <p class="note" id="statsNote"></p>
+      <div id="items">
+        <div class="controls">
+          <button type="button" data-metric="own_rate" aria-pressed="true">보유율</button>
+          <button type="button" data-metric="rare_rate" aria-pressed="false">희귀 획득률</button>
+          <button type="button" data-metric="remaining_avg" aria-pressed="false">평균 남은 수</button>
+          <select id="order" aria-label="정렬"><option value="low">낮은 순</option><option value="high">높은 순</option></select>
+          <select id="group" aria-label="분류"></select>
+          <input type="search" id="search" placeholder="데코 이름" aria-label="데코 이름 검색">
+        </div>
+        <table><thead><tr><th>데코</th><th class="num" id="valueHead">보유율</th></tr></thead><tbody id="rows"></tbody></table>
+        <p class="note"><button type="button" id="more">더 보기</button></p>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  // build.py가 채운다. 앱이 저장한 로그인을 읽기만 한다(갱신·저장하면 앱의 로그인이 풀릴 수 있다)
+  var AUTH_CONFIG = {"url": "https://qmlrxqfldyzibjoikfdb.supabase.co", "key": "sb_publishable_OWPs7o8m1f7LELHSk9x-LA_xJWNbjdC"};
+  var AUTH_KEY = 'pikminDecoAuth_v1';
+  var APP_PAGE = './';
+  var COLORS = {red:'빨강', yellow:'노랑', blue:'파랑', purple:'보라', white:'하양', wing:'날개', rock:'바위', ice:'얼음'};
+  var PAGE = 50;
+  var data = null, metric = 'own_rate', limit = PAGE;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
+  function message(html){ $('message').innerHTML = html; $('message').hidden = false; $('board').hidden = true; }
+  var OPEN_APP = '<a href="' + APP_PAGE + '">앱</a>에서 Google로 로그인한 뒤 이 화면을 새로고침해 주세요.';
+
+  function load(){
+    var session = null;
+    try{ session = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); }catch(e){}
+    if(!session || !session.access){ message('로그인이 필요해요.<br>' + OPEN_APP); return; }
+    if(session.expiresAt - Date.now() < 10000){ message('로그인 시간이 지났어요.<br>' + OPEN_APP); return; }
+    message('불러오는 중…');
+    fetch(AUTH_CONFIG.url + '/rest/v1/rpc/admin_dashboard', {
+      method: 'POST', body: '{}',
+      headers: {apikey: AUTH_CONFIG.key, Authorization: 'Bearer ' + session.access, 'Content-Type': 'application/json'}
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(body){
+        if(res.ok) return show(body);
+        if(body.message === 'not_admin') message('운영자 계정이 아니거나 Google 로그인이 아니에요.<br>' + OPEN_APP);
+        else if(res.status === 404) message('서버에 운영자 함수가 아직 없어요. <b>supabase/05_admin.sql</b>을 실행해 주세요.');
+        else if(res.status === 401) message('로그인 시간이 지났어요.<br>' + OPEN_APP);
+        else message('불러오지 못했어요 (HTTP ' + res.status + ').');
+      });
+    }, function(){ message('서버에 연결하지 못했어요.'); });
+  }
+
+  // 서버의 today까지 30일
+  function days(today){
+    var out = [], end = new Date(today + 'T00:00:00Z').getTime();
+    for(var i = 29; i >= 0; i--) out.push(new Date(end - i * 86400000).toISOString().slice(0, 10));
+    return out;
+  }
+  function short(day){ return Number(day.slice(5, 7)) + '/' + Number(day.slice(8)); }
+  // series: [{name, color, values: 날짜별 값(없으면 null)}]. bars면 막대로 그린다
+  function chart(axis, series, bars){
+    var W = 640, H = 180, L = 34, R = 6, T = 8, B = 22;
+    var max = 1;
+    series.forEach(function(s){ s.values.forEach(function(v){ if(v > max) max = v; }); });
+    var step = (W - L - R) / axis.length;
+    var x = function(i){ return L + step * (i + .5); };
+    var y = function(v){ return T + (H - T - B) * (1 - v / max); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(series.map(function(s){ return s.name; }).join(', ')) + ' 그래프">';
+    (max > 1 ? [0, Math.round(max / 2), max] : [0, max]).forEach(function(v){
+      svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    });
+    [0, 7, 14, 21, 29].forEach(function(i){ svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + short(axis[i]) + '</text>'; });
+    series.forEach(function(s){
+      var path = '', pen = false;
+      s.values.forEach(function(v, i){
+        if(v === null){ pen = false; return; }
+        var tip = '<title>' + short(axis[i]) + ' ' + esc(s.name) + ' ' + v + '명</title>';
+        if(bars){
+          if(v) svg += '<rect x="' + (x(i) - step * .35) + '" y="' + y(v) + '" width="' + (step * .7) + '" height="' + (y(0) - y(v)) + '" rx="2" fill="var(' + s.color + ')">' + tip + '</rect>';
+          return;
+        }
+        path += (pen ? 'L' : 'M') + x(i) + ' ' + y(v);
+        pen = true;
+        svg += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3" fill="var(' + s.color + ')">' + tip + '</circle>';
+      });
+      if(path) svg += '<path d="' + path + '" fill="none" stroke="var(' + s.color + ')" stroke-width="2"/>';
+    });
+    var legend = series.length < 2 ? '' : '<div class="legend">' + series.map(function(s){
+      return '<span><i style="background:var(' + s.color + ')"></i>' + esc(s.name) + '</span>';
+    }).join('') + '</div>';
+    return legend + svg + '</svg>';
+  }
+
+  function show(result){
+    data = result;
+    var now = data.now;
+    $('cards').innerHTML = [['가입자', now.members], ['통계 동의', now.stats_agreed], ['기록 저장', now.saved],
+      ['1일 활성', now.active_1d], ['7일 활성', now.active_7d], ['30일 활성', now.active_30d]].map(function(x){
+        return '<div class="card"><small>' + x[0] + '</small><b>' + Number(x[1]).toLocaleString('ko-KR') + '</b></div>';
+      }).join('');
+    var axis = days(data.today);
+    function line(name, color, key){
+      var by = {};
+      data.daily.forEach(function(r){ if(r.metric === key) by[r.day] = Number(r.value); });
+      return {name: name, color: color, values: axis.map(function(d){ return d in by ? by[d] : null; })};
+    }
+    $('activeChart').innerHTML = chart(axis, [line('1일', '--c1', 'active_1d'), line('7일', '--c2', 'active_7d'), line('30일', '--c3', 'active_30d')]);
+    $('memberChart').innerHTML = chart(axis, [line('가입자', '--c1', 'members'), line('통계 동의', '--c2', 'stats_agreed')]);
+    var joined = {};
+    data.signups.forEach(function(r){ joined[r.day] = Number(r.value); });
+    $('signupChart').innerHTML = chart(axis, [{name: '새 가입', color: '--c1', values: axis.map(function(d){ return joined[d] || 0; })}], true);
+
+    var groups = [];
+    data.own_rate.concat(data.items).forEach(function(r){ if(groups.indexOf(r.group) < 0) groups.push(r.group); });
+    var kept = $('group').value;
+    $('group').innerHTML = '<option value="">모든 분류</option>' + groups.sort().map(function(g){ return '<option>' + esc(g) + '</option>'; }).join('');
+    if(groups.indexOf(kept) >= 0) $('group').value = kept;
+    var few = !data.stats_day || data.sample_size < data.min_sample;
+    $('statsNote').textContent = !data.stats_day ? '아직 집계한 데코 통계가 없어요. 매일 새벽 4시에 계산해요.'
+      : data.stats_day + ' 집계 · 대상 ' + data.sample_size + '명' + (few ? ' · 대상이 ' + data.min_sample + '명 미만이라 표시하지 않아요.' : '');
+    $('items').hidden = few;
+    $('message').hidden = true;
+    $('board').hidden = false;
+    table();
+  }
+
+  function table(){
+    var group = $('group').value, word = $('search').value.trim(), high = $('order').value === 'high';
+    var list = (metric === 'own_rate' ? data.own_rate : data.items.filter(function(r){ return r.metric === metric; }))
+      .filter(function(r){ return (!group || r.group === group) && (!word || r.name.indexOf(word) >= 0); })
+      .sort(function(a, b){ return high ? b.value - a.value : a.value - b.value; });
+    $('valueHead').textContent = {own_rate: '보유율', rare_rate: '희귀 획득률', remaining_avg: '평균 남은 수'}[metric];
+    $('rows').innerHTML = list.slice(0, limit).map(function(r){
+      var detail = r.group + (r.color ? ' · ' + (COLORS[r.color] || r.color) : '') + (r.slot ? ' ' + r.slot : '');
+      var value = metric === 'remaining_avg' ? Number(r.value).toFixed(1) : (r.value * 100).toFixed(1) + '%';
+      return '<tr><td>' + esc(r.name) + '<small>' + esc(detail) + '</small></td><td class="num">' + value + '</td></tr>';
+    }).join('') || '<tr><td colspan="2">해당하는 데코가 없어요.</td></tr>';
+    $('more').hidden = list.length <= limit;
+  }
+
+  $('reload').addEventListener('click', load);
+  $('more').addEventListener('click', function(){ limit += PAGE; table(); });
+  ['order', 'group', 'search'].forEach(function(id){
+    $(id).addEventListener('input', function(){ limit = PAGE; table(); });
+  });
+  document.querySelectorAll('[data-metric]').forEach(function(button){
+    button.addEventListener('click', function(){
+      metric = button.getAttribute('data-metric');
+      limit = PAGE;
+      document.querySelectorAll('[data-metric]').forEach(function(b){ b.setAttribute('aria-pressed', String(b === button)); });
+      table();
+    });
+  });
+  load();
+</script>
+</body>
+</html>
