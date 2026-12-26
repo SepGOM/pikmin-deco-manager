@@ -158,6 +158,10 @@
   .fb-way{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--border);
     background:var(--bg-elev);color:var(--text);text-decoration:none;}
   .fb-way svg{width:26px;height:26px;flex-shrink:0;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .fb-mail{display:flex;align-items:center;gap:8px;padding-right:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-elev);}
+  .fb-mail .fb-way{flex:1;min-width:0;border:0;background:none;}
+  .fb-mail small{overflow-wrap:anywhere;}
+  .modal .fb-mail .set-btn{flex:0 0 auto;width:auto;padding:7px 10px;font-size:12px;}
   .fb-way span{display:flex;flex-direction:column;gap:2px;}
   .fb-way b{font-size:14px;}
   .fb-way small{font-size:11.5px;color:var(--text-dim);}
@@ -858,6 +862,9 @@
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.5.2 (2026-12-27)</h2>
+<ul><li>의견 보내기의 카카오톡 1:1을 <b>이메일 문의</b>(support@mybloomdeco.app)로 바꿨습니다.</li><li>부계정을 모두 삭제해도 전환 버튼과 '부계정 사용' 체크가 남던 문제를 고쳤습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
+<p>개발자가 뒤에서 무언가를 열심히 준비하고 있어요. 조금만 기다려 주세요! 👀</p>
 <h2 class="help-toc-title">1.5.1 (2026-12-18)</h2>
 <ul><li>자동완성 목록 맨 위에 <b>기호 버튼</b>(<b>&amp; 그리고</b>, <b>; 또는</b>, <b>&amp;! 제외</b>)을 추가했습니다. 누르면 검색어 뒤에 바로 붙어 더 쉽게 검색할 수 있습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.5.0 (2026-12-18)</h2>
@@ -1053,7 +1060,7 @@
 <h3>설정</h3>
 <p>상단의 <b>설정(⚙)</b> 버튼에서 다음 항목을 바꿀 수 있습니다.</p>
 <figure class="help-fig"><img src="assets/help/settings.webp" alt="설정 창" loading="lazy" decoding="async" width="300" height="629"><figcaption>설정 창</figcaption></figure>
-<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td><b>계정</b></td><td>닉네임, 부계정 사용 (<a href="#" data-goto="11">부계정</a> 참고)</td></tr><tr><td><b>화면 모드</b></td><td>라이트, 다크, 자동</td></tr><tr><td><b>초기 설정</b></td><td>초기 설정 시작, 제목 옆 <b>?</b> 버튼으로 초기 설정 안내 보기</td></tr><tr><td><b>도움말</b></td><td>사용 방법(처음 안내 다시 보기), 도움말</td></tr><tr><td><b>알림</b></td><td>업데이트 소식과 초기 설정 안내 보지 않기</td></tr><tr><td><b>정보</b></td><td>버전, 업데이트 기록, 이용 약관, 의견 보내기(설문 폼 또는 카카오톡 1:1)</td></tr><tr><td><b>전체 초기화</b></td><td>모든 계정의 기록과 설정 지우기</td></tr></tbody></table>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td><b>계정</b></td><td>닉네임, 부계정 사용 (<a href="#" data-goto="11">부계정</a> 참고)</td></tr><tr><td><b>화면 모드</b></td><td>라이트, 다크, 자동</td></tr><tr><td><b>초기 설정</b></td><td>초기 설정 시작, 제목 옆 <b>?</b> 버튼으로 초기 설정 안내 보기</td></tr><tr><td><b>도움말</b></td><td>사용 방법(처음 안내 다시 보기), 도움말</td></tr><tr><td><b>알림</b></td><td>업데이트 소식과 초기 설정 안내 보지 않기</td></tr><tr><td><b>정보</b></td><td>버전, 업데이트 기록, 이용 약관, 의견 보내기(설문 폼 또는 이메일)</td></tr><tr><td><b>전체 초기화</b></td><td>모든 계정의 기록과 설정 지우기</td></tr></tbody></table>
 <h3>화면 모드</h3>
 <p>상단의 <b>화면 모드</b> 버튼(달·해·A)을 누를 때마다 <b>라이트(달) → 다크(해) → 자동(A)</b> 순서로 바뀝니다. <b>설정</b>의 <b>화면 모드</b>에서 바로 고를 수도 있습니다. 자동은 기기 설정을 따릅니다.</p>
 <h3>상단 접기 (휴대폰)</h3>
@@ -1114,7 +1121,7 @@
   // 아래 두 값은 build.py가 만들 때 채운다
   var APP_VERSION = 'dev';
   var FEEDBACK_URL = "https://forms.gle/fq5nugGGC56oWCoC9";
-  var KAKAO_URL = "https://open.kakao.com/me/SepGOM_14";
+  var SUPPORT_EMAIL = "support@mybloomdeco.app";
   // 구성 편집 같은 관리자 기능은 관리자용 파일에서만 켠다. 베타는 유저용과 똑같이 동작한다.
   var IS_USER = APP_MODE !== 'admin';
   // 유저용은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 나머지는 따로 저장하며,
@@ -1138,6 +1145,7 @@
   var accounts = null;
   try { accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null'); } catch(e){}
   if(!accounts || !Array.isArray(accounts.list) || !accounts.list.length) accounts = {multi:false, current:1, list:[{id:1, name:''}]};
+  if(accounts.list.length < 2) accounts.multi = false; // 남은 부계정이 없으면 부계정 사용을 끈다
   if(!accounts.multi || !accounts.list.some(function(a){ return a.id === accounts.current; })) accounts.current = 1;
   function saveAccounts(){ try{ localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); }catch(e){} }
   function accountSuffix(id){ return KEY_SUFFIX + (id === 1 ? '' : '_acc' + id); }
@@ -5534,7 +5542,7 @@
   document.getElementById('helpBtn').addEventListener('click', function(){ setHelp(true); this.blur(); });
   document.getElementById('helpClose').addEventListener('click', function(){ setHelp(false); });
   document.getElementById('feedbackLink').addEventListener('click', function(e){
-    if(!KAKAO_URL) return; // 설문 폼만 있으면 링크 그대로 연다
+    if(!SUPPORT_EMAIL) return; // 설문 폼만 있으면 링크 그대로 연다
     e.preventDefault();
     openFeedback();
   });
@@ -5572,13 +5580,14 @@
         try{ localStorage.removeItem(k + accountSuffix(id)); }catch(e){}
       });
       accounts.list.splice(accounts.list.indexOf(a), 1);
+      if(accounts.list.length < 2) accounts.multi = false;
       if(accounts.current === id){ switchAccount(1); return; }
       saveAccounts();
       if(after) after();
     }, {okLabel: '삭제'});
   }
   function syncAccountUi(){
-    document.getElementById('accountBtn').hidden = !accounts.multi;
+    document.getElementById('accountBtn').hidden = !accounts.multi || accounts.list.length < 2;
     updateAccountLine();
   }
   function openAccountPicker(){
@@ -5604,21 +5613,21 @@
     '방문 횟수를 파악하기 위해 쿠키 없는 익명 방문 통계(Cloudflare Web Analytics)를 사용합니다. 개인을 식별하는 정보는 수집하지 않으며, 입력한 기록은 통계에 포함되지 않습니다.',
     '브라우저 데이터를 지우거나 기기를 바꾸면 기록이 사라질 수 있습니다. <b>내보내기</b>로 백업해 주세요.',
     '데코 구성과 희귀 레벨 등의 계산은 게임과 다를 수 있습니다.',
-    KAKAO_URL ? '<b>의견 보내기</b>에서 고른 방식에 따라 Google 설문 페이지나 카카오톡 오픈채팅이 열립니다.'
+    SUPPORT_EMAIL ? '<b>의견 보내기</b>에서 고른 방식에 따라 Google 설문 페이지나 메일 앱이 열립니다.'
       : '<b>의견 보내기</b>를 누르면 Google 설문 페이지가 열립니다.'
   ];
-  // 카카오톡 주소가 있으면 의견 보내기에서 방식을 고른다. 아이콘은 상표 로고 대신 직접 그린 모양을 쓴다
-  var FEEDBACK_WAYS = [
-    {url:function(){ return FEEDBACK_URL; }, name:'설문 폼', desc:'버그나 요청을 남겨요',
-      icon:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'},
-    {url:function(){ return KAKAO_URL; }, name:'카카오톡 1:1', desc:'스크린샷과 함께 물어봐요. 답장이 늦을 수 있어요',
-      icon:'<path d="M12 4c5 0 9 3.100 9 7s-4 7-9 7c-.8 0-1.600-.1-2.300-.2L5 20.500l1.200-3.900C4.200 15.300 3 13.300 3 11c0-3.900 4-7 9-7z"/>'}
-  ];
+  // 메일 주소가 있으면 의견 보내기에서 방식을 고른다. 메일 앱이 없는 기기를 위해 주소를 보여 주고 복사도 되게 한다
   function openFeedback(back){
-    var body = '<div class="fb-list">' + FEEDBACK_WAYS.filter(function(w){ return w.url(); }).map(function(w){
-      return '<a class="fb-way" href="' + esc(w.url()) + '" target="_blank" rel="noopener noreferrer">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true">' + w.icon + '</svg><span><b>' + w.name + '</b><small>' + w.desc + '</small></span></a>';
-    }).join('') + '</div>';
+    function way(url, icon, name, desc, attrs){
+      return '<a class="fb-way" href="' + esc(url) + '"' + (attrs || '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icon +
+        '"/></svg><span><b>' + name + '</b><small>' + desc + '</small></span></a>';
+    }
+    var body = '<div class="fb-list">' +
+      (FEEDBACK_URL ? way(FEEDBACK_URL, 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', '오류 신고 및 제안', '서비스 이용 중 발견한 오류나 개선 의견을 보내 주세요.',
+        ' target="_blank" rel="noopener noreferrer"') : '') +
+      '<div class="fb-mail">' + way('mailto:' + SUPPORT_EMAIL, 'M3 6h18v12H3zM3 7l9 7 9-7', '이메일 문의', esc(SUPPORT_EMAIL)) +
+      '<button type="button" class="set-btn" id="fbCopy">주소 복사</button></div></div>' +
+      '<p class="set-note">답변이 필요하거나 스크린샷을 첨부할 경우 이메일로 문의해 주세요.</p>';
     openModal('의견 보내기', body, {
       okLabel: '닫기', onSubmit: function(){}, x: true, back: back,
       afterOpen: function(){
@@ -5626,6 +5635,11 @@
         // 링크가 열린 뒤에 창을 닫는다
         document.querySelector('.fb-list').addEventListener('click', function(e){
           if(e.target.closest('.fb-way')) setTimeout(closeModal, 0);
+        });
+        document.getElementById('fbCopy').addEventListener('click', function(){
+          function fail(){ toast('복사하지 못했어요. ' + SUPPORT_EMAIL + '로 보내 주세요.'); }
+          if(!navigator.clipboard){ fail(); return; }
+          navigator.clipboard.writeText(SUPPORT_EMAIL).then(function(){ toast('메일 주소를 복사했어요.'); }, fail);
         });
       }
     });
@@ -5662,7 +5676,7 @@
         '<label class="customToggleRow"><input type="checkbox" class="guideOff"' + (isGuideOff() ? ' checked' : '') + '> 초기 설정 안내 보지 않기</label></div>' +
       '<div class="set-sec"><h4>정보</h4><p class="set-note">버전 ' + esc(APP_VERSION) + '</p><div class="set-row">' +
         btn('log', '업데이트 기록') + btn('terms', '이용 약관') +
-        (KAKAO_URL ? '<button type="button" class="set-btn" data-act="feedback">의견 보내기</button>'
+        (SUPPORT_EMAIL ? '<button type="button" class="set-btn" data-act="feedback">의견 보내기</button>'
           : FEEDBACK_URL ? '<a class="set-btn" href="' + esc(FEEDBACK_URL) + '" target="_blank" rel="noopener noreferrer">의견 보내기</a>' : '') + '</div></div>' +
       '<div class="set-sec"><h4>전체 초기화</h4><div class="set-row">' + btn('wipe', '모두 지우고 처음부터').replace('set-btn', 'set-btn danger') + '</div>' +
         '<p class="set-note">모든 계정의 기록과 설정을 지워요. 지금 계정의 기록만 지우려면 아래쪽의 <b>초기화</b>를 쓰세요.</p></div>';
@@ -5757,7 +5771,7 @@
   }
   document.getElementById('settingsBtn').addEventListener('click', function(){ this.blur(); openSettings(); });
   document.getElementById('accountBtn').addEventListener('click', function(){ this.blur(); openAccountPicker(); });
-  document.getElementById('accountBtn').hidden = !accounts.multi;
+  document.getElementById('accountBtn').hidden = !accounts.multi || accounts.list.length < 2;
 
   // ---------- 위치 카테고리 아이콘과 현황 ----------
   // 카테고리 아이콘(assets/icons/material). 카테고리 번호별로 짝을 정했고, 구성에 icon이
@@ -6101,7 +6115,7 @@
   // 끝자리 업데이트 뒤에 열어도 보게 된다. 처음 온 사람에게는 띄우지 않고 본 것으로만 남긴다.
   // 끝자리 업데이트라도 NOTICE_PATCHES에 적은 판은 띄우며, 못 본 앞선 안내는 판마다 제목을 붙여 함께 보여 준다.
   // 창을 띄웠으면 true. after는 그 창을 닫은 뒤에 할 일
-  var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3', '1.5.1'];
+  var NOTICE_PATCHES = ['1.4.1', '1.4.2', '1.4.3', '1.5.1', '1.5.2'];
   function showUpdateNotice(returning, after){
     var log = document.getElementById('changelog-content').content;
     var heads = Array.prototype.slice.call(log.querySelectorAll('h2'));

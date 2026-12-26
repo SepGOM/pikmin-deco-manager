@@ -7,7 +7,7 @@
   // 아래 두 값은 build.py가 만들 때 채운다
   var APP_VERSION = 'dev';
   var FEEDBACK_URL = "https://forms.gle/fq5nugGGC56oWCoC9";
-  var KAKAO_URL = "https://open.kakao.com/me/SepGOM_14";
+  var SUPPORT_EMAIL = "support@mybloomdeco.app";
   // 구성 편집 같은 관리자 기능은 관리자용 파일에서만 켠다. 베타는 유저용과 똑같이 동작한다.
   var IS_USER = APP_MODE !== 'admin';
   // 유저용은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 나머지는 따로 저장하며,
@@ -31,6 +31,7 @@
   var accounts = null;
   try { accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null'); } catch(e){}
   if(!accounts || !Array.isArray(accounts.list) || !accounts.list.length) accounts = {multi:false, current:1, list:[{id:1, name:''}]};
+  if(accounts.list.length < 2) accounts.multi = false; // 남은 부계정이 없으면 부계정 사용을 끈다
   if(!accounts.multi || !accounts.list.some(function(a){ return a.id === accounts.current; })) accounts.current = 1;
   function saveAccounts(){ try{ localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); }catch(e){} }
   function accountSuffix(id){ return KEY_SUFFIX + (id === 1 ? '' : '_acc' + id); }

@@ -304,7 +304,7 @@
   document.getElementById('helpBtn').addEventListener('click', function(){ setHelp(true); this.blur(); });
   document.getElementById('helpClose').addEventListener('click', function(){ setHelp(false); });
   document.getElementById('feedbackLink').addEventListener('click', function(e){
-    if(!KAKAO_URL) return; // 설문 폼만 있으면 링크 그대로 연다
+    if(!SUPPORT_EMAIL) return; // 설문 폼만 있으면 링크 그대로 연다
     e.preventDefault();
     openFeedback();
   });

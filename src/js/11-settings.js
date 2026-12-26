@@ -18,13 +18,14 @@
         try{ localStorage.removeItem(k + accountSuffix(id)); }catch(e){}
       });
       accounts.list.splice(accounts.list.indexOf(a), 1);
+      if(accounts.list.length < 2) accounts.multi = false;
       if(accounts.current === id){ switchAccount(1); return; }
       saveAccounts();
       if(after) after();
     }, {okLabel: '삭제'});
   }
   function syncAccountUi(){
-    document.getElementById('accountBtn').hidden = !accounts.multi;
+    document.getElementById('accountBtn').hidden = !accounts.multi || accounts.list.length < 2;
     updateAccountLine();
   }
   function openAccountPicker(){
@@ -50,21 +51,21 @@
     '방문 횟수를 파악하기 위해 쿠키 없는 익명 방문 통계(Cloudflare Web Analytics)를 사용합니다. 개인을 식별하는 정보는 수집하지 않으며, 입력한 기록은 통계에 포함되지 않습니다.',
     '브라우저 데이터를 지우거나 기기를 바꾸면 기록이 사라질 수 있습니다. <b>내보내기</b>로 백업해 주세요.',
     '데코 구성과 희귀 레벨 등의 계산은 게임과 다를 수 있습니다.',
-    KAKAO_URL ? '<b>의견 보내기</b>에서 고른 방식에 따라 Google 설문 페이지나 카카오톡 오픈채팅이 열립니다.'
+    SUPPORT_EMAIL ? '<b>의견 보내기</b>에서 고른 방식에 따라 Google 설문 페이지나 메일 앱이 열립니다.'
       : '<b>의견 보내기</b>를 누르면 Google 설문 페이지가 열립니다.'
   ];
-  // 카카오톡 주소가 있으면 의견 보내기에서 방식을 고른다. 아이콘은 상표 로고 대신 직접 그린 모양을 쓴다
-  var FEEDBACK_WAYS = [
-    {url:function(){ return FEEDBACK_URL; }, name:'설문 폼', desc:'버그나 요청을 남겨요',
-      icon:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'},
-    {url:function(){ return KAKAO_URL; }, name:'카카오톡 1:1', desc:'스크린샷과 함께 물어봐요. 답장이 늦을 수 있어요',
-      icon:'<path d="M12 4c5 0 9 3.100 9 7s-4 7-9 7c-.8 0-1.600-.1-2.300-.2L5 20.500l1.200-3.900C4.200 15.300 3 13.300 3 11c0-3.900 4-7 9-7z"/>'}
-  ];
+  // 메일 주소가 있으면 의견 보내기에서 방식을 고른다. 메일 앱이 없는 기기를 위해 주소를 보여 주고 복사도 되게 한다
   function openFeedback(back){
-    var body = '<div class="fb-list">' + FEEDBACK_WAYS.filter(function(w){ return w.url(); }).map(function(w){
-      return '<a class="fb-way" href="' + esc(w.url()) + '" target="_blank" rel="noopener noreferrer">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true">' + w.icon + '</svg><span><b>' + w.name + '</b><small>' + w.desc + '</small></span></a>';
-    }).join('') + '</div>';
+    function way(url, icon, name, desc, attrs){
+      return '<a class="fb-way" href="' + esc(url) + '"' + (attrs || '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icon +
+        '"/></svg><span><b>' + name + '</b><small>' + desc + '</small></span></a>';
+    }
+    var body = '<div class="fb-list">' +
+      (FEEDBACK_URL ? way(FEEDBACK_URL, 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', '오류 신고 및 제안', '서비스 이용 중 발견한 오류나 개선 의견을 보내 주세요.',
+        ' target="_blank" rel="noopener noreferrer"') : '') +
+      '<div class="fb-mail">' + way('mailto:' + SUPPORT_EMAIL, 'M3 6h18v12H3zM3 7l9 7 9-7', '이메일 문의', esc(SUPPORT_EMAIL)) +
+      '<button type="button" class="set-btn" id="fbCopy">주소 복사</button></div></div>' +
+      '<p class="set-note">답변이 필요하거나 스크린샷을 첨부할 경우 이메일로 문의해 주세요.</p>';
     openModal('의견 보내기', body, {
       okLabel: '닫기', onSubmit: function(){}, x: true, back: back,
       afterOpen: function(){
@@ -72,6 +73,11 @@
         // 링크가 열린 뒤에 창을 닫는다
         document.querySelector('.fb-list').addEventListener('click', function(e){
           if(e.target.closest('.fb-way')) setTimeout(closeModal, 0);
+        });
+        document.getElementById('fbCopy').addEventListener('click', function(){
+          function fail(){ toast('복사하지 못했어요. ' + SUPPORT_EMAIL + '로 보내 주세요.'); }
+          if(!navigator.clipboard){ fail(); return; }
+          navigator.clipboard.writeText(SUPPORT_EMAIL).then(function(){ toast('메일 주소를 복사했어요.'); }, fail);
         });
       }
     });
@@ -108,7 +114,7 @@
         '<label class="customToggleRow"><input type="checkbox" class="guideOff"' + (isGuideOff() ? ' checked' : '') + '> 초기 설정 안내 보지 않기</label></div>' +
       '<div class="set-sec"><h4>정보</h4><p class="set-note">버전 ' + esc(APP_VERSION) + '</p><div class="set-row">' +
         btn('log', '업데이트 기록') + btn('terms', '이용 약관') +
-        (KAKAO_URL ? '<button type="button" class="set-btn" data-act="feedback">의견 보내기</button>'
+        (SUPPORT_EMAIL ? '<button type="button" class="set-btn" data-act="feedback">의견 보내기</button>'
           : FEEDBACK_URL ? '<a class="set-btn" href="' + esc(FEEDBACK_URL) + '" target="_blank" rel="noopener noreferrer">의견 보내기</a>' : '') + '</div></div>' +
       '<div class="set-sec"><h4>전체 초기화</h4><div class="set-row">' + btn('wipe', '모두 지우고 처음부터').replace('set-btn', 'set-btn danger') + '</div>' +
         '<p class="set-note">모든 계정의 기록과 설정을 지워요. 지금 계정의 기록만 지우려면 아래쪽의 <b>초기화</b>를 쓰세요.</p></div>';
@@ -203,5 +209,5 @@
   }
   document.getElementById('settingsBtn').addEventListener('click', function(){ this.blur(); openSettings(); });
   document.getElementById('accountBtn').addEventListener('click', function(){ this.blur(); openAccountPicker(); });
-  document.getElementById('accountBtn').hidden = !accounts.multi;
+  document.getElementById('accountBtn').hidden = !accounts.multi || accounts.list.length < 2;
 
