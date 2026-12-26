@@ -130,8 +130,6 @@
     // 카드 첫머리에서 데코가 다 보이면 안내 칩이 남도록 더 움직이지 않는다.
     var covered = hdr.offsetHeight + loc.querySelector('summary').offsetHeight;
     var bottom = window.innerHeight;
-    if(!document.body.classList.contains('hdr-compact')) // 접히지 않았으면 하단 바가 가린다
-      bottom = Math.min(bottom, document.querySelector('footer.bar').getBoundingClientRect().top);
     var r = el.getBoundingClientRect();
     if(r.top < covered || r.bottom > bottom) window.scrollTo(0, Math.max(0, r.top + window.scrollY - covered - 8));
     lastScrollY = window.scrollY;
@@ -282,8 +280,9 @@
       '검색 예: <b>빨강&amp;클로버</b>, <b>일반</b>(일반 피크민이 있는 곳)',
       '<b>미완료만</b>을 누르면 남은 것만 보여요.']},
     {title:'백업을 꼭 해 두세요', img:'guide-backup', lines:[
-      '기록은 <b>이 기기에만</b> 저장돼요. 브라우저 데이터를 지우면 사라져요.',
-      '<b>📤 내보내기</b>로 백업하고, <b>📥 가져오기</b>로 되살려요.',
+      AUTH_CONFIG ? '<b>로그인하지 않으면</b> 기록은 이 기기에만 저장돼요. 로그인하면 서버에도 저장돼요.'
+        : '기록은 <b>이 기기에만</b> 저장돼요. 브라우저 데이터를 지우면 사라져요.',
+      '<b>설정(⚙)</b>의 <b>📤 백업 내보내기</b>로 백업하고, <b>📥 백업 가져오기</b>로 되살려요.',
       '이 안내는 <b>설정</b>에서 다시 볼 수 있고, 자세한 내용은 <b>?</b> 도움말에 있어요.']}
   ];
   function isIntroSeen(){ try{ return localStorage.getItem(INTRO_KEY) === '1'; }catch(e){ return true; } }
@@ -401,7 +400,8 @@
     });
     return true;
   }
-  (function(){
+  startGate();
+  afterGate(function(){
     var key = 'pikminDecoSetupAsked' + KEY_SUFFIX;
     function markAsked(){ try{ localStorage.setItem(key, '1'); }catch(e){} }
     var asked;
@@ -432,5 +432,16 @@
     var installed = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
     function afterHome(){ intro(askSetup); }
     if(window.matchMedia('(pointer:coarse)').matches && !installed) openHomeGuide(afterHome); else afterHome();
-  })();
+  });
+  startAuth();
+  try{
+    if(sessionStorage.getItem('pikminSynced')){
+      sessionStorage.removeItem('pikminSynced');
+      toast('서버의 기록을 받아 왔어요.');
+    }
+    if(sessionStorage.getItem('pikminLoggedOut')){
+      sessionStorage.removeItem('pikminLoggedOut');
+      toast('로그아웃하고 이 기기의 기록을 지웠어요.');
+    }
+  }catch(e){}
 })();

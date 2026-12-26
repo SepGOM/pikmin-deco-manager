@@ -7,7 +7,7 @@
 // scenes.mjs의 장면을 찍은 뒤 assets/help/<이름>.webp로 저장한다(cwebp 필요).
 // 실제 기록은 쓰지 않는다. 휴대폰 화면 그림(home-*.webp)은 직접 찍은 것이라 여기서 만들지 않는다.
 import { spawn, execFileSync } from 'node:child_process';
-import { writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
+import { existsSync, writeFileSync, readFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,10 +20,29 @@ const only = process.argv.slice(2);
 
 // 1) 임시 폴더에 유저용 화면 만들기(원본 폴더는 건드리지 않는다)
 const work = mkdtempSync(join(tmpdir(), 'help-capture-'));
-for (const p of ['src', 'build.py', '도움말.md', '업데이트.md', 'assets/icons/material', 'assets/icons/app', 'assets/help'])
+for (const p of ['src', 'build.py', '도움말.md', '업데이트.md', 'assets/icons/material', 'assets/help'])
   cpSync(join(ROOT, p), join(work, p), { recursive: true });
-execFileSync('python3', ['build.py'], { cwd: work, stdio: 'ignore' });
-const PAGE = pathToFileURL(join(work, 'docs', 'index.html')).href;
+// 도움말이 가리키는 새 그림이 아직 없으면 만들기가 멈추므로 임시로 채워 둔다
+for (const s of shots) {
+  const file = join(work, 'assets', 'help', s.name + '.webp');
+  if (!existsSync(file)) cpSync(join(work, 'assets', 'help', 'chips.webp'), file);
+}
+execFileSync('python3', ['build.py'], { cwd: work, stdio: ['ignore', 'ignore', 'inherit'] });
+const HTML = join(work, 'docs', 'index.html');
+// 로그인 화면까지 찍을 수 있게 가짜 서버 설정을 넣는다. 실제 서버에는 아무것도 보내지 않는다
+const STUB = `<script>(() => { const real = window.fetch.bind(window);
+  window.fetch = (url, opt) => { url = String(url); if (!url.startsWith('https://capture.invalid')) return real(url, opt);
+    const uid = '00000000-0000-4000-8000-000000000000';
+    const data = url.includes('/profiles') ? [{user_id: uid}] : url.includes('/consents') ? [{agreed: true}]
+      : url.includes('/auth/v1/user') ? {id: uid, email: 'bloom@example.com', app_metadata: {providers: ['google']}}
+      : url.includes('save_record') ? 1 : url.includes('/rpc/') ? null : [];
+    return Promise.resolve(new Response(JSON.stringify(data), {status: 200, headers: {'Content-Type': 'application/json'}})); }; })();<\/script>`.replace('<\\/', '</');
+let html = readFileSync(HTML, 'utf8');
+if (!html.includes('var AUTH_CONFIG = null;')) throw new Error('AUTH_CONFIG 자리를 찾지 못했어요.');
+html = html.replace('var AUTH_CONFIG = null;', () => 'var AUTH_CONFIG = {url: "https://capture.invalid", key: "capture"};');
+html = html.replace('<script', () => STUB + '<script');
+writeFileSync(HTML, html);
+const PAGE = pathToFileURL(HTML).href;
 
 // 2) 헤드리스 Chrome
 const chrome = spawn(CHROME, [
@@ -86,8 +105,9 @@ try {
   for (const shot of shots) {
     if (only.length && !only.includes(shot.name)) continue;
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: shot.height || 844, deviceScaleFactor: 2, mobile: true });
+    if (shot.before) await evaluate(shot.before);
     await load(PAGE);
-    await sleep(500);
+    await sleep(shot.before ? 2500 : 500);
     const clip = await withTimeout(evaluate(shot.setup), 15000, shot.name);
     await sleep(350);
     const params = { format: 'png' };
@@ -97,6 +117,7 @@ try {
     writeFileSync(png, Buffer.from(img.data, 'base64'));
     execFileSync('cwebp', ['-quiet', '-q', '80', '-m', '6', png, '-o', join(ROOT, 'assets', 'help', shot.name + '.webp')]);
     console.log('저장:', 'assets/help/' + shot.name + '.webp');
+    if (shot.after) await evaluate(shot.after);
   }
 } catch (e) {
   console.error(e.stack || e);

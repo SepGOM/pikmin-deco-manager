@@ -42,7 +42,7 @@
     if(hdr.classList.contains('compact') === on) return;
     if(!on){ hdrSettleUntil = Date.now() + 250; setTimeout(syncHdrHeight, 270); }
     hdr.classList.toggle('compact', on);
-    document.body.classList.toggle('hdr-compact', on); // 하단 바와 플로팅 버튼이 따라간다
+    document.body.classList.toggle('hdr-compact', on); // 상단이 접힌 상태
   }
   // 접어 둔 동안만 당겨서 새로고침을 끈다. 끌 때는 당기는 손을 뗄 때까지 잠깐 기다린다.
   var holdClassTimer = null;
@@ -222,6 +222,8 @@
     }
     logBody.hidden = !on;
     helpBody.hidden = on;
+    helpResults.hidden = true;
+    document.getElementById('helpSearchRow').hidden = on;
     document.getElementById('helpNav').hidden = on;
     document.getElementById('helpHome').hidden = on;
     document.getElementById('helpTitle').textContent = on ? '업데이트 기록' : '도움말';
@@ -258,6 +260,8 @@
   var helpHistory = [], helpAt = 0;
   function showHelpPage(){
     var now = helpHistory[helpAt];
+    helpResults.hidden = true;
+    helpBody.hidden = false;
     Array.from(helpBody.children).forEach(function(pg, i){ pg.hidden = i !== now.page; });
     helpBody.scrollTop = now.scroll;
     document.getElementById('helpPrev').disabled = helpAt === 0;
@@ -279,14 +283,90 @@
   }
   document.getElementById('helpPrev').addEventListener('click', function(){ stepHelp(-1); });
   document.getElementById('helpNext').addEventListener('click', function(){ stepHelp(1); });
+  // 검색: 소제목(자주 묻는 질문은 질문) 단위로 찾는다. 띄어 쓴 낱말은 모두 들어 있어야 하고, 본문의 띄어쓰기는 무시한다
+  var helpSearch = document.getElementById('helpSearch'), helpResults = document.getElementById('helpResults');
+  var helpIndex = null, helpFound = [];
+  function squeeze(s){ return s.toLowerCase().replace(/\s+/g, ''); }
+  function buildHelpIndex(){
+    helpIndex = [];
+    Array.from(helpBody.children).forEach(function(pg, n){
+      if(!n) return; // 소개와 목차
+      var chapter = pg.querySelector('h2').textContent, block = null;
+      function add(title, el){
+        block = {page: n, chapter: chapter, title: title, el: el, text: ''};
+        helpIndex.push(block);
+        return block;
+      }
+      add(chapter, null);
+      Array.from(pg.children).forEach(function(el){
+        if(el.matches('h2, .help-toc, .help-pager, .help-links')) return;
+        if(el.tagName === 'H3') add(el.textContent, el);
+        else if(el.matches('details.faq')){
+          var q = el.querySelector('summary').textContent;
+          add(q, el).text = el.querySelector('p').textContent;
+          block = helpIndex[helpIndex.length - 1];
+        }
+        else {
+          var parts = el.matches('table, ul, ol') ? el.querySelectorAll('th, td, li') : [el];
+          block.text += ' ' + Array.from(parts).map(function(x){ return x.textContent; }).join(' · ');
+        }
+      });
+    });
+    helpIndex = helpIndex.filter(function(b){ return b.text.trim(); });
+  }
+  function snippet(text, word){
+    // 띄어쓰기를 뺀 위치를 원래 글의 위치로 되돌린다
+    var at = squeeze(text).indexOf(word), i = 0;
+    for(var seen = 0; at > 0 && i < text.length && seen < at; i++) if(!/\s/.test(text[i])) seen++;
+    var from = Math.max(0, i - 24);
+    return (from ? '…' : '') + text.slice(from, from + 90).trim() + (from + 90 < text.length ? '…' : '');
+  }
+  function searchHelp(){
+    var words = helpSearch.value.toLowerCase().split(/\s+/).filter(Boolean);
+    helpResults.hidden = !words.length;
+    helpBody.hidden = !!words.length;
+    if(!words.length) return;
+    if(!helpIndex) buildHelpIndex();
+    helpFound = helpIndex.filter(function(b){
+      var all = squeeze(b.chapter + b.title + b.text);
+      return words.every(function(w){ return all.indexOf(w) >= 0; });
+    }).sort(function(a, b){ // 제목에 있는 것부터
+      return (squeeze(b.title).indexOf(words[0]) >= 0) - (squeeze(a.title).indexOf(words[0]) >= 0);
+    });
+    helpResults.innerHTML = helpFound.length ? '<p class="help-count">' + helpFound.length + '곳</p>' + helpFound.map(function(b, i){
+      return '<button type="button" class="help-hit" data-hit="' + i + '"><small>' + esc(b.chapter) + '</small><b>' + esc(b.title) + '</b><span>' +
+        esc(snippet(b.text.trim(), words[0])) + '</span></button>';
+    }).join('') : '<p class="help-count">찾는 내용이 없어요. 다른 낱말로 검색해 보세요.</p>';
+    helpResults.scrollTop = 0;
+  }
+  helpSearch.addEventListener('input', searchHelp);
+  helpSearch.addEventListener('focus', function(){ if(helpResults.hidden && this.value.trim()) searchHelp(); });
+  helpSearch.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') this.blur();
+    // 검색어가 있으면 Esc는 검색어만 지운다
+    if(e.key === 'Escape' && this.value){ e.preventDefault(); e.stopPropagation(); this.value = ''; searchHelp(); }
+  });
+  helpResults.addEventListener('click', function(e){
+    var hit = e.target.closest('[data-hit]');
+    if(!hit) return;
+    var b = helpFound[Number(hit.getAttribute('data-hit'))];
+    helpSearch.blur();
+    goHelp(b.page, b.el);
+    var el = b.el || helpBody.children[b.page].querySelector('h2');
+    if(el.tagName === 'DETAILS') el.open = true;
+    el.classList.add('help-flash');
+    setTimeout(function(){ el.classList.remove('help-flash'); }, 1600);
+  });
   document.getElementById('helpHome').addEventListener('click', function(){
+    helpSearch.value = '';
+    if(!helpResults.hidden && helpHistory[helpAt].page === 0){ showHelpPage(); return; }
     if(helpHistory[helpAt].page !== 0) goHelp(0); else helpBody.scrollTop = 0;
   });
   var helpBack = null; // 도움말 창을 닫으면 돌아갈 곳(설정에서 업데이트 기록을 연 경우)
   function setHelp(open){
     if(open) helpBack = null;
     else if(helpBack){ setTimeout(helpBack, 0); helpBack = null; }
-    if(open) showLog(false);
+    if(open){ helpSearch.value = ''; showLog(false); }
     if(open && !helpBody.firstChild) buildHelp();
     if(open){
       var last = backupInfo.last ? new Date(backupInfo.last).toLocaleDateString('ko-KR') : '없음';

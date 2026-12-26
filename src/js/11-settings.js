@@ -13,7 +13,9 @@
   function removeAccount(id, after){
     var a = accounts.list.find(function(x){ return x.id === id; });
     if(!a || id === 1) return;
-    askConfirm('"' + accountName(a) + '" 계정과 그 기록을 삭제할까요? 되돌릴 수 없어요.', function(){
+    askConfirm('"' + accountName(a) + '" 계정과 그 기록을 삭제할까요?' +
+      (AUTH_CONFIG && authSession ? ' 서버에 저장된 이 계정의 기록도 함께 지워져요.' : '') + ' 되돌릴 수 없어요.', function(){
+      markAccountRemoved(id);
       ['pikminDecoState_v2','pikminDecoWait_v1','pikminDecoBeforeFix'].forEach(function(k){
         try{ localStorage.removeItem(k + accountSuffix(id)); }catch(e){}
       });
@@ -48,11 +50,94 @@
     '데코 도감은 비공식 팬 도구이며, Nintendo 및 Scopely와 관련이 없습니다. Pikmin 관련 명칭과 캐릭터의 권리는 각 권리자에게 있습니다.',
     '입력한 기록은 사용 중인 기기의 브라우저(또는 앱) 안에만 저장되며, 서버로 전송되지 않습니다.',
     '방문 횟수를 파악하기 위해 쿠키 없는 익명 방문 통계(Cloudflare Web Analytics)를 사용합니다. 개인을 식별하는 정보는 수집하지 않으며, 입력한 기록은 통계에 포함되지 않습니다.',
-    '브라우저 데이터를 지우거나 기기를 바꾸면 기록이 사라질 수 있습니다. <b>내보내기</b>로 백업해 주세요.',
+    '브라우저 데이터를 지우거나 기기를 바꾸면 기록이 사라질 수 있습니다. <b>설정 → 백업 내보내기</b>로 백업해 주세요.',
     '데코 구성과 희귀 레벨 등의 계산은 게임과 다를 수 있습니다.',
     KAKAO_URL ? '<b>의견 보내기</b>에서 고른 방식에 따라 Google 설문 페이지나 카카오톡 오픈채팅이 열립니다.'
       : '<b>의견 보내기</b>를 누르면 Google 설문 페이지가 열립니다.'
   ];
+  // 로그인이 있는 빌드의 이용약관. 내용을 바꾸면 시행일과 CONSENT_VERSION도 함께 바꾼다
+  var TERMS_DOC = [
+    ['제1조 (목적)', '본 약관은 데코 도감(이하 “서비스”)의 이용과 관련하여 운영자와 이용자 간의 권리, 의무 및 책임 사항을 규정함을 목적으로 합니다.'],
+    ['제2조 (서비스의 성격 및 저작권)',
+      '① 본 서비스는 피크민 블룸(Pikmin Bloom) 이용자를 위해 제작된 비공식 팬 서비스로, Nintendo 및 Scopely와 공식적인 제휴 관계가 없습니다.',
+      '② 서비스에 사용되는 게임 관련 명칭, 이미지, 캐릭터 및 기타 저작물에 대한 권리는 각 권리자에게 귀속됩니다.'],
+    ['제3조 (서비스 이용 및 데이터 관리)',
+      '① 이용자는 별도의 회원가입 없이 서비스를 이용할 수 있으며, 로그인 시 기기 간 데이터 동기화 기능을 이용할 수 있습니다.',
+      '② 비로그인 상태에서 입력한 데이터는 이용자의 기기에 저장되며, 브라우저 데이터 삭제 또는 기기 변경 시 소실될 수 있습니다.',
+      '③ 이용자는 서비스에서 제공하는 백업 기능을 통해 자신의 데이터를 관리할 수 있습니다.'],
+    ['제4조 (개인정보 보호)', '운영자는 관련 법령에 따라 이용자의 개인정보를 보호하며, 개인정보의 수집 및 이용에 관한 사항은 별도의 개인정보 처리방침에 따릅니다.'],
+    ['제5조 (이용자의 의무)', '이용자는 다음 각 호의 행위를 하여서는 안 됩니다.',
+      ['서비스의 정상적인 운영을 방해하는 행위', '타인의 계정 또는 정보를 무단으로 이용하는 행위',
+        '서비스의 시스템에 무단으로 접근하거나 데이터를 변조하는 행위', '기타 관련 법령을 위반하거나 타인의 권리를 침해하는 행위']],
+    ['제6조 (서비스의 변경 및 중단)', '운영자는 서비스 개선, 시스템 점검, 기술적 문제 또는 운영상의 사유로 서비스의 일부 또는 전부를 변경하거나 중단할 수 있습니다. 중요한 변경 사항은 사전에 공지하는 것을 원칙으로 합니다.'],
+    ['제7조 (책임의 제한)',
+      '① 서비스에서 제공하는 도감 정보, 희귀 레벨 및 각종 계산 결과는 실제 게임 내 정보와 차이가 있을 수 있습니다.',
+      '② 운영자는 이용자의 귀책사유로 발생한 데이터 손실 및 서비스 이용 장애에 대해 책임을 지지 않습니다.',
+      '③ 본 조의 규정은 관련 법령에 따라 운영자가 부담하는 책임을 배제하지 않습니다.'],
+    ['제8조 (약관의 변경)', '운영자는 관련 법령을 위반하지 않는 범위에서 본 약관을 변경할 수 있으며, 변경 시 적용일과 변경 내용을 서비스 내에 공지합니다.'],
+    ['부칙', '본 약관은 2026년 12월 26일부터 시행합니다.']
+  ];
+  // 개인정보 처리방침. 모으는 것과 지우는 것은 supabase/의 SQL과 맞아야 한다(설계_DB.md)
+  var POLICY_DOC = [
+    ['', '데코 도감(이하 “서비스”) 운영자는 「개인정보 보호법」을 지키며, 이용자의 개인정보를 다음과 같이 처리합니다.',
+      '로그인하지 않고 이용하면 입력한 기록은 이용자의 기기에만 저장되며 운영자에게 전송되지 않습니다.'],
+    ['1. 처리하는 개인정보와 목적',
+      ['<b>회원 가입·로그인(필수)</b>: 이메일 주소, 비밀번호(암호화 저장). Google 계정으로 가입하면 이름과 프로필 사진 주소를 함께 받습니다. 목적: 본인 확인, 로그인, 계정 안내 메일 발송',
+        '<b>가입 확인(필수)</b>: 만 14세 이상 확인, 동의 내역과 시각. 목적: 가입 자격과 동의 여부 확인',
+        '<b>기록 보관(필수)</b>: 데코 수집 기록, 일반 피크민 수, 게임 계정 닉네임, 이전 기록(계정마다 최근 5개). 목적: 기기 간 동기화와 기록 복구',
+        '<b>이용 정보(자동)</b>: 마지막 접속 시각, 접속 IP 주소와 기기·브라우저 정보. 목적: 서비스 운영, 부정 이용 방지, 미접속 계정 정리',
+        '<b>사용자 수집 통계(선택)</b>: 본계정의 데코 기록. 목적: 동의한 사용자의 데코별 보유율, 희귀 데코 획득률, 평균 남은 종류 수를 계산해 서비스 개선과 안내에 참고. 동의하지 않아도 모든 기능을 쓸 수 있습니다.']],
+    ['2. 보유 기간',
+      ['회원 정보와 기록: 탈퇴할 때까지. 탈퇴하면 바로 삭제합니다.',
+        '가입 동의를 마치지 않은 계정: 만든 지 24시간이 지나면 삭제합니다.',
+        '1년 동안 접속하지 않은 계정: 30일 전에 메일로 알린 뒤 서버의 계정과 기록을 삭제합니다. 기기에 저장된 기록은 그대로입니다.',
+        '개인을 알아볼 수 없는 합계 통계는 계속 보관할 수 있습니다.',
+        '서비스 제공 업체가 남기는 접속 기록과 백업은 해당 업체의 정책에 따라 일정 기간 뒤 삭제됩니다.']],
+    ['3. 제3자 제공', '운영자는 개인정보를 판매하거나 제3자에게 제공하지 않습니다. 법령에 근거가 있는 경우는 예외입니다. 통계는 운영자만 봅니다.'],
+    ['4. 처리 위탁과 국외 이전', '서비스 제공을 위해 아래 업체에 처리를 맡깁니다. 정보는 이용할 때마다 암호화된 연결로 전달됩니다.',
+      ['<b>Supabase Inc.</b>(미국): 계정·기록 저장과 로그인 처리. 1항의 정보. 서버 위치는 대한민국(서울). 탈퇴할 때까지 보관',
+        '<b>Resend</b>(미국, 처리 지역 일본): 가입 확인·비밀번호 재설정 등 메일 발송. 이메일 주소와 메일 내용. 업체 정책에 따라 보관',
+        '<b>GitHub, Inc.</b>(미국): 웹사이트 제공. 접속 IP 주소와 브라우저 정보. 업체 정책에 따라 보관',
+        '<b>Cloudflare, Inc.</b>(미국): 방문 통계(Web Analytics). 방문한 주소, 브라우저·기기 종류 등 개인을 식별하지 않는 정보. 업체 정책에 따라 보관'],
+      '국외 이전을 원하지 않으면 가입하지 않고 이용할 수 있습니다. 가입한 뒤에는 탈퇴해 거부할 수 있습니다.',
+      'Google 계정으로 로그인하면 Google이 자체 처리방침에 따라 본인 확인을 처리합니다.'],
+    ['5. 이용자의 권리와 행사 방법',
+      ['내 정보와 기록의 확인: 앱 화면과 <b>설정 → 백업 내보내기</b>',
+        '기록 고치기와 지우기: 앱 화면과 <b>설정 → 초기화</b>. 서버의 이전 기록까지 바로 지우려면 탈퇴해 주세요.',
+        '통계 수집 동의 철회: <b>설정 → 계정 관리 → 사용자 수집 통계 동의</b> 끄기',
+        '필수 동의 철회와 삭제: <b>설정 → 계정 관리 → 회원 탈퇴</b>',
+        '그 밖의 열람·정정·삭제·처리정지 요청: <b>설정 → 의견 보내기</b>로 알려 주세요. 지체 없이 처리합니다.']],
+    ['6. 파기 방법', '보유 기간이 끝나거나 탈퇴하면 데이터베이스에서 복구할 수 없게 삭제합니다.'],
+    ['7. 안전성 확보 조치',
+      ['모든 전송 구간 암호화(HTTPS)', '비밀번호는 복원할 수 없는 형태로 저장',
+        '이용자는 자기 정보만 읽고 쓸 수 있게 데이터베이스 접근 제한', '관리 계정과 비밀 키는 운영자만 보유']],
+    ['8. 브라우저 저장 공간과 쿠키',
+      '기록, 설정, 로그인 상태는 브라우저 저장 공간(localStorage)에 저장합니다. 자동 로그인 여부를 가리기 위해 브라우저를 닫으면 사라지는 쿠키 하나를 씁니다. 광고나 추적용 쿠키는 쓰지 않습니다.',
+      '브라우저 설정에서 저장 공간과 쿠키를 지우거나 막을 수 있으며, 이 경우 기록이 사라지거나 로그인이 유지되지 않을 수 있습니다.'],
+    ['9. 만 14세 미만', '만 14세 미만은 가입할 수 없습니다. 확인되면 계정을 삭제합니다.'],
+    ['10. 개인정보 보호책임자', '데코 도감 운영자. 문의: <b>설정 → 의견 보내기</b>'],
+    ['11. 권익침해 구제', '아래 기관에 상담이나 분쟁 해결을 요청할 수 있습니다.',
+      ['개인정보침해 신고센터: 118 (privacy.kisa.or.kr)', '개인정보 분쟁조정위원회: 1833-6972 (kopico.go.kr)',
+        '대검찰청: 1301 (spo.go.kr)', '경찰청: 182 (ecrm.police.go.kr)']],
+    ['12. 처리방침의 변경', '내용이 바뀌면 적용일과 변경 내용을 서비스 안에 알립니다.', '시행일: 2026년 12월 26일']
+  ];
+  function docHtml(doc){
+    return '<div class="terms terms-doc">' + doc.map(function(part){
+      return (part[0] ? '<h5>' + part[0] + '</h5>' : '') + part.slice(1).map(function(x){
+        return Array.isArray(x) ? '<ol>' + x.map(function(li){ return '<li>' + li + '</li>'; }).join('') + '</ol>' : '<p>' + x + '</p>';
+      }).join('');
+    }).join('') + '</div>';
+  }
+  function openPolicy(back){
+    openModal('개인정보 처리방침', docHtml(POLICY_DOC), {
+      okLabel: '닫기', onSubmit: function(){}, x: true, back: back,
+      afterOpen: function(){ document.getElementById('mCancel').style.display = 'none'; }
+    });
+  }
+  function termsHtml(){
+    if(!AUTH_CONFIG) return '<ul class="terms">' + TERMS.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    return docHtml(TERMS_DOC);
+  }
   // 카카오톡 주소가 있으면 의견 보내기에서 방식을 고른다. 아이콘은 상표 로고 대신 직접 그린 모양을 쓴다
   var FEEDBACK_WAYS = [
     {url:function(){ return FEEDBACK_URL; }, name:'설문 폼', desc:'버그나 요청을 남겨요',
@@ -77,7 +162,7 @@
     });
   }
   function openTerms(back){
-    openModal('이용 약관', '<ul class="terms">' + TERMS.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>', {
+    openModal('이용 약관', termsHtml(), {
       okLabel: '닫기', onSubmit: function(){}, x: true, back: back,
       afterOpen: function(){ document.getElementById('mCancel').style.display = 'none'; }
     });
@@ -93,11 +178,19 @@
           (a.id === 1 ? '' : btn('remove', '삭제', ' data-acc="' + a.id + '"')) : '') + '</div>';
     }
     var shown = accounts.multi ? accounts.list : [accounts.list[0]];
+    var canSync = AUTH_CONFIG && authSession && authMember !== false;
+    var backupSection = '<div class="set-sec"><h4>' + (AUTH_CONFIG ? '백업·동기화' : '백업') + '</h4>' +
+      (canSync ? '<div class="set-row">' + btn('sync', syncStatus === 'choose' ? '기록 고르기' : '지금 동기화') + '</div>' +
+        '<p class="set-note" id="syncLine">' + esc(syncStatusText()) + '</p>'
+        : AUTH_CONFIG ? '<p class="set-note">로그인하면 기록을 서버에도 저장해 다른 기기에서 이어 쓸 수 있어요.</p>' : '') +
+      '<div class="set-row">' + btn('export', '📤 백업 내보내기') + btn('import', '📥 백업 가져오기') + '</div>' +
+      '<p class="set-note">' + (backupInfo.last ? '마지막 백업 ' + stampText(backupInfo.last) : '아직 백업한 적이 없어요.') + '</p></div>';
     var themes = [['light','라이트'], ['dark','다크'], ['auto','자동']];
-    return '<div class="set-sec"><h4>계정</h4>' + shown.map(nameRow).join('') +
+    return '<div class="set-sec"><h4>계정</h4>' + loginStatusHtml() + shown.map(nameRow).join('') +
         (accounts.multi ? '<div class="set-row">' + btn('add', '+ 부계정 추가') + '</div>' : '') +
         '<label class="customToggleRow"><input type="checkbox" class="multiToggle"' + (accounts.multi ? ' checked' : '') + '> 부계정 사용</label>' +
         '<p class="set-note">계정마다 기록을 따로 관리해요. 내보내기에는 모든 계정이 함께 담겨요. 끄면 본계정만 보이고, 부계정 기록은 남아 있어요.</p></div>' +
+      backupSection +
       '<div class="set-sec"><h4>화면 모드</h4><div class="set-row">' + themes.map(function(t){
         return '<button type="button" class="set-btn' + (themeMode === t[0] ? ' on' : '') + '" data-act="theme" data-mode="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div></div>' +
@@ -107,11 +200,14 @@
         '<label class="customToggleRow"><input type="checkbox" class="noticeOff"' + (isNoticeOff() ? ' checked' : '') + '> 업데이트 소식 보지 않기</label>' +
         '<label class="customToggleRow"><input type="checkbox" class="guideOff"' + (isGuideOff() ? ' checked' : '') + '> 초기 설정 안내 보지 않기</label></div>' +
       '<div class="set-sec"><h4>정보</h4><p class="set-note">버전 ' + esc(APP_VERSION) + '</p><div class="set-row">' +
-        btn('log', '업데이트 기록') + btn('terms', '이용 약관') +
+        btn('log', '업데이트 기록') + btn('terms', '이용 약관') + (AUTH_CONFIG ? btn('policy', '개인정보 처리방침') : '') +
         (KAKAO_URL ? '<button type="button" class="set-btn" data-act="feedback">의견 보내기</button>'
           : FEEDBACK_URL ? '<a class="set-btn" href="' + esc(FEEDBACK_URL) + '" target="_blank" rel="noopener noreferrer">의견 보내기</a>' : '') + '</div></div>' +
-      '<div class="set-sec"><h4>전체 초기화</h4><div class="set-row">' + btn('wipe', '모두 지우고 처음부터').replace('set-btn', 'set-btn danger') + '</div>' +
-        '<p class="set-note">모든 계정의 기록과 설정을 지워요. 지금 계정의 기록만 지우려면 아래쪽의 <b>초기화</b>를 쓰세요.</p></div>';
+      // 설명은 마우스를 올리면 보이고, 누른 뒤 확인 창에서 다시 알린다
+      '<div class="set-sec"><h4>초기화</h4><div class="set-row">' +
+        btn('reset', '기록 초기화').replace('set-btn', 'set-btn danger" title="지금 계정의 수집 기록만 지워요') +
+        btn('wipe', '전체 초기화').replace('set-btn', 'set-btn danger solid" title="모든 기록과 설정을 지워요') + '</div></div>' +
+      manageSectionHtml();
   }
   // 이 앱이 저장한 것을 모두 지우고 새로 연다. 관리자·베타의 데코 구성(편집한 내용)은 남긴다
   function wipeAll(){
@@ -130,8 +226,9 @@
   }
   function openWipe(back){
     openModal('전체 초기화', '<div class="waiting-hint"><b>모든 계정의 기록, 닉네임, 설정</b>을 지우고 처음 상태로 되돌려요. ' +
-      '<b>되돌리기로도 되살릴 수 없어요.</b><br><br>남겨 두고 싶다면 먼저 <b>내보내기</b>를 눌러 백업하세요.</div>', {
-      okLabel: '모두 지우기', midLabel: '내보내기', midKeeps: true, onMid: exportBackup, back: back,
+      '<b>되돌리기로도 되살릴 수 없어요.</b>' +
+      (AUTH_CONFIG && authSession ? ' 로그아웃되며, 서버에 저장된 기록은 남아서 다시 로그인하면 내려받아요.' : '') + '<br><br>남겨 두고 싶다면 먼저 <b>내보내기</b>를 눌러 백업하세요.</div>', {
+      okLabel: '모두 지우기', okDanger: true, midLabel: '내보내기', midKeeps: true, onMid: exportBackup, back: back,
       onSubmit: function(){
         askConfirm('정말 모두 지울까요? 되돌릴 수 없어요.', wipeAll, {okLabel: '모두 지우기'});
         return false;
@@ -145,6 +242,8 @@
       var modal = document.querySelector('#ovl .modal');
       if(top) modal.scrollTop = top;
       var box = document.getElementById('settingsBox');
+      loadStatsConsent();
+      box.addEventListener('change', function(e){ if(e.target.id === 'statsToggle') setStatsConsent(e.target.checked); });
       function redraw(){ box.innerHTML = settingsHtml(); syncAccountUi(); }
       // 닉네임은 입력하는 대로 저장되고, 저장 버튼과 Enter는 저장됐다고 알려 준다(Enter로 창이 닫히지 않게 한다)
       function saved(row){
@@ -185,8 +284,13 @@
         var act = el.getAttribute('data-act'), id = Number(el.getAttribute('data-acc'));
         var at = modal.scrollTop;
         function again(){ openSettings(at); }
+        if(loginAction(act, redraw, again)) return;
         if(act === 'saveName') saved(el.closest('.set-row'));
         else if(act === 'wipe') openWipe(again);
+        else if(act === 'sync') syncAgainNow();
+        else if(act === 'reset') resetRecords(again, function(){ toast('기록을 초기화했어요. ↩ 버튼으로 되돌릴 수 있어요.'); });
+        else if(act === 'export'){ exportBackup(); redraw(); }
+        else if(act === 'import'){ closeModal(); document.getElementById('importFile').click(); }
         else if(act === 'switch') switchAccount(id);
         else if(act === 'add'){ addAccount(); redraw(); }
         else if(act === 'remove'){ removeAccount(id, redraw); }
@@ -196,6 +300,7 @@
         else if(act === 'help'){ closeModal(); setHelp(true); helpBack = again; }
         else if(act === 'log'){ closeModal(); setHelp(true); showLog(true); helpBack = again; }
         else if(act === 'terms'){ openTerms(again); }
+        else if(act === 'policy'){ openPolicy(again); }
         else if(act === 'intro'){ openIntro(again, true); }
         else if(act === 'feedback'){ openFeedback(again); }
       });

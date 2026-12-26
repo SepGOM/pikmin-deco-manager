@@ -21,7 +21,7 @@
   function hasRecord(){ return accounts.list.some(function(a){ return hasData(accountRecords(a.id)); }); }
   function updateBackupBar(){
     var bar = document.getElementById('backupBar');
-    if(!hasRecord()){ bar.hidden = true; return; }
+    if(!hasRecord() || syncCovers()){ bar.hidden = true; return; }
     var now = Date.now();
     if(!backupInfo.since){ backupInfo.since = now; saveBackupInfo(); }
     var days = Math.floor((now - (backupInfo.last || backupInfo.since)) / DAY_MS);
@@ -55,7 +55,7 @@
   function updateAccountLine(){
     var me = currentAccount(), parts = [], right = '';
     if(accounts.multi || me.name) parts.push('<span class="al-name">' + esc(accountName(me)) + '</span>');
-    if((backupInfo.last || hasRecord()) && backupInfo.sig !== recordSignature()) right = '<span class="need">백업 필요</span>';
+    if(!syncCovers() && (backupInfo.last || hasRecord()) && backupInfo.sig !== recordSignature()) right = '<span class="need">백업 필요</span>';
     else if(backupInfo.last) right = '<span>' + stampText(backupInfo.last).replace(/^(\d{4}\.)/, '<span class="yr">$1</span>') + '</span>';
     if(right) parts.push(right);
     document.getElementById('accountLine').innerHTML = parts.join('<span class="al-sep">•</span>');
@@ -103,7 +103,6 @@
     }
     download();
   }
-  document.getElementById('exportBtn').addEventListener('click', exportBackup);
   document.getElementById('backupNow').addEventListener('click', exportBackup);
   // 지금 계정 이름(부계정을 쓸 때만). 덮어쓰거나 지우는 확인 창에서 어느 계정인지 알린다
   function accountLabel(){ return accounts.multi ? '[' + accountName(currentAccount()) + '] ' : ''; }
@@ -114,9 +113,6 @@
   });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) updateBackupBar(); });
 
-  document.getElementById('importBtn').addEventListener('click', function(){
-    document.getElementById('importFile').click();
-  });
   // 파일에 있는 계정만 덮어쓰고, 파일에 없는 이 기기의 계정은 지우지 않는다. 저장한 뒤 새로 연다
   function restoreAllAccounts(data){
     var files = data.accounts.list.filter(function(a){ return a && a.id >= 1 && a.id % 1 === 0; });
@@ -207,17 +203,30 @@
     e.target.value = '';
   });
 
-  document.getElementById('resetBtn').addEventListener('click', function(){
-    askConfirm(accountLabel() + '모든 수집 기록을 초기화할까요? (구성과 상단 고정은 유지됩니다. 직후에 "되돌리기"로 취소할 수 있어요)', function(){
-      var keep = {};
-      Object.keys(state).forEach(function(k){ if(k.indexOf('pin::') === 0 || k === MIGRATED_KEY) keep[k] = state[k]; });
-      state = keep;
-      waitState = {};
-      saveState();
-      saveWaitState();
-      render();
-    }, {okLabel: '초기화'});
-  });
+  // 지금 계정의 기록만 지운다(설정의 "기록 초기화")
+  // 전체 초기화 창과 같은 모양. back: 취소했을 때 돌아갈 곳
+  function resetRecords(back, after){
+    var done = false;
+    openModal('기록 초기화', '<div class="waiting-hint">' +
+      (accounts.multi ? '<b>' + esc(accountName(currentAccount())) + '</b> 계정의' : '') +
+      ' <b>수집 기록</b>을 지워요. 설정, 닉네임, 상단 고정은 남고, <b>직후에는 ↩ 되돌리기로 취소할 수 있어요.</b>' +
+      (AUTH_CONFIG && authSession ? ' 로그인 중이라 서버의 기록도 비워져요.' : '') +
+      '<br><br>남겨 두고 싶다면 먼저 <b>내보내기</b>를 눌러 백업하세요.</div>', {
+      okLabel: '초기화', okDanger: true, midLabel: '내보내기', midKeeps: true, onMid: exportBackup,
+      back: function(){ if(!done && back) back(); },
+      onSubmit: function(){
+        done = true;
+        var keep = {};
+        Object.keys(state).forEach(function(k){ if(k.indexOf('pin::') === 0 || k === MIGRATED_KEY) keep[k] = state[k]; });
+        state = keep;
+        waitState = {};
+        saveState();
+        saveWaitState();
+        render();
+        if(after) setTimeout(after, 0);
+      }
+    });
+  }
 
   // ---------- 되돌리기(최근 수정 5번까지) ----------
   // 저장 함수(saveState/saveCatalog/saveWaitState)가 불릴 때마다 "저장 직전의 전체
@@ -227,6 +236,7 @@
   var lastSnap, undoStack = [], pendingPre = null, restoringSnap = false;
   function snapshotAll(){ return JSON.stringify({state:state, wait:waitState, catalog:CATALOG}); }
   function noteChange(){
+    syncSoon();
     if(lastSnap === undefined || restoringSnap || pendingPre !== null) return;
     pendingPre = lastSnap;
     setTimeout(function(){
@@ -242,12 +252,10 @@
   }
   function syncUndoBtn(){
     var n = undoStack.length, count = n ? ' <b class="undo-count">' + n + '</b>' : '';
-    [['undoBtn', '↩ 되돌리기'], ['undoFab', '↩&#xFE0E;']].forEach(function(x){
-      var btn = document.getElementById(x[0]);
-      btn.disabled = !n;
-      btn.innerHTML = x[1] + count;
-      btn.setAttribute('aria-label', n ? '되돌리기 (' + n + '번 남음)' : '되돌리기');
-    });
+    var btn = document.getElementById('undoFab');
+    btn.disabled = !n;
+    btn.innerHTML = '↩&#xFE0E;' + count;
+    btn.setAttribute('aria-label', n ? '되돌리기 (' + n + '번 남음)' : '되돌리기');
   }
   function undoLast(){
     if(!undoStack.length) return;
@@ -261,7 +269,6 @@
     syncUndoBtn();
     render();
   }
-  document.getElementById('undoBtn').addEventListener('click', undoLast);
   document.getElementById('undoFab').addEventListener('click', undoLast);
   // 저장된 데이터의 해금 상태를 먼저 확정해야, 열자마자 "되돌리기"가 켜지지 않는다
   CATALOG.locations.forEach(function(g){ if(groupHasRare(g)) isRareUnlocked(g); });

@@ -59,6 +59,7 @@ export const seedJs = `(() => {
   localStorage.setItem('pikminDecoIntroSeen_v1', '1');
   localStorage.setItem('pikminDecoBackup_v1', JSON.stringify({since: now, last: now}));
   localStorage.setItem('pikminDecoTheme_v1', 'light');
+  localStorage.setItem('pikminDecoGate_v1', JSON.stringify({auto: true, mode: 'guest', seen: now}));
   return Object.keys(state).length;
 })()`;
 
@@ -124,10 +125,11 @@ export const shots = [
     __mark(${Q('#colorSummary')}, null, {pad:2});
     __mark(${Q('#search')}, null, {pad:2});
     return __rect([${Q('#colorSummary')}, document.querySelector('.tabsRow'), ${Q('#search')}], 4); })()` },
-  { name: 'guide-backup', setup: M + `(() => {
-    __mark(${Q('#undoBtn')}, null, {pad:1});
-    __mark(${Q('#exportBtn')}, null, {pad:1});
-    return __rect([document.querySelector('footer.bar')], 0); })()` },
+  { name: 'guide-backup', height: 1900, setup: M + `${Q('#settingsBtn')}.click();` + later(300, `
+    const a = document.querySelector('#settingsBox [data-act=export]'), sec = a.closest('.set-sec');
+    __mark(a, null, {pad:2, radius:12});
+    __mark(sec.querySelector('[data-act=import]'), null, {pad:2, radius:12});
+    r(__rect([sec], 8));`) },
   // 3. 화면 구성: 표의 ①~⑦ 순서
   { name: 'screen', setup: M + `
     __mark(document.querySelector('.overview .fold'), 1, {pad:4});
@@ -136,7 +138,8 @@ export const shots = [
     __mark(document.querySelector('.head-btns'), 4, {pad:3});
     __mark(${Q('#statsPager')}, 5, {pad:2});
     __mark(${Q('#catFab')}, 6, {pad:3, radius:30});
-    __mark(document.querySelector('footer.bar'), 7, {pad:-2});
+    const undo = ${Q('#undoFab')}; undo.disabled = false; undo.hidden = false;
+    __mark(undo, 7, {pad:3, radius:30, side:'tr'});
     null` },
   // 4. 칩 색으로 상태 확인하기: 표의 ①~④
   { name: 'chips', height: 1400, setup: M + ONLY(['3']) + OPEN('3') + `(() => {
@@ -204,10 +207,23 @@ export const shots = [
       r(__rect(parts, 10));
     }, 400);`) },
   // 12. 설정 창: 번호 없음
-  { name: 'settings', height: 1400, setup: M + `${Q('#settingsBtn')}.click();` + later(300, `
+  { name: 'settings', height: 1900, setup: M + `${Q('#settingsBtn')}.click();` + later(300, `
     document.querySelectorAll('#settingsBox .noticeOff, #settingsBox .guideOff').forEach(x => x.checked = false); // 처음 상태로 보인다
     const b = document.querySelector('#modalRoot .modal').getBoundingClientRect();
     r({x:0, y:b.top, width:innerWidth, height:innerHeight - b.top});`) },
+  // 13. 계정과 동기화: 첫 화면과, 로그인한 상태의 설정
+  { name: 'gate', setup: M + `${Q('#settingsBtn')}.click();` + later(300, `
+    document.querySelector('#settingsBox [data-act=gate]').click();
+    setTimeout(() => r(null), 300);`) },
+  { name: 'sync', height: 1900,
+    before: `localStorage.setItem('pikminDecoAuth_v1', JSON.stringify({access:'a', refresh:'r', expiresAt: Date.now() + 36e5, uid:'00000000-0000-4000-8000-000000000000', email:'bloom@example.com', google:true}));
+      localStorage.setItem('pikminDecoGate_v1', JSON.stringify({auto:true, mode:'login', seen: Date.now()}));`,
+    after: `Object.keys(localStorage).filter(k => /pikminDeco(Auth|Sync|BeforeSync)/.test(k)).forEach(k => localStorage.removeItem(k));
+      localStorage.setItem('pikminDecoGate_v1', JSON.stringify({auto:true, mode:'guest', seen: Date.now()}));`,
+    setup: M + `document.querySelector('#modalRoot').innerHTML = ''; ${Q('#settingsBtn')}.click();` + later(600, `
+      const secs = Array.from(document.querySelectorAll('#settingsBox .set-sec'));
+      const m = document.querySelector('#modalRoot .modal').getBoundingClientRect(), s = secs[1].getBoundingClientRect();
+      r({x:0, y:m.top, width:innerWidth, height:s.bottom - m.top + 8});`) },
   // 11. 부계정: 단계 1(부계정 사용), 2(+ 부계정 추가), 3(전환).
   // 계정 설정이 저장돼 뒤 장면에 남으므로 맨 끝에 둔다
   { name: 'account', height: 1400, setup: M + `${Q('#settingsBtn')}.click();` + later(300, `

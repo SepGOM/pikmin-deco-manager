@@ -77,6 +77,10 @@ MANIFEST = {
     'display': 'standalone', 'background_color': '#f5f2eb', 'theme_color': '#f5f2eb',
     'icons': [{'src': 'icon-%d.png' % n, 'sizes': '%dx%d' % (n, n), 'type': 'image/png'} for n in (192, 512)],
 }
+# 베타에서만 쓰는 로그인 서버(dev). 공개해도 되는 값만 넣는다(secret/service_role 키 금지).
+# 유저용·관리자용에는 넣지 않는다. 공개할 때 유저용에 prod 값을 따로 넣는다.
+AUTH_DEV = {'url': 'https://pcfwulrsrrptokjisaxq.supabase.co',
+            'key': 'sb_publishable_Fr6BvuvkMP4D7pHJg7LPnQ_KL3B4k-b'}
 TARGETS = {
     'docs/index.html': ('user', '', ''),
     'index_admin.html': ('admin', '_admin', '관리자'),
@@ -284,7 +288,8 @@ def main():
         source, found = re.subn(r'var %s = [^;\n]*;' % key, lambda m: line, source)
         if found != 1:
             sys.exit('원본에서 %s 자리를 찾지 못했어요.' % key)
-    BETA.write_text(source, encoding='utf-8')
+    beta = replace_exact(source, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_DEV), 1)
+    BETA.write_text(beta, encoding='utf-8')
     print('만듦:', BETA.name)
     for name, (mode, suffix, label) in TARGETS.items():
         if admin_only and mode != 'admin':

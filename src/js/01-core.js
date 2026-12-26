@@ -32,7 +32,7 @@
   try { accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null'); } catch(e){}
   if(!accounts || !Array.isArray(accounts.list) || !accounts.list.length) accounts = {multi:false, current:1, list:[{id:1, name:''}]};
   if(!accounts.multi || !accounts.list.some(function(a){ return a.id === accounts.current; })) accounts.current = 1;
-  function saveAccounts(){ try{ localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); }catch(e){} }
+  function saveAccounts(){ try{ localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); }catch(e){} syncSoon(); }
   function accountSuffix(id){ return KEY_SUFFIX + (id === 1 ? '' : '_acc' + id); }
   function accountDefaultName(id){ return id === 1 ? '본계정' : '계정 ' + (id - 1); }
   function accountName(a){ return a.name || accountDefaultName(a.id); }

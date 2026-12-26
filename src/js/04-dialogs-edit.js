@@ -134,7 +134,7 @@
         '<button id="mCancel">' + (opts.cancelLabel||'취소') + '</button>' +
         (opts.danger && opts.delMiddle ? delBtn : '') +
         (opts.midLabel ? '<button id="mMid">' + opts.midLabel + '</button>' : '') +
-        '<button id="mOk" class="primary">' + (opts.okLabel||'확인') + '</button>' +
+        '<button id="mOk" class="' + (opts.okDanger ? 'danger' : 'primary') + '">' + (opts.okLabel||'확인') + '</button>' +
       '</div></div></div>';
     document.getElementById('ovl').addEventListener('click', function(e){ if(e.target.id==='ovl' && !opts.locked) closeModal(); });
     document.getElementById('mCancel').addEventListener('click', function(){

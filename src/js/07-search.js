@@ -606,13 +606,19 @@
     themeBtn.innerHTML = themeMode === 'auto' ? AUTO_ICON : themeMode === 'dark' ? SUN_ICON : MOON_ICON;
     themeBtn.title = THEME_LABEL[themeMode];
     themeBtn.setAttribute('aria-label', THEME_LABEL[themeMode]);
+    var gateBtn = document.getElementById('gateTheme'); // 대문의 같은 버튼
+    gateBtn.innerHTML = themeBtn.innerHTML;
+    gateBtn.title = themeBtn.title;
+    gateBtn.setAttribute('aria-label', THEME_LABEL[themeMode]);
   }
   function setTheme(mode){
     themeMode = mode;
     try { localStorage.setItem(THEME_KEY, themeMode); } catch(e){}
     applyTheme();
   }
-  themeBtn.addEventListener('click', function(){ setTheme(THEME_NEXT[themeMode]); this.blur(); });
+  function nextTheme(){ setTheme(THEME_NEXT[themeMode]); this.blur(); }
+  themeBtn.addEventListener('click', nextTheme);
+  document.getElementById('gateTheme').addEventListener('click', nextTheme);
   // 자동 모드에서는 기기 설정이 바뀌면 바로 따라간다
   if(darkQuery.addEventListener) darkQuery.addEventListener('change', applyTheme);
   else darkQuery.addListener(applyTheme);
@@ -777,14 +783,12 @@
       return {label:x.label, hex:x.hex, value:last.head + x.term};
     }));
   }
-  // 검색창 아래, 화면 키보드와 하단 버튼에 가리지 않는 높이까지
+  // 검색창 아래, 화면 키보드에 가리지 않는 높이까지
   function placeSearchPop(){
     var bar = document.getElementById('toolbarRow').getBoundingClientRect();
     var box = searchInput.getBoundingClientRect(), head = searchPop.parentNode.getBoundingClientRect();
     var view = window.visualViewport;
     var bottom = view ? view.offsetTop + view.height : window.innerHeight;
-    var footer = document.querySelector('footer.bar');
-    if(footer && footer.offsetHeight) bottom = Math.min(bottom, footer.getBoundingClientRect().top);
     searchPop.style.top = (box.bottom - head.top + 4) + 'px';
     searchPop.style.left = (bar.left - head.left) + 'px';
     searchPop.style.width = Math.min(bar.width, 520) + 'px';

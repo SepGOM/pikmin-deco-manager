@@ -39,11 +39,15 @@
     <button class="tab-btn" data-tab="special" id="tabSpecial">스페셜</button>
     <button class="tab-btn" data-tab="dashboard" id="tabDashboard">현황판</button>
   </div>
-  <button type="button" class="foldLock" id="foldLock" aria-pressed="false" title="상단과 하단을 접어두기">접기</button>
+  <button type="button" class="foldLock" id="foldLock" aria-pressed="false" title="상단을 접어두기">접기</button>
   </div>
   <div class="setupBar backupBar" id="backupBar" hidden>
     <span>📤 <b id="backupText"></b></span>
     <span class="backupBtns"><button type="button" id="backupNow">백업하기</button><button type="button" class="later" id="backupLater">나중에</button></span>
+  </div>
+  <div class="setupBar backupBar" id="syncBar" hidden>
+    <span>⚠️ <b id="syncBarText"></b></span>
+    <span class="backupBtns"><button type="button" id="syncBarAct"></button><button type="button" class="later" id="syncBarLater">나중에</button></span>
   </div>
   <div class="setupBar" id="previewBar" hidden>
     <span>🎉 <b id="previewText"></b></span>
@@ -84,15 +88,30 @@
   <p>데코 도감은 비공식 팬 도구이며, Nintendo 및 Scopely와 관련이 없습니다.</p>
 </div>
 
-<footer class="bar">
-  <button id="undoBtn" disabled>↩ 되돌리기</button>
-  <button id="exportBtn">📤 내보내기</button>
-  <button id="importBtn">📥 가져오기</button>
-  <button class="danger" id="resetBtn">초기화</button>
-</footer>
 <button type="button" id="undoFab" class="fab-undo" aria-label="되돌리기" title="되돌리기" disabled>↩&#xFE0E;</button>
 <input type="file" id="importFile" accept=".json,application/json,text/plain,text/json">
 
+<div class="gate" id="gate" hidden>
+  <button type="button" class="round-btn gate-theme" id="gateTheme"></button>
+  <div class="gate-box">
+    <div class="gate-brand">
+      <img id="gateIcon" alt="" width="96" height="96">
+      <div>
+        <h2>데코 도감</h2>
+        <p>피크민 블룸 데코 수집을<br>한눈에 관리해요</p>
+        <span>mybloomdeco.app</span>
+      </div>
+    </div>
+    <div class="gate-side">
+      <p class="gate-notice" id="gateNotice" hidden></p>
+      <button type="button" class="gate-btn primary" id="gateLogin">로그인하고 시작</button>
+      <p class="gate-note">기록을 서버에도 저장해 다른 기기에서 이어 써요.</p>
+      <button type="button" class="login-link" id="gateOther" hidden>다른 계정으로 로그인하기</button>
+      <button type="button" class="gate-btn" id="gateGuest">로그인 없이 시작</button>
+      <p class="gate-note">기록은 이 기기에만 저장돼요.</p>
+    </div>
+  </div>
+</div>
 <div id="modalRoot"></div>
 <div id="cfmRoot"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -100,6 +119,8 @@
 <div class="help" id="helpPanel" hidden>
   <div class="help-box" role="dialog" aria-modal="true" aria-label="도움말">
     <div class="help-head"><span class="help-nav" id="helpNav"><button type="button" id="helpPrev" aria-label="뒤로" title="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="helpNext" aria-label="앞으로" title="앞으로"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span><b id="helpTitle">도움말</b><button type="button" id="helpHome">목차</button><button type="button" id="helpClose" aria-label="도움말 닫기">✕</button></div>
+    <div class="help-search" id="helpSearchRow"><input type="search" id="helpSearch" placeholder="도움말 검색" aria-label="도움말 검색" autocomplete="off" enterkeyhint="search"></div>
+    <div class="help-body" id="helpResults" aria-live="polite" hidden></div>
     <div class="help-body" id="helpBody"></div>
     <div class="help-body" id="logBody" hidden></div>
     <div class="help-foot"><span id="helpInfo"></span><span class="help-foot-btns"><button type="button" id="logToggle">업데이트 기록</button><a id="feedbackLink" target="_blank" rel="noopener noreferrer" hidden>의견 보내기</a></span></div>
