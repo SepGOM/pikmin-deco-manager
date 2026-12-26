@@ -26,6 +26,7 @@ MERGED_ITEMS에 옮길 규칙을 추가해야 한다.
 지난 항목은 지우거나 고치지 않는다. 버전은 큰 개편이면 앞자리, 새 기능이면 가운데, 수정·다듬기면
 끝자리를 올리고 뒷자리는 0으로 돌린다.
 """
+import ast
 import base64
 import html
 import json
@@ -78,9 +79,12 @@ MANIFEST = {
     'icons': [{'src': 'icon-%d.png' % n, 'sizes': '%dx%d' % (n, n), 'type': 'image/png'} for n in (192, 512)],
 }
 # 베타에서만 쓰는 로그인 서버(dev). 공개해도 되는 값만 넣는다(secret/service_role 키 금지).
-# 유저용·관리자용에는 넣지 않는다. 공개할 때 유저용에 prod 값을 따로 넣는다.
+# 유저용에는 아래의 운영 서버를 넣고, 관리자용에는 로그인을 넣지 않는다.
 AUTH_DEV = {'url': 'https://pcfwulrsrrptokjisaxq.supabase.co',
             'key': 'sb_publishable_Fr6BvuvkMP4D7pHJg7LPnQ_KL3B4k-b'}
+# 배포본(docs/index.html)에 들어가는 운영 서버(prod). 여기도 publishable 키만 넣는다.
+AUTH_PROD = {'url': 'https://qmlrxqfldyzibjoikfdb.supabase.co',
+             'key': 'sb_publishable_OWPs7o8m1f7LELHSk9x-LA_xJWNbjdC'}
 TARGETS = {
     'docs/index.html': ('user', '', ''),
     'index_admin.html': ('admin', '_admin', '관리자'),
@@ -254,6 +258,52 @@ def help_to_html(markdown):
     return '\n'.join(out)
 
 
+# 로그인하지 않아도 주소로 열리는 처리방침 페이지(Google 로그인 게시에 필요하다).
+# 문구의 원본은 앱 안의 POLICY_DOC 하나다. 그 배열은 파이썬 리터럴로도 읽히게 문자열과 배열만 쓴다.
+PRIVACY_PAGE = '''<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보 처리방침 · %(title)s</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--text:#2b2b28;--dim:#7a756b;--border:#e4ded0;--accent:#3a9d5b;color-scheme:light dark;}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a17;--card:#252420;--text:#efece3;--dim:#a39c8c;--border:#3a372f;--accent:#4cbf76;}}
+body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--text);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;}
+main{max-width:720px;margin:0 auto;padding:24px 20px;background:var(--card);border:1px solid var(--border);border-radius:14px;}
+h1{margin:0 0 16px;font-size:22px;}
+h2{margin:24px 0 6px;font-size:15.5px;}
+p,li{margin:6px 0;font-size:14px;}
+ol{margin:6px 0;padding-left:20px;}
+a{color:var(--accent);}
+nav{max-width:720px;margin:0 auto 12px;font-size:13.5px;font-weight:700;}
+</style>
+</head>
+<body>
+<nav><a href="./">← %(title)s 열기</a></nav>
+<main>
+<h1>개인정보 처리방침</h1>
+%(body)s
+</main>
+</body>
+</html>
+'''
+
+
+def privacy_page(source):
+    found = re.search(r'var POLICY_DOC = (\[\n.*?\n  \]);', source, re.S)
+    if not found:
+        sys.exit('원본에서 처리방침(POLICY_DOC)을 찾지 못했어요.')
+    out = []
+    for part in ast.literal_eval(found.group(1)):
+        if part[0]:
+            out.append('<h2>%s</h2>' % part[0])
+        for x in part[1:]:
+            out.append('<ol>%s</ol>' % ''.join('<li>%s</li>' % li for li in x) if isinstance(x, list) else '<p>%s</p>' % x)
+    return PRIVACY_PAGE % {'title': TITLE, 'body': '\n'.join(out)}
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != '--admin']
     admin_only = '--admin' in sys.argv[1:]
@@ -291,6 +341,7 @@ def main():
     beta = replace_exact(source, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_DEV), 1)
     BETA.write_text(beta, encoding='utf-8')
     print('만듦:', BETA.name)
+    (ROOT / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')  # 베타에서 열어 보는 용도
     for name, (mode, suffix, label) in TARGETS.items():
         if admin_only and mode != 'admin':
             continue
@@ -306,10 +357,12 @@ def main():
         path = ROOT / name
         path.parent.mkdir(exist_ok=True)
         if mode == 'user':
+            out = replace_exact(out, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_PROD), 1)
             out = replace_exact(out, '</head>', WEB_HEAD + ANALYTICS_HEAD + '</head>', 1)
             (path.parent / 'manifest.webmanifest').write_text(
                 json.dumps(MANIFEST, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             (path.parent / '.nojekyll').touch()
+            (path.parent / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')
             # 도움말 그림은 배포본 옆에도 같은 경로로 둔다
             target = path.parent / 'assets' / 'help'
             if target.exists():

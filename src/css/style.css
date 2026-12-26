@@ -727,6 +727,7 @@
   .gate-note{margin:6px 0 14px;font-size:12px;text-align:center;color:var(--text-dim);}
   .gate .login-link{align-self:center;margin:-4px 0 18px;padding:4px;border:0;background:transparent;font-size:13px;
     font-weight:600;color:var(--text);text-decoration:underline;}
+  .gate-policy{align-self:center;padding:4px;font-size:12px;color:var(--text-dim);text-decoration:underline;}
   .gate-notice{margin:0 0 12px;font-size:13px;font-weight:700;text-align:center;color:var(--danger);}
   @media (min-width:800px){
     .gate-box{flex-direction:row;justify-content:center;gap:88px;}
