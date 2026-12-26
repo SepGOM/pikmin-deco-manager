@@ -47,10 +47,11 @@
   }
   function authFetch(path, opts){
     opts = opts || {};
-    var headers = {apikey: AUTH_CONFIG.key, 'Content-Type': 'application/json'};
+    var server = AUTH_CONFIG || DECO_CONFIG;
+    var headers = {apikey: server.key, 'Content-Type': 'application/json'};
     if(opts.token) headers.Authorization = 'Bearer ' + opts.token;
     if(opts.prefer) headers.Prefer = opts.prefer;
-    return fetch(AUTH_CONFIG.url + path, {
+    return fetch(server.url + path, {
       method: opts.method || 'POST', headers: headers,
       body: opts.body ? JSON.stringify(opts.body) : undefined
     }).then(function(res){
@@ -617,7 +618,7 @@
 
   // 설정의 '개발자' 칸. 운영자에게만 보인다. 화면 주소는 build.py가 채우고, 비어 있으면(그 화면을 올리지 않은 배포)
   // 버튼이 없다. 운영자인지는 서버만 안다. 버튼은 길 안내일 뿐이고, 각 화면이 부르는 함수가 다시 확인해야 한다
-  var OPS_URL = '';   // 운영 현황
+  var OPS_URL = '';   // 사용자 통계
   var DECO_URL = '';  // 데코 관리
   var opsAdminUid = ''; // 서버가 운영자라고 답한 계정
   function isOpsAdmin(){ return !!(authSession && opsAdminUid === authSession.uid); }
@@ -626,7 +627,7 @@
     var deco = DECO_URL ? authButton('deco', '데코 관리')
       : APP_MODE === 'beta' ? '<button type="button" class="set-btn" disabled>데코 관리 (준비 중)</button>' : '';
     return '<div class="set-sec" id="devSec"' + (isOpsAdmin() ? '' : ' hidden') + '><h4>개발자</h4><div class="set-row">' +
-      (OPS_URL ? authButton('ops', '운영자 화면') : '') + deco + '</div></div>';
+      deco + (OPS_URL ? authButton('ops', '사용자 통계') : '') + '</div></div>';
   }
   // 설정을 열 때마다 묻는다. 창을 다시 그리지 않고 칸만 보이거나 숨긴다(닉네임 입력이 끊기지 않게)
   function checkOpsAdmin(){
@@ -639,7 +640,10 @@
     }).catch(function(){}); // 함수가 없거나 연결이 없으면 숨긴 채로 둔다
   }
   // 운영자용 화면은 저장된 로그인을 읽기만 하므로, 토큰을 새로 받은 뒤에 연다
-  function openDevPage(url){ authToken().then(function(){ location.href = url; }, authError); }
+  function openDevPage(url){
+    if(authSession) authSession.expiresAt = 0; // 새 토큰으로 열어야 그 화면에서 오래 쓸 수 있다
+    authToken().then(function(){ location.href = url; }, authError);
+  }
 
   // 설정 창: '계정' 칸 맨 위의 로그인 상태와, 로그인한 사람만 보는 맨 아래의 '계정 관리' 칸
   function authButton(act, text, cls){ return '<button type="button" class="set-btn' + (cls || '') + '" data-act="' + act + '">' + text + '</button>'; }

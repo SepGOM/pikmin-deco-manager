@@ -372,15 +372,15 @@
       var s = cm[c.key] || {heads:0,deco:0,wait:0,met:0,total:0};
       var active = colorFilter === c.key;
       return '<div class="cs-pill' + (active?' active':'') + '" data-color="' + esc(c.key) + '">' +
-        (editMode ? '<button class="csDel" data-color="' + esc(c.key) + '">×</button>' : '') +
+        (editMode && !IS_DECO ? '<button class="csDel" data-color="' + esc(c.key) + '">×</button>' : '') +
         '<div class="sw" style="background:' + c.hex + '"></div>' +
         '<div class="n">' + s.heads + '</div>' +
         '<div class="k">' + esc(c.key) + '</div>' +
         '</div>';
-    }).join('') + (editMode ? '<button class="cs-addpill" id="addColorBtn">+</button>' : '');
+    }).join('') + (editMode && !IS_DECO ? '<button class="cs-addpill" id="addColorBtn">+</button>' : '');
     document.getElementById('colorSummary').innerHTML = html;
 
-    if(editMode){
+    if(editMode && !IS_DECO){ // 색 목록은 데코 관리에서 바꾸지 않는다
       document.getElementById('addColorBtn').addEventListener('click', addColor);
       document.querySelectorAll('.csDel').forEach(function(btn){
         btn.addEventListener('click', function(e){
@@ -555,7 +555,7 @@
     // 자동 판정(비희귀 종류 전부 완료)과 무관하게 희귀 해금 표시를 수동으로 켜고 끌 수 있는
     // 버튼 - 게임사가 나중에 색상을 추가해서 예전엔 완료됐던 카테고리가 자동 판정상
     // 다시 미완료로 보일 때(신규 색상을 아직 못 모았을 때) 등의 예외 상황을 위한 보험.
-    var rareToggleBtn = (editMode && kind==='loc' && groupHasRare(group)) ?
+    var rareToggleBtn = (editMode && !IS_DECO && kind==='loc' && groupHasRare(group)) ? // 데코 관리에는 개인 기록(해금)이 없다
       '<button class="rareUnlockToggleBtn' + (isRareUnlocked(group)?' on':'') + '" data-group="' + group.id + '" title="희귀 해금 상태 수동 전환">' +
       (isRareUnlocked(group) ? '🎁 해금됨' : '🎁 해금 안됨') + '</button>' : '';
     var editGroupBtn = editMode ? '<div class="edit-btns">' + pinBtn + rareToggleBtn + '<button class="moveGroupBtn" data-group="' + group.id + '" data-kind="' + kind + '" data-dir="-1">▲</button>' +

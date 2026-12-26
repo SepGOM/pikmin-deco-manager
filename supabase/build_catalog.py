@@ -3,7 +3,8 @@
 
     python3 supabase/build_catalog.py
 
-데코 구성이 바뀌면 다시 만들어 SQL Editor에서 실행한다. 색 이름은 서버에서 쓰는 코드로 바꾼다.
+데코 구성이 바뀌면 다시 만들어 SQL Editor에서 실행한다.
+데코 관리 화면에서 게시를 시작한 뒤(06_catalog_publish.sql)에는 서버가 직접 갱신하므로 실행하지 않는다. 색 이름은 서버에서 쓰는 코드로 바꾼다.
 """
 import datetime
 import json

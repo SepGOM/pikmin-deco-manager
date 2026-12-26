@@ -442,8 +442,13 @@
     }catch(e){}
     if(gateQueue.indexOf(firstGuide) < 0) afterGate(firstGuide); // 가입 창이 닫히고 동기화한 뒤에 뜬다
   }
-  afterGate(firstGuide);
+  if(!IS_DECO){
+    afterGate(firstGuide);
+    checkCatalog();
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkCatalog(); });
+  }
   gateReady.then(startAuth);
+  startDeco();
   try{
     if(sessionStorage.getItem('pikminSynced')){
       sessionStorage.removeItem('pikminSynced');

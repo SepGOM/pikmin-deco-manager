@@ -859,6 +859,18 @@
   .home-guide .notice-sep{border:0;border-top:1px solid var(--border);margin:10px 0 4px;}
   .modal .actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
   .modal .actions button.danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+  /* 데코 관리 화면(deco.html): 개인 기록에 쓰는 것은 감춘다 */
+  body.deco .overview, body.deco #statsPager, body.deco #backupBar,
+  body.deco #accountBtn, body.deco #helpBtn, body.deco #settingsBtn{display:none;}
+  .deco-back{display:none;height:32px;align-items:center;padding:0 12px;border-radius:999px;border:1px solid var(--border);
+    background:var(--bg-elev);color:var(--text-dim);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;}
+  body.deco .deco-back{display:inline-flex;}
+  .decoGate{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:24px;background:var(--bg);text-align:center;line-height:1.6;}
+  .decoGate[hidden]{display:none;}
+  .decoGate a{color:var(--accent);font-weight:700;}
+  #decoBar button:disabled{opacity:.45;}
+  .deco-changes{max-height:45vh;overflow-y:auto;margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;}
 </style>
 <script id="theme-boot">try{var m=localStorage.getItem('pikminDecoTheme_v1_beta');if(m==='dark'||(m==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -868,7 +880,7 @@
   <div class="fold"><div>
   <h1>
     <span class="title"><img class="app-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2Ij48cmVjdCB4PSIxMSIgeT0iNjMiIHdpZHRoPSI3NCIgaGVpZ2h0PSIzMCIgcng9IjgiIGZpbGw9IiMyZjVkM2EiLz48cmVjdCB4PSIyNCIgeT0iNzYiIHdpZHRoPSI1NyIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNmZmY4ZTYiLz48cGF0aCBkPSJNMjggODJoNDkiIHN0cm9rZT0iI2Q4Y2ZiNCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMTUiIHk9IjY3IiB3aWR0aD0iNjYiIGhlaWdodD0iNyIgcng9IjMiIGZpbGw9IiM0Y2E4NWEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NiA2NSkgc2NhbGUoMC45KSI+PHBhdGggZD0iTS0xOSAwQy0xOS0xMS0xMi0xNC03LTE3Qy0zLTIwLTMtMjYtMi41LTM0Qy0yLTQyLTEtNDcgMS01Mkw3LTUxQzUtNDUgNC41MDAtNDAgNC41MDAtMzNDNC41MDAtMjUgNC0yMCA4LTE3QzEzLTE0IDE5LTExIDE5IDBDMTIgNS0xMiA1LTE5IDBaIiBmaWxsPSIjZTg0MDJjIiBzdHJva2U9IiM4ZjI0MTgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTS0xMi01Qy0xMC05LTctMTEtNC0xMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5YTg2IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyIDIxKSBzY2FsZSgxLjA1KSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMmY1ZDNhIiBzdHJva2Utd2lkdGg9IjMiPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48ZWxsaXBzZSBjeD0iMCIgY3k9Ii04LjUiIHJ4PSI2LjIiIHJ5PSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSItOC41IiByeD0iNi4yIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN4PSIwIiBjeT0iLTguNSIgcng9IjYuMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48ZWxsaXBzZSBjeD0iMCIgY3k9Ii04LjUiIHJ4PSI2LjIiIHJ5PSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIi8+PC9nPjxjaXJjbGUgcj0iNS41IiBmaWxsPSIjZjZiODFmIi8+PC9nPjwvc3ZnPgo=" alt="" width="40" height="40"><span class="title-text"><span class="app-name">데코 도감</span><span class="sub-line"><small class="mode-tag">베타</small><small id="accountLine"></small></span></span></span>
-    <span class="head-btns"><button type="button" class="round-btn" id="accountBtn" title="계정 전환" aria-label="계정 전환" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button><button type="button" class="round-btn" id="themeToggle"></button><button type="button" id="helpBtn" title="도움말" aria-label="도움말"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.45-1.5 1.2-1.5 2.2v.4"/><path d="M12 18.5h.01"/></svg></button><button type="button" class="round-btn" id="settingsBtn" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.8"/></svg></button><button id="editToggle">편집</button></span>
+    <span class="head-btns"><a class="deco-back" id="decoBack" href="./">← 앱으로</a><button type="button" class="round-btn" id="accountBtn" title="계정 전환" aria-label="계정 전환" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button><button type="button" class="round-btn" id="themeToggle"></button><button type="button" id="helpBtn" title="도움말" aria-label="도움말"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.45-1.5 1.2-1.5 2.2v.4"/><path d="M12 18.5h.01"/></svg></button><button type="button" class="round-btn" id="settingsBtn" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.8"/></svg></button><button id="editToggle">편집</button></span>
   </h1>
   </div></div>
   <div class="overview">
@@ -903,6 +915,14 @@
     <span>⚠️ <b id="syncBarText"></b></span>
     <span class="backupBtns"><button type="button" id="syncBarAct"></button><button type="button" class="later" id="syncBarLater">나중에</button></span>
   </div>
+  <div class="setupBar backupBar" id="catalogBar" hidden>
+    <span>🌱 <b id="catalogBarText"></b></span>
+    <span class="backupBtns"><button type="button" id="catalogBarAct">새로고침</button><button type="button" class="later" id="catalogBarLater">나중에</button></span>
+  </div>
+  <div class="setupBar backupBar" id="decoBar" hidden>
+    <span><b id="decoBarText"></b></span>
+    <span class="backupBtns"><button type="button" id="decoPublish">게시</button><button type="button" class="later" id="decoDiscard">초안 버리기</button></span>
+  </div>
   <div class="setupBar" id="previewBar" hidden>
     <span>🎉 <b id="previewText"></b></span>
     <button type="button" id="previewDone">미리보기 끝</button>
@@ -935,6 +955,7 @@
 </header>
 
 <main id="main"></main>
+<div class="decoGate" id="decoGate" hidden><p id="decoGateText"></p><a href="./">앱 열기</a></div>
 
 <div class="credit">
   <p>Pikmin 관련 명칭과 캐릭터 © Nintendo / Scopely.</p>
@@ -1279,20 +1300,23 @@
 <script>
 (function(){
   "use strict";
-  var DEFAULT_CATALOG = JSON.parse(document.getElementById('catalog-data').textContent);
+  var BUILTIN_CATALOG = JSON.parse(document.getElementById('catalog-data').textContent);
+  var DEFAULT_CATALOG = BUILTIN_CATALOG; // 받아 둔 게시본이 더 새것이면 아래에서 바꾼다
   // 이 파일의 종류. build.py가 index_beta.html로 관리자용/유저용 파일을 만들 때 바꾼다.
   //   beta: 개발용 사본(유저용과 같은 기능, 저장만 따로) / admin: 구성 편집과 관리자 고정 / user: 배포용(구성 고정, 편집 없음)
+  //   deco: 데코 관리 화면(deco.html). 관리자처럼 편집하고 서버에 게시한다
   var APP_MODE = 'beta';
   // 아래 두 값은 build.py가 만들 때 채운다
   var APP_VERSION = 'dev';
   var FEEDBACK_URL = "https://forms.gle/fq5nugGGC56oWCoC9";
   var SUPPORT_EMAIL = "support@mybloomdeco.app";
   // 구성 편집 같은 관리자 기능은 관리자용 파일에서만 켠다. 베타는 유저용과 똑같이 동작한다.
-  var IS_USER = APP_MODE !== 'admin';
+  var IS_DECO = APP_MODE === 'deco';
+  var IS_USER = APP_MODE !== 'admin' && !IS_DECO;
   // 유저용은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 나머지는 따로 저장하며,
   // 처음 열 때만(해당 키가 비어 있을 때) 같은 브라우저의 원본 데이터를 복사해 온다.
   var KEY_SUFFIX = APP_MODE === 'user' ? '' : '_' + APP_MODE;
-  if(KEY_SUFFIX){
+  if(KEY_SUFFIX && !IS_DECO){ // 데코 관리 화면에는 개인 기록이 필요 없다
     var seedKeys = ['pikminDecoState_v2','pikminDecoWait_v1','pikminDecoDashView_v1','pikminDecoFold_v1'];
     seedKeys.forEach(function(k){
       try{
@@ -1303,6 +1327,8 @@
       }catch(e){}
     });
   }
+  var PUBLISHED_KEY = 'pikminDecoPublished_v1' + KEY_SUFFIX; // 받아 둔 게시본(11-catalog.js)
+  DEFAULT_CATALOG = newestCatalog(BUILTIN_CATALOG);
   // ---------- 계정(부계정) ----------
   // 기록(데코·일반 피크민)은 계정마다 따로 두고, 백업·구성·화면 설정은 함께 쓴다.
   // 1번(본계정)은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 계정을 바꾸면 새로 연다(reload).
@@ -1462,6 +1488,7 @@
   function saveCatalog(){
     if(!IS_USER) try{ localStorage.setItem(CATALOG_KEY, JSON.stringify(CATALOG)); }catch(e){}
     noteChange();
+    if(IS_DECO) updateDecoBar();
   }
   function saveState(){ try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){} noteChange(); }
 
@@ -3622,15 +3649,15 @@
       var s = cm[c.key] || {heads:0,deco:0,wait:0,met:0,total:0};
       var active = colorFilter === c.key;
       return '<div class="cs-pill' + (active?' active':'') + '" data-color="' + esc(c.key) + '">' +
-        (editMode ? '<button class="csDel" data-color="' + esc(c.key) + '">×</button>' : '') +
+        (editMode && !IS_DECO ? '<button class="csDel" data-color="' + esc(c.key) + '">×</button>' : '') +
         '<div class="sw" style="background:' + c.hex + '"></div>' +
         '<div class="n">' + s.heads + '</div>' +
         '<div class="k">' + esc(c.key) + '</div>' +
         '</div>';
-    }).join('') + (editMode ? '<button class="cs-addpill" id="addColorBtn">+</button>' : '');
+    }).join('') + (editMode && !IS_DECO ? '<button class="cs-addpill" id="addColorBtn">+</button>' : '');
     document.getElementById('colorSummary').innerHTML = html;
 
-    if(editMode){
+    if(editMode && !IS_DECO){ // 색 목록은 데코 관리에서 바꾸지 않는다
       document.getElementById('addColorBtn').addEventListener('click', addColor);
       document.querySelectorAll('.csDel').forEach(function(btn){
         btn.addEventListener('click', function(e){
@@ -3805,7 +3832,7 @@
     // 자동 판정(비희귀 종류 전부 완료)과 무관하게 희귀 해금 표시를 수동으로 켜고 끌 수 있는
     // 버튼 - 게임사가 나중에 색상을 추가해서 예전엔 완료됐던 카테고리가 자동 판정상
     // 다시 미완료로 보일 때(신규 색상을 아직 못 모았을 때) 등의 예외 상황을 위한 보험.
-    var rareToggleBtn = (editMode && kind==='loc' && groupHasRare(group)) ?
+    var rareToggleBtn = (editMode && !IS_DECO && kind==='loc' && groupHasRare(group)) ? // 데코 관리에는 개인 기록(해금)이 없다
       '<button class="rareUnlockToggleBtn' + (isRareUnlocked(group)?' on':'') + '" data-group="' + group.id + '" title="희귀 해금 상태 수동 전환">' +
       (isRareUnlocked(group) ? '🎁 해금됨' : '🎁 해금 안됨') + '</button>' : '';
     var editGroupBtn = editMode ? '<div class="edit-btns">' + pinBtn + rareToggleBtn + '<button class="moveGroupBtn" data-group="' + group.id + '" data-kind="' + kind + '" data-dir="-1">▲</button>' +
@@ -5887,10 +5914,11 @@
   }
   function authFetch(path, opts){
     opts = opts || {};
-    var headers = {apikey: AUTH_CONFIG.key, 'Content-Type': 'application/json'};
+    var server = AUTH_CONFIG || DECO_CONFIG;
+    var headers = {apikey: server.key, 'Content-Type': 'application/json'};
     if(opts.token) headers.Authorization = 'Bearer ' + opts.token;
     if(opts.prefer) headers.Prefer = opts.prefer;
-    return fetch(AUTH_CONFIG.url + path, {
+    return fetch(server.url + path, {
       method: opts.method || 'POST', headers: headers,
       body: opts.body ? JSON.stringify(opts.body) : undefined
     }).then(function(res){
@@ -6457,8 +6485,8 @@
 
   // 설정의 '개발자' 칸. 운영자에게만 보인다. 화면 주소는 build.py가 채우고, 비어 있으면(그 화면을 올리지 않은 배포)
   // 버튼이 없다. 운영자인지는 서버만 안다. 버튼은 길 안내일 뿐이고, 각 화면이 부르는 함수가 다시 확인해야 한다
-  var OPS_URL = 'ops.html';   // 운영 현황
-  var DECO_URL = '';  // 데코 관리
+  var OPS_URL = 'ops.html';   // 사용자 통계
+  var DECO_URL = "deco.html";  // 데코 관리
   var opsAdminUid = ''; // 서버가 운영자라고 답한 계정
   function isOpsAdmin(){ return !!(authSession && opsAdminUid === authSession.uid); }
   function devSectionHtml(){
@@ -6466,7 +6494,7 @@
     var deco = DECO_URL ? authButton('deco', '데코 관리')
       : APP_MODE === 'beta' ? '<button type="button" class="set-btn" disabled>데코 관리 (준비 중)</button>' : '';
     return '<div class="set-sec" id="devSec"' + (isOpsAdmin() ? '' : ' hidden') + '><h4>개발자</h4><div class="set-row">' +
-      (OPS_URL ? authButton('ops', '운영자 화면') : '') + deco + '</div></div>';
+      deco + (OPS_URL ? authButton('ops', '사용자 통계') : '') + '</div></div>';
   }
   // 설정을 열 때마다 묻는다. 창을 다시 그리지 않고 칸만 보이거나 숨긴다(닉네임 입력이 끊기지 않게)
   function checkOpsAdmin(){
@@ -6479,7 +6507,10 @@
     }).catch(function(){}); // 함수가 없거나 연결이 없으면 숨긴 채로 둔다
   }
   // 운영자용 화면은 저장된 로그인을 읽기만 하므로, 토큰을 새로 받은 뒤에 연다
-  function openDevPage(url){ authToken().then(function(){ location.href = url; }, authError); }
+  function openDevPage(url){
+    if(authSession) authSession.expiresAt = 0; // 새 토큰으로 열어야 그 화면에서 오래 쓸 수 있다
+    authToken().then(function(){ location.href = url; }, authError);
+  }
 
   // 설정 창: '계정' 칸 맨 위의 로그인 상태와, 로그인한 사람만 보는 맨 아래의 '계정 관리' 칸
   function authButton(act, text, cls){ return '<button type="button" class="set-btn' + (cls || '') + '" data-act="' + act + '">' + text + '</button>'; }
@@ -6634,6 +6665,230 @@
       userFetch('/auth/v1/user', {method: 'GET'}).then(keepUser)
         .then(function(){ return checkMember(false); }).catch(function(){ markSyncFail(); }); // 연결이 없으면 다음에 확인한다
     }
+  }
+  // ---------- 데코 구성 게시본 (설계_데코관리.md) ----------
+  // 운영자가 게시한 구성을 받아 기기에 두고 다음에 열 때부터 쓴다. 파일에 든 구성보다 판(rev)이 새것일 때만 쓴다.
+  // 앱은 지금 가진 구성으로 바로 그리고, 네트워크를 기다리지 않는다.
+  var CATALOG_CHECK_MS = 10 * 60 * 1000; // 홈 화면 앱은 오래 켜 두므로, 다시 볼 때 이 간격으로 확인한다
+  var catalogCheckedAt = 0;
+
+  function validCatalog(c){
+    function text(v){ return typeof v === 'string' && !!v; }
+    function filled(a){ return Array.isArray(a) && a.length > 0; }
+    function group(g){
+      return !!g && g.id !== undefined && text(g.name) && Array.isArray(g.items) && g.items.every(function(it){
+        return !!it && text(it.id) && text(it.name) && filled(it.colors);
+      });
+    }
+    return !!c && typeof c.rev === 'number' && c.goal > 0 && filled(c.colors) &&
+      c.colors.every(function(x){ return x && text(x.key) && text(x.hex); }) &&
+      filled(c.locations) && c.locations.every(group) && filled(c.specialGroups) && c.specialGroups.every(group);
+  }
+  // 01-core.js가 시작할 때 부른다. 파일 구성이 같거나 더 새것이면(새로 배포함) 받아 둔 것은 버린다
+  function newestCatalog(builtin){
+    var cached = null;
+    try{ cached = JSON.parse(localStorage.getItem(PUBLISHED_KEY) || 'null'); }catch(e){}
+    if(validCatalog(cached) && cached.rev > (builtin.rev || 0)) return cached;
+    try{ localStorage.removeItem(PUBLISHED_KEY); }catch(e){}
+    return builtin;
+  }
+  function keepCatalog(data){
+    try{ localStorage.setItem(PUBLISHED_KEY, JSON.stringify(data)); return true; }catch(e){ return false; }
+  }
+  // have보다 새 판이 있으면 그 구성, 없으면 null
+  function fetchCatalog(have){
+    return authFetch('/rest/v1/rpc/get_catalog', {body: {p_have: have}}).then(function(res){
+      var data = res && res.data;
+      return validCatalog(data) && data.rev > have ? data : null;
+    });
+  }
+  // 지금 화면에 보이는 것만 뽑는다. 예약해 둔 데코만 더해진 판은 알리지 않는다
+  function catalogView(c){
+    var ids = {}, parts = [], today = todayKey();
+    c.locations.concat(c.specialGroups).forEach(function(g){
+      if(!isReleased(g)) return;
+      var pins = (g.pins || []).filter(function(p){ return p.from <= today && (!p.to || p.to >= today); });
+      parts.push([g.id, g.name, !!g.unsure, !!g.adminPinned, pins]);
+      g.items.filter(isReleased).forEach(function(it){
+        ids[it.id] = true;
+        parts.push([it.id, it.name, it.colors, it.colorTargets, !!it.isRare, !!it.optional, it.rowLayout, it.comboOrder]);
+      });
+    });
+    return {ids: ids, text: stableText(parts)}; // 서버를 거치면 객체의 키 순서가 바뀐다
+  }
+  function catalogNews(before, after){
+    var a = catalogView(before), b = catalogView(after);
+    if(Object.keys(b.ids).some(function(id){ return !a.ids[id]; })) return '새 데코가 추가됐어요';
+    return a.text === b.text ? '' : '데코 목록이 바뀌었어요';
+  }
+  function showCatalogBar(news){
+    document.getElementById('catalogBarText').textContent = news;
+    document.getElementById('catalogBar').hidden = false;
+  }
+  function checkCatalog(){
+    if(!AUTH_CONFIG || Date.now() - catalogCheckedAt < CATALOG_CHECK_MS) return;
+    catalogCheckedAt = Date.now();
+    fetchCatalog(DEFAULT_CATALOG.rev || 0).then(function(data){
+      if(!data || !keepCatalog(data)) return;
+      var news = catalogNews(DEFAULT_CATALOG, data);
+      if(news) showCatalogBar(news);
+    }).catch(function(){}); // 연결이 없거나 서버에 함수가 없으면 지금 구성을 그대로 쓴다
+  }
+  document.getElementById('catalogBarAct').addEventListener('click', function(){ location.reload(); });
+  document.getElementById('catalogBarLater').addEventListener('click', function(){
+    document.getElementById('catalogBar').hidden = true;
+  });
+  // ---------- 데코 관리 (deco.html, 설계_데코관리.md) ----------
+  // 편집 화면은 관리자용과 같고, 고친 구성(초안)을 서버에 게시한다. 초안은 고치기 시작한 판(rev)을 함께 갖는다.
+  // 앱이 저장한 로그인은 읽기만 한다. 여기서 토큰을 새로 받으면 앱의 로그인이 풀릴 수 있다.
+  // 막는 일은 서버의 게시 함수가 하고, 이 화면의 가림막은 길 안내다.
+  var DECO_CONFIG = null; // build.py가 deco.html에만 채운다: {url, key, authKey}
+  var DECO_DONE_KEY = 'pikminDecoPublishedNow';
+  var decoBusy = false;
+
+  function decoSession(){
+    var session = null;
+    try{ session = JSON.parse(localStorage.getItem(DECO_CONFIG.authKey) || 'null'); }catch(e){}
+    return session && session.access && session.expiresAt - Date.now() > 10000 ? session : null;
+  }
+  function decoCall(name, body){
+    var session = decoSession();
+    if(!session) return Promise.reject(new Error('expired'));
+    return authFetch('/rest/v1/rpc/' + name, {body: body || {}, token: session.access});
+  }
+  function decoError(err){
+    var text = String((err && err.message) || '');
+    if(text === 'expired' || (err && err.status === 401)) return '로그인 시간이 지났어요. 앱을 한 번 열었다가 돌아와 주세요. 고친 내용은 남아 있어요.';
+    if(text === 'not_admin') return '운영자 계정이 아니거나 Google 로그인이 아니에요.';
+    if(text === 'rev_conflict') return '그 사이에 다른 판이 게시됐어요. 화면을 새로고침해 주세요.';
+    if(text.indexOf('released_removed: ') === 0) return '공개한 데코는 지우거나 색·알 수를 줄일 수 없어요. 숨김을 써 주세요: ' + text.slice(18);
+    if(text.indexOf('bad_catalog: ') === 0) return text.slice(13);
+    if(err && err.status === 404) return '서버에 게시 함수가 아직 없어요(supabase/06_catalog_publish.sql).';
+    if(err && err.status) return '서버 오류가 났어요: ' + text.slice(0, 120); // 원인을 알 수 있게 서버 문구를 보인다
+    return '서버에 연결하지 못했어요.';
+  }
+  function decoBlock(text){
+    document.getElementById('decoGateText').textContent = text;
+    document.getElementById('decoGate').hidden = !text;
+  }
+
+  // 판 base에서 초안 draft까지 바뀐 것. 사람이 읽을 줄 목록으로 돌려준다
+  function catalogChanges(base, draft){
+    function index(c){
+      var items = {}, groups = {}, order = [];
+      c.locations.concat(c.specialGroups).forEach(function(g){
+        var head = {};
+        Object.keys(g).forEach(function(k){ if(k !== 'items') head[k] = g[k]; });
+        groups[g.id] = {name: g.name, text: stableText(head)};
+        order.push(g.id);
+        g.items.forEach(function(it){
+          items[it.id] = {item: it, group: g, text: stableText(it) + '|' + g.id};
+          order.push(it.id);
+        });
+      });
+      return {items: items, groups: groups, order: order};
+    }
+    function label(x){ return x.group.name + ' › ' + x.item.name; }
+    function openText(x){
+      var list = [x.group, x.item].filter(function(y){ return !isReleased(y); });
+      if(!list.length) return '바로 공개';
+      var days = list.map(function(y){ return y.openOn; });
+      return days.every(Boolean) ? dayShort(days.sort().pop()) + ' 공개' : '숨김';
+    }
+    var a = index(base), b = index(draft), out = [];
+    Object.keys(b.items).forEach(function(id){
+      var x = b.items[id];
+      if(!a.items[id]) out.push({kind: '추가', text: label(x) + ' · 색 ' + x.item.colors.length + ' · ' + openText(x), open: openText(x) === '바로 공개'});
+      else if(a.items[id].text !== x.text) out.push({kind: '수정', text: label(x) + (isReleased(x.item) ? '' : ' · ' + openText(x))});
+    });
+    Object.keys(a.items).forEach(function(id){
+      if(!b.items[id]) out.push({kind: '삭제', text: label(a.items[id])});
+    });
+    Object.keys(b.groups).forEach(function(id){
+      if(a.groups[id] && a.groups[id].text !== b.groups[id].text) out.push({kind: '분류', text: b.groups[id].name + ' (이름·이벤트·숨김)'});
+    });
+    // 추가·삭제를 빼고도 늘어선 차례가 달라졌는가
+    function common(x, other){ return x.order.filter(function(id){ return other.order.indexOf(id) >= 0; }).join(' '); }
+    if(common(a, b) !== common(b, a)) out.push({kind: '순서', text: '분류나 데코의 순서'});
+    return out;
+  }
+  function decoDraft(){
+    var changes = catalogChanges(DEFAULT_CATALOG, CATALOG);
+    return {changes: changes, stale: (CATALOG.rev || 0) !== (DEFAULT_CATALOG.rev || 0)};
+  }
+  function updateDecoBar(){
+    if(!DECO_CONFIG) return;
+    var draft = decoDraft(), n = draft.changes.length;
+    document.getElementById('decoBarText').textContent = draft.stale && n
+      ? '새 판이 게시돼서 이 초안은 게시할 수 없어요'
+      : '판 ' + (DEFAULT_CATALOG.rev || 0) + ' · ' + (n ? '바뀐 것 ' + n + '개' : '바뀐 것 없음');
+    document.getElementById('decoPublish').disabled = decoBusy || !n || draft.stale;
+    document.getElementById('decoDiscard').disabled = decoBusy || !n;
+  }
+  function dropDraft(){
+    try{ localStorage.removeItem(CATALOG_KEY); }catch(e){}
+    location.reload();
+  }
+  function publishDraft(){
+    var draft = decoDraft();
+    if(!draft.changes.length || draft.stale) return;
+    var opens = draft.changes.some(function(c){ return c.open; });
+    openModal('게시할까요?', '<ul class="deco-changes">' + draft.changes.map(function(c){
+      return '<li><b>' + c.kind + '</b> ' + esc(c.text) + '</li>';
+    }).join('') + '</ul>' + (opens ? '<p class="set-note">바로 공개되는 데코는 게시한 뒤에 지울 수 없고 숨길 수만 있어요.</p>' : ''), {
+      okLabel: '게시', onSubmit: function(){
+        var data = deepClone(CATALOG);
+        decoBusy = true;
+        updateDecoBar();
+        decoCall('publish_catalog', {p_base: DEFAULT_CATALOG.rev || 0, p_data: data}).then(function(rev){
+          data.rev = rev;
+          keepCatalog(data);
+          try{ sessionStorage.setItem(DECO_DONE_KEY, String(rev)); }catch(e){}
+          dropDraft();
+        }, function(err){
+          decoBusy = false;
+          updateDecoBar();
+          toast(decoError(err));
+        });
+      }
+    });
+  }
+  // 운영자인지 확인하고 최신 게시본을 불러온다
+  function startDeco(){
+    if(!DECO_CONFIG) return;
+    document.body.classList.add('deco');
+    editMode = true;
+    render();
+    document.getElementById('decoBar').hidden = false;
+    // 앱 주소는 build.py가 가림막의 링크에 넣는다. 홈 화면 앱에는 뒤로 가기가 없어 상단에도 둔다
+    document.getElementById('decoBack').href = document.querySelector('#decoGate a').getAttribute('href');
+    document.getElementById('decoPublish').addEventListener('click', publishDraft);
+    document.getElementById('decoDiscard').addEventListener('click', function(){
+      askConfirm('초안을 버리고 게시된 구성으로 돌아갈까요?', dropDraft, {okLabel: '버리기'});
+    });
+    updateDecoBar();
+    try{
+      var done = sessionStorage.getItem(DECO_DONE_KEY);
+      if(done){ sessionStorage.removeItem(DECO_DONE_KEY); toast('게시했어요 (판 ' + done + ').'); }
+    }catch(e){}
+    var saved = null;
+    try{ saved = localStorage.getItem(DECO_CONFIG.authKey); }catch(e){}
+    if(!saved){ decoBlock('로그인이 필요해요. 앱에서 운영자 Google 계정으로 로그인해 주세요.'); return; }
+    decoBlock('확인하는 중…');
+    decoCall('is_admin').then(function(yes){
+      if(yes !== true){ decoBlock(decoError(new Error('not_admin'))); return null; }
+      return fetchCatalog(DEFAULT_CATALOG.rev || 0).then(function(data){
+        // 새 판을 받았거나, 옛 판에서 남은 초안에 바뀐 것이 없으면 새 판으로 다시 연다
+        var clean = !catalogChanges(DEFAULT_CATALOG, CATALOG).length;
+        if(data && keepCatalog(data)){
+          if(clean) dropDraft(); else location.reload();
+          return;
+        }
+        if(clean && decoDraft().stale){ dropDraft(); return; }
+        decoBlock('');
+        updateDecoBar();
+      });
+    }).catch(function(err){ decoBlock(decoError(err)); });
   }
   // ---------- 대문 ----------
   // 로그인이 있는 빌드에서만, 앱 위를 덮는 첫 화면. 로그인할지 그냥 쓸지 고른다.
@@ -6854,7 +7109,8 @@
   // 개인정보 처리방침. 모으는 것과 지우는 것은 supabase/의 SQL과 맞아야 한다(설계_DB.md)
   var POLICY_DOC = [
     ['', '데코 도감(이하 “서비스”) 운영자는 「개인정보 보호법」을 지키며, 이용자의 개인정보를 다음과 같이 처리합니다.',
-      '로그인하지 않고 이용하면 입력한 기록은 이용자의 기기에만 저장되며 운영자에게 전송되지 않습니다.'],
+      '로그인하지 않고 이용하면 입력한 기록은 이용자의 기기에만 저장되며 운영자에게 전송되지 않습니다.',
+      '앱을 열 때 최신 데코 목록을 서버(Supabase, 서버 위치 서울)에서 받아 옵니다. 이때 로그인과 관계없이 접속 IP 주소와 브라우저 정보가 서버에 전달되며, 입력한 기록은 보내지 않습니다.'],
     ['1. 처리하는 개인정보와 목적',
       ['<b>회원 가입·로그인(필수)</b>: 이메일 주소, 비밀번호(암호화 저장). Google 계정으로 가입하면 이름과 프로필 사진 주소를 함께 받습니다. 목적: 본인 확인, 로그인, 계정 안내 메일 발송',
         '<b>가입 확인(필수)</b>: 만 14세 이상 확인, 동의 내역과 시각. 목적: 가입 자격과 동의 여부 확인',
@@ -7983,8 +8239,13 @@
     }catch(e){}
     if(gateQueue.indexOf(firstGuide) < 0) afterGate(firstGuide); // 가입 창이 닫히고 동기화한 뒤에 뜬다
   }
-  afterGate(firstGuide);
+  if(!IS_DECO){
+    afterGate(firstGuide);
+    checkCatalog();
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkCatalog(); });
+  }
   gateReady.then(startAuth);
+  startDeco();
   try{
     if(sessionStorage.getItem('pikminSynced')){
       sessionStorage.removeItem('pikminSynced');

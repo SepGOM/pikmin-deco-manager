@@ -1,19 +1,22 @@
 (function(){
   "use strict";
-  var DEFAULT_CATALOG = JSON.parse(document.getElementById('catalog-data').textContent);
+  var BUILTIN_CATALOG = JSON.parse(document.getElementById('catalog-data').textContent);
+  var DEFAULT_CATALOG = BUILTIN_CATALOG; // 받아 둔 게시본이 더 새것이면 아래에서 바꾼다
   // 이 파일의 종류. build.py가 index_beta.html로 관리자용/유저용 파일을 만들 때 바꾼다.
   //   beta: 개발용 사본(유저용과 같은 기능, 저장만 따로) / admin: 구성 편집과 관리자 고정 / user: 배포용(구성 고정, 편집 없음)
+  //   deco: 데코 관리 화면(deco.html). 관리자처럼 편집하고 서버에 게시한다
   var APP_MODE = 'beta';
   // 아래 두 값은 build.py가 만들 때 채운다
   var APP_VERSION = 'dev';
   var FEEDBACK_URL = "https://forms.gle/fq5nugGGC56oWCoC9";
   var SUPPORT_EMAIL = "support@mybloomdeco.app";
   // 구성 편집 같은 관리자 기능은 관리자용 파일에서만 켠다. 베타는 유저용과 똑같이 동작한다.
-  var IS_USER = APP_MODE !== 'admin';
+  var IS_DECO = APP_MODE === 'deco';
+  var IS_USER = APP_MODE !== 'admin' && !IS_DECO;
   // 유저용은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 나머지는 따로 저장하며,
   // 처음 열 때만(해당 키가 비어 있을 때) 같은 브라우저의 원본 데이터를 복사해 온다.
   var KEY_SUFFIX = APP_MODE === 'user' ? '' : '_' + APP_MODE;
-  if(KEY_SUFFIX){
+  if(KEY_SUFFIX && !IS_DECO){ // 데코 관리 화면에는 개인 기록이 필요 없다
     var seedKeys = ['pikminDecoState_v2','pikminDecoWait_v1','pikminDecoDashView_v1','pikminDecoFold_v1'];
     seedKeys.forEach(function(k){
       try{
@@ -24,6 +27,8 @@
       }catch(e){}
     });
   }
+  var PUBLISHED_KEY = 'pikminDecoPublished_v1' + KEY_SUFFIX; // 받아 둔 게시본(11-catalog.js)
+  DEFAULT_CATALOG = newestCatalog(BUILTIN_CATALOG);
   // ---------- 계정(부계정) ----------
   // 기록(데코·일반 피크민)은 계정마다 따로 두고, 백업·구성·화면 설정은 함께 쓴다.
   // 1번(본계정)은 원래 저장 키를 그대로 써서 기존 기록이 이어진다. 계정을 바꾸면 새로 연다(reload).
@@ -183,6 +188,7 @@
   function saveCatalog(){
     if(!IS_USER) try{ localStorage.setItem(CATALOG_KEY, JSON.stringify(CATALOG)); }catch(e){}
     noteChange();
+    if(IS_DECO) updateDecoBar();
   }
   function saveState(){ try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){} noteChange(); }
 

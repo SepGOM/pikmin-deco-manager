@@ -11,6 +11,10 @@ index_beta.html, index_admin.html, docs/index.html은 모두 만들어지는 결
     python3 build.py --admin          # 개발 중: 베타와 관리자용만 다시 만들기
     python3 build.py                  # 배포: 베타, 관리자용, docs/index.html 모두 다시 만들기
     python3 build.py 백업.json         # 백업의 구성을 기본값으로 넣고 모두 만들기
+    python3 build.py --pull --admin   # 운영 서버의 게시본을 src/catalog.json에 받고 만들기
+
+데코 관리 화면에서 게시를 시작한 뒤에는 구성의 원본이 서버다. src/catalog.json을 손으로 고치거나
+백업으로 바꿔도, 더 새 판을 받은 앱에는 반영되지 않는다.
 
 docs/ 폴더가 GitHub Pages로 공개되는 부분이다. 푸시해야 사용자에게 반영된다.
 
@@ -35,6 +39,8 @@ import re
 import shutil
 import struct
 import sys
+import tempfile
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
@@ -89,10 +95,13 @@ AUTH_PROD = {'url': 'https://qmlrxqfldyzibjoikfdb.supabase.co',
              'key': 'sb_publishable_OWPs7o8m1f7LELHSk9x-LA_xJWNbjdC',
              # Turnstile 사이트 키(공개 값). 비밀 키는 Supabase에만 넣는다(순서는 운영서버_설정.md)
              'captcha': '0x4AAAAAAHCxFklT5h0kj4fB'}
-# 운영자 화면(src/ops.html)을 웹에 올릴지. 운영 서버에 05_admin.sql을 넣기 전에는 False로 둔다
+# 사용자 통계 화면(src/ops.html)을 웹에 올릴지. 운영 서버에 05_admin.sql을 넣기 전에는 False로 둔다
 OPS_PUBLISH = True
-# 데코 관리 화면의 파일 이름(예: 'deco.html'). 화면을 만들어 올릴 때 넣는다. 비어 있으면 배포본에는 버튼이 없다
-DECO_PAGE = ''
+# 데코 관리 화면(설계_데코관리.md). 앱 설정의 "데코 관리" 버튼이 여는 파일 이름이다
+DECO_PAGE = 'deco.html'
+# 데코 관리 화면을 웹에 올릴지. 운영 서버에 06_catalog_publish.sql을 넣기 전에는 False로 둔다.
+# True이면 배포본을 만들 때 게시본을 src/catalog.json에 먼저 받아 온다(python3 build.py --pull 로 따로 받을 수도 있다)
+DECO_PUBLISH = True
 TARGETS = {
     'docs/index.html': ('user', '', ''),
     'index_admin.html': ('admin', '_admin', '관리자'),
@@ -133,6 +142,8 @@ def read_catalog(path):
     data = json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
     source = data.get('catalog', data)
     catalog = {k: source[k] for k in ('version', 'colors', 'goal', 'locations', 'specialGroups')}
+    if 'rev' in source:  # 게시본의 판 번호. 앱이 받아 둔 게시본과 어느 쪽이 새것인지 가린다
+        catalog['rev'] = source['rev']
     for section in ('locations', 'specialGroups'):
         for group in catalog[section]:
             group.pop('pinned', None)  # 사용자 고정은 개인 기록이라 기본값에 넣지 않는다
@@ -322,9 +333,51 @@ def ops_page(config, auth_key, app_page):
     return page
 
 
+def pull_catalog():
+    """운영 서버의 최신 게시본이 src/catalog.json보다 새것이면 받아 덮어쓴다."""
+    have = json.loads(CATALOG_FILE.read_text(encoding='utf-8')).get('rev', 0)
+    request = urllib.request.Request(
+        AUTH_PROD['url'] + '/rest/v1/rpc/get_catalog', data=json.dumps({'p_have': have}).encode(),
+        headers={'apikey': AUTH_PROD['key'], 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            found = json.load(response)
+    except (OSError, ValueError) as error:
+        print('주의: 게시본을 확인하지 못해 지금 src/catalog.json으로 만듭니다 (%s).' % error)
+        return
+    if not found:
+        print('게시본 확인: src/catalog.json이 최신이에요 (판 %d).' % have)
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        path = pathlib.Path(folder) / 'catalog.json'
+        path.write_text(json.dumps(found['data'], ensure_ascii=False), encoding='utf-8')
+        CATALOG_FILE.write_text(read_catalog(path) + '\n', encoding='utf-8')
+    print('게시본 판 %d을 src/catalog.json에 받았어요.' % found['rev'])
+
+
+def deco_page(app, config, auth_key, app_page):
+    """관리자처럼 편집하고 서버에 게시하는 화면. app은 베타 원문이다."""
+    server = {'url': config['url'], 'key': config['key'], 'authKey': auth_key}
+    page = app
+    for old, new in (
+            ("var APP_MODE = 'beta';", "var APP_MODE = 'deco';"),
+            ('var DECO_CONFIG = null;', 'var DECO_CONFIG = %s;' % json.dumps(server)),
+            ("'pikminDecoTheme_v1_beta'", "'pikminDecoTheme_v1_deco'"),
+            ('<title>%s (베타)</title>' % TITLE,
+             '<title>데코 관리</title>\n<meta name="robots" content="noindex, nofollow">\n'
+             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; '
+             'style-src \'unsafe-inline\'; img-src data:; connect-src %s">' % config['url']),
+            ('<small class="mode-tag">베타</small>', '<small class="mode-tag">관리</small>'),
+            ('<a href="./">앱 열기</a>', '<a href="%s">앱 열기</a>' % app_page)):
+        page = replace_exact(page, old, new, 1)
+    return page
+
+
 def main():
-    args = [a for a in sys.argv[1:] if a != '--admin']
+    args = [a for a in sys.argv[1:] if a not in ('--admin', '--pull')]
     admin_only = '--admin' in sys.argv[1:]
+    if '--pull' in sys.argv[1:] or (DECO_PUBLISH and not admin_only):
+        pull_catalog()
     source = read_source()
     if args:
         CATALOG_FILE.write_text(read_catalog(args[0]) + '\n', encoding='utf-8')
@@ -358,11 +411,13 @@ def main():
             sys.exit('원본에서 %s 자리를 찾지 못했어요.' % key)
     beta = replace_exact(source, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_DEV), 1)
     beta = replace_exact(beta, "var OPS_URL = '';", "var OPS_URL = 'ops.html';", 1)
-    beta = replace_exact(beta, "var DECO_URL = '';", "var DECO_URL = %s;" % (json.dumps(DECO_PAGE) if DECO_PAGE else "''"), 1)
+    beta = replace_exact(beta, "var DECO_URL = '';", "var DECO_URL = %s;" % json.dumps(DECO_PAGE), 1)
     BETA.write_text(beta, encoding='utf-8')
     print('만듦:', BETA.name)
     (ROOT / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')  # 베타에서 열어 보는 용도
     (ROOT / 'ops.html').write_text(ops_page(AUTH_DEV, 'pikminDecoAuth_v1_beta', './index_beta.html'), encoding='utf-8')
+    (ROOT / DECO_PAGE).write_text(
+        deco_page(source, AUTH_DEV, 'pikminDecoAuth_v1_beta', './index_beta.html'), encoding='utf-8')
     for name, (mode, suffix, label) in TARGETS.items():
         if admin_only and mode != 'admin':
             continue
@@ -379,7 +434,7 @@ def main():
         path.parent.mkdir(exist_ok=True)
         if mode == 'user':
             out = replace_exact(out, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_PROD), 1)
-            if DECO_PAGE:
+            if DECO_PUBLISH:
                 out = replace_exact(out, "var DECO_URL = '';", "var DECO_URL = %s;" % json.dumps(DECO_PAGE), 1)
             if OPS_PUBLISH:  # 화면을 올리지 않는 배포에는 버튼도 없다
                 out = replace_exact(out, "var OPS_URL = '';", "var OPS_URL = 'ops.html';", 1)
@@ -388,6 +443,9 @@ def main():
                 json.dumps(MANIFEST, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             (path.parent / '.nojekyll').touch()
             (path.parent / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')
+            if DECO_PUBLISH:
+                (path.parent / DECO_PAGE).write_text(
+                    deco_page(source, AUTH_PROD, 'pikminDecoAuth_v1', './'), encoding='utf-8')
             if OPS_PUBLISH:
                 (path.parent / 'ops.html').write_text(ops_page(AUTH_PROD, 'pikminDecoAuth_v1', './'), encoding='utf-8')
             # 도움말 그림은 배포본 옆에도 같은 경로로 둔다
