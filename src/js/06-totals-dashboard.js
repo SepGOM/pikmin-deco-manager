@@ -539,9 +539,10 @@
     if(hasLockUi && setupMode) setupBadge = '<span class="loc-badge setup-badge">' + (hideRare ? '🔒' : '🔓') + '</span>';
     if(editMode && kind==='special'){
       // 편집에서는 아직 공개 전이거나 예약된 것을 알 수 있게 표시한다
-      var upcoming = (group.pins || []).find(function(p){ return p.from > nowDay(); });
+      var upcoming = upcomingPin(group);
       if(!isReleased(group)) setupBadge += hiddenBadgeHtml(group);
-      if(upcoming && !adminPin) setupBadge += '<span class="loc-badge sched-badge">🎉 ' + dayShort(upcoming.from) + ' 예약</span>';
+      if(upcoming && !adminPin) setupBadge += '<span class="loc-badge sched-badge">🎉 ' + dayShort(upcoming.from) +
+        (isRerunPin(upcoming) ? ' 복각 예정' : ' 예약') + '</span>';
     }
     var itemsHtml = lockRow + group.items.filter(function(it){ return !(hideRare && it.isRare) && (editMode || isReleased(it)); })
       .map(function(it){ return itemHtml(it, group.items, kind, group); }).join('');
@@ -558,13 +559,16 @@
     var rareToggleBtn = (editMode && !IS_DECO && kind==='loc' && groupHasRare(group)) ? // 데코 관리에는 개인 기록(해금)이 없다
       '<button class="rareUnlockToggleBtn' + (isRareUnlocked(group)?' on':'') + '" data-group="' + group.id + '" title="희귀 해금 상태 수동 전환">' +
       (isRareUnlocked(group) ? '🎁 해금됨' : '🎁 해금 안됨') + '</button>' : '';
+    // 복각 예정 표시: 지금 이벤트가 아니고 다음 예약이 복각일 때, 접은 카드에도 보인다
+    var soon = !editMode && kind==='special' && !adminPin ? upcomingPin(group) : null;
+    var soonTag = soon && isRerunPin(soon) ? '<span class="soonTag">복각 예정</span>' : '';
     var editGroupBtn = editMode ? '<div class="edit-btns">' + pinBtn + rareToggleBtn + '<button class="moveGroupBtn" data-group="' + group.id + '" data-kind="' + kind + '" data-dir="-1">▲</button>' +
       '<button class="moveGroupBtn" data-group="' + group.id + '" data-kind="' + kind + '" data-dir="1">▼</button>' +
       '<button class="editGroupBtn" data-group="' + group.id + '" data-kind="' + kind + '">✏️</button></div>' : '';
     var rank = kind==='special' ? pinRank(group) : 0;
     return '<details class="loc' + (complete?' loc-complete':'') + (goalComplete?' loc-goalmet':'') + (rank===2?' loc-admin':rank===1?' loc-pinned':'') + '" data-group-id="' + group.id + '" data-kind="' + kind + '" data-pin-rank="' + rank + '"' + (isGroupOpen(group.id)?' open':'') + '>' +
       '<summary><div class="loc-row"><div class="loc-title">' + locIconHtml(group, kind) + esc(group.name) + pinBadge + badge + rareBadge + setupBadge + '</div>' +
-      '<div class="loc-meta">' + editGroupBtn + userPinBtn + '<span class="loc-count">' + owned + '/' + total + '</span><span class="chev"></span></div>' +
+      '<div class="loc-meta">' + editGroupBtn + soonTag + userPinBtn + '<span class="loc-count">' + owned + '/' + total + '</span><span class="chev"></span></div>' +
       '</div>' + groupHeadcountHtml(group, kind) + almost + '<div class="loc-progress"><div style="width:' + pct + '%"></div></div></summary>' + almost +
       '<div class="items">' + (kind==='loc' && group.unsure ? unsureRowHtml(group) : '') + itemsHtml + '</div>' + addBtn + '</details>';
   }

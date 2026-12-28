@@ -34,12 +34,13 @@
       return validCatalog(data) && data.rev > have ? data : null;
     });
   }
-  // 지금 화면에 보이는 것만 뽑는다. 예약해 둔 데코만 더해진 판은 알리지 않는다
+  // 지금 화면에 보이는 것만 뽑는다. 숨겨 둔 데코만 더해진 판은 알리지 않는다
   function catalogView(c){
     var ids = {}, parts = [], today = todayKey();
     c.locations.concat(c.specialGroups).forEach(function(g){
       if(!isReleased(g)) return;
-      var pins = (g.pins || []).filter(function(p){ return p.from <= today && (!p.to || p.to >= today); });
+      // 시작 전인 복각도 "복각 예정"으로 보이므로 함께 본다
+      var pins = (g.pins || []).filter(function(p){ return (p.from <= today || isRerunPin(p)) && (!p.to || p.to >= today); });
       parts.push([g.id, g.name, !!g.unsure, !!g.adminPinned, pins]);
       g.items.filter(isReleased).forEach(function(it){
         ids[it.id] = true;

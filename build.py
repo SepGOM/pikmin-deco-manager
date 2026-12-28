@@ -355,9 +355,25 @@ def pull_catalog():
     print('게시본 판 %d을 src/catalog.json에 받았어요.' % found['rev'])
 
 
-def deco_page(app, config, auth_key, app_page):
+def without_rev(source):
+    """베타는 개발 서버를 쓴다. 내장 구성에 남은 판 번호(운영 게시본에서 받은 것)는 개발 서버의 번호와
+    따로 매겨지므로 뺀다. 남기면 개발 게시본이 무시되고 베타의 게시가 거절될 수 있다."""
+    def strip(match):
+        catalog = json.loads(match.group(2))
+        if 'rev' not in catalog:
+            return match.group(0)
+        del catalog['rev']
+        return match.group(1) + json.dumps(catalog, ensure_ascii=False, separators=(',', ':')) + match.group(3)
+    return CATALOG_RE.sub(strip, source)
+
+
+def deco_page(app, config, auth_key, app_page, prod=None):
     """관리자처럼 편집하고 서버에 게시하는 화면. app은 베타 원문이다."""
     server = {'url': config['url'], 'key': config['key'], 'authKey': auth_key}
+    connect = config['url']
+    if prod:  # 베타만: 운영 게시본을 읽어 오는 버튼
+        server['prod'] = {'url': prod['url'], 'key': prod['key']}
+        connect += ' ' + prod['url']
     page = app
     for old, new in (
             ("var APP_MODE = 'beta';", "var APP_MODE = 'deco';"),
@@ -366,7 +382,7 @@ def deco_page(app, config, auth_key, app_page):
             ('<title>%s (베타)</title>' % TITLE,
              '<title>데코 관리</title>\n<meta name="robots" content="noindex, nofollow">\n'
              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; '
-             'style-src \'unsafe-inline\'; img-src data:; connect-src %s">' % config['url']),
+             'style-src \'unsafe-inline\'; img-src data:; connect-src %s">' % connect),
             ('<small class="mode-tag">베타</small>', '<small class="mode-tag">관리</small>'),
             ('<a href="./">앱 열기</a>', '<a href="%s">앱 열기</a>' % app_page)):
         page = replace_exact(page, old, new, 1)
@@ -409,7 +425,8 @@ def main():
         source, found = re.subn(r'var %s = [^;\n]*;' % key, lambda m: line, source)
         if found != 1:
             sys.exit('원본에서 %s 자리를 찾지 못했어요.' % key)
-    beta = replace_exact(source, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_DEV), 1)
+    dev_source = without_rev(source)
+    beta = replace_exact(dev_source, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_DEV), 1)
     beta = replace_exact(beta, "var OPS_URL = '';", "var OPS_URL = 'ops.html';", 1)
     beta = replace_exact(beta, "var DECO_URL = '';", "var DECO_URL = %s;" % json.dumps(DECO_PAGE), 1)
     BETA.write_text(beta, encoding='utf-8')
@@ -417,7 +434,7 @@ def main():
     (ROOT / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')  # 베타에서 열어 보는 용도
     (ROOT / 'ops.html').write_text(ops_page(AUTH_DEV, 'pikminDecoAuth_v1_beta', './index_beta.html'), encoding='utf-8')
     (ROOT / DECO_PAGE).write_text(
-        deco_page(source, AUTH_DEV, 'pikminDecoAuth_v1_beta', './index_beta.html'), encoding='utf-8')
+        deco_page(dev_source, AUTH_DEV, 'pikminDecoAuth_v1_beta', './index_beta.html', prod=AUTH_PROD), encoding='utf-8')
     for name, (mode, suffix, label) in TARGETS.items():
         if admin_only and mode != 'admin':
             continue

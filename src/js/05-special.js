@@ -52,6 +52,9 @@
       .sort(function(a,b){ return slotOrder(a) - slotOrder(b); })[0] || null;
   }
   function isEventPinned(group){ return !!(group.adminPinned || activePin(group)); }
+  function isRerunPin(p){ return /^rerun/.test(p.slot || ''); }
+  // 아직 시작하지 않은 가장 가까운 예약 (pins는 시작일 순)
+  function upcomingPin(group){ var now = nowDay(); return (group.pins || []).find(function(p){ return p.from > now; }) || null; }
   // 이벤트 고정끼리의 순서. 직접 바꾼 값(pin.order, 기간 없는 고정은 group.pinOrder)은 기본 정렬과 따로 둔다.
   // 값이 없으면(새로 시작한 이벤트) 맨 위에서 메인 → 특별 → 복각 순이다.
   function pinOrderOf(group){ var p = activePin(group); return p ? p.order : group.pinOrder; }

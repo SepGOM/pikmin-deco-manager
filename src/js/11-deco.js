@@ -2,8 +2,9 @@
   // 편집 화면은 관리자용과 같고, 고친 구성(초안)을 서버에 게시한다. 초안은 고치기 시작한 판(rev)을 함께 갖는다.
   // 앱이 저장한 로그인은 읽기만 한다. 여기서 토큰을 새로 받으면 앱의 로그인이 풀릴 수 있다.
   // 막는 일은 서버의 게시 함수가 하고, 이 화면의 가림막은 길 안내다.
-  var DECO_CONFIG = null; // build.py가 deco.html에만 채운다: {url, key, authKey}
+  var DECO_CONFIG = null; // build.py가 deco.html에만 채운다: {url, key, authKey}. 베타는 prod {url, key}도
   var DECO_DONE_KEY = 'pikminDecoPublishedNow';
+  var DECO_IMPORTED_KEY = 'pikminDecoImportedNow';
   var decoBusy = false;
 
   function decoSession(){
@@ -84,6 +85,51 @@
       : '판 ' + (DEFAULT_CATALOG.rev || 0) + ' · ' + (n ? '바뀐 것 ' + n + '개' : '바뀐 것 없음');
     document.getElementById('decoPublish').disabled = decoBusy || !n || draft.stale;
     document.getElementById('decoDiscard').disabled = decoBusy || !n;
+    document.getElementById('decoImport').disabled = decoBusy;
+  }
+  // 베타: 운영 게시본을 초안으로 가져온다(운영 서버는 읽기만). 개발 서버에만 있는 데코는 숨겨서 남긴다.
+  // 공개했던 데코를 빼면 서버가 게시를 거절하기 때문이다
+  function mergeImported(mine, theirs){
+    var next = deepClone(theirs);
+    ['locations', 'specialGroups'].forEach(function(list){
+      mine[list].forEach(function(g){
+        var target = next[list].find(function(x){ return x.id === g.id; });
+        if(!target){
+          target = deepClone(g);
+          target.hidden = true; delete target.openOn; delete target.pins; delete target.adminPinned;
+          next[list].push(target);
+          return;
+        }
+        g.items.forEach(function(it){
+          if(target.items.some(function(x){ return x.id === it.id; })) return;
+          var kept = deepClone(it);
+          kept.hidden = true; delete kept.openOn;
+          target.items.push(kept);
+        });
+      });
+    });
+    next.rev = DEFAULT_CATALOG.rev || 0; // 게시는 이 서버의 지금 판 위에 한다
+    return next;
+  }
+  function importDraft(){
+    var prod = DECO_CONFIG.prod;
+    decoBusy = true; updateDecoBar();
+    function done(text){ decoBusy = false; updateDecoBar(); if(text) toast(text); }
+    fetch(prod.url + '/rest/v1/rpc/get_catalog', {method: 'POST',
+      headers: {apikey: prod.key, 'Content-Type': 'application/json'}, body: JSON.stringify({p_have: 0})})
+      .then(function(res){ if(!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function(res){
+        var data = res && res.data;
+        if(!validCatalog(data)){ done('운영에 게시한 구성이 없어요.'); return; }
+        var next = mergeImported(DEFAULT_CATALOG, data);
+        if(!catalogChanges(DEFAULT_CATALOG, next).length){
+          if(decoDraft().changes.length) dropDraft(); else done('운영 게시본과 같아요.');
+          return;
+        }
+        localStorage.setItem(CATALOG_KEY, JSON.stringify(next));
+        try{ sessionStorage.setItem(DECO_IMPORTED_KEY, '1'); }catch(e){}
+        location.reload();
+      }).catch(function(){ done('운영 구성을 받지 못했어요.'); });
   }
   function dropDraft(){
     try{ localStorage.removeItem(CATALOG_KEY); }catch(e){}
@@ -126,8 +172,18 @@
     document.getElementById('decoDiscard').addEventListener('click', function(){
       askConfirm('초안을 버리고 게시된 구성으로 돌아갈까요?', dropDraft, {okLabel: '버리기'});
     });
+    var importBtn = document.getElementById('decoImport');
+    importBtn.hidden = !DECO_CONFIG.prod;
+    importBtn.addEventListener('click', function(){
+      if(decoDraft().changes.length) askConfirm('지금 초안을 버리고 운영 구성을 가져올까요?', importDraft, {okLabel: '가져오기'});
+      else importDraft();
+    });
     updateDecoBar();
     try{
+      if(sessionStorage.getItem(DECO_IMPORTED_KEY)){
+        sessionStorage.removeItem(DECO_IMPORTED_KEY);
+        toast('운영 구성을 가져왔어요. 게시하면 베타에 반영돼요.');
+      }
       var done = sessionStorage.getItem(DECO_DONE_KEY);
       if(done){ sessionStorage.removeItem(DECO_DONE_KEY); toast('게시했어요 (판 ' + done + ').'); }
     }catch(e){}

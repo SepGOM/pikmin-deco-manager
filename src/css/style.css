@@ -520,6 +520,9 @@
   .userPinBtn.on{border-color:var(--pin);background:var(--pin);color:#fff;}
   .userPinBtn.admin{border-color:color-mix(in srgb, var(--admin) 55%, var(--border));color:var(--admin);}
   details.loc:not([open]) .userPinBtn:not(.admin){display:none;}
+  /* 아직 시작 전인 복각: 진행 중인 이벤트 이름표와 구분되게 점선 */
+  .soonTag{border:1px dashed color-mix(in srgb, var(--admin) 55%, var(--border));color:var(--admin);border-radius:8px;
+    padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.3;}
   /* 펼치면 고정 상태를 버튼이 보여주므로 제목 옆 표시는 숨긴다 */
   main:not(.editing) details.loc[open] .pin-badge{display:none;}
   .loc-meta{display:flex;align-items:center;gap:8px;}
