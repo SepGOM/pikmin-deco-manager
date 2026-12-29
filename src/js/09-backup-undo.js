@@ -51,12 +51,14 @@
     return d.getFullYear() + '.' + two(d.getMonth()+1) + '.' + two(d.getDate()) + ' ' +
       two(d.getHours()) + ':' + two(d.getMinutes());
   }
-  // 제목 아래 줄: 계정 이름 • 마지막 백업 시각. 백업한 뒤 기록이 바뀌면 시각 자리에 "백업 필요"가 뜬다
+  // 제목 아래 줄: 계정 이름 • 마지막 백업 시각. 백업한 뒤 기록이 바뀌면 시각 자리에 "백업 필요"가 뜬다.
+  // 동기화가 잘 되는 동안에는 백업 시각이 필요 없어 이름만 보여 준다
   function updateAccountLine(){
     var me = currentAccount(), parts = [], right = '';
     if(accounts.multi || me.name) parts.push('<span class="al-name">' + esc(accountName(me)) + '</span>');
-    if(!syncCovers() && (backupInfo.last || hasRecord()) && backupInfo.sig !== recordSignature()) right = '<span class="need">백업 필요</span>';
-    else if(backupInfo.last) right = '<span>' + stampText(backupInfo.last).replace(/^(\d{4}\.)/, '<span class="yr">$1</span>') + '</span>';
+    var synced = syncCovers();
+    if(!synced && (backupInfo.last || hasRecord()) && backupInfo.sig !== recordSignature()) right = '<span class="need">백업 필요</span>';
+    else if(!synced && backupInfo.last) right = '<span>' + stampText(backupInfo.last).replace(/^(\d{4}\.)/, '<span class="yr">$1</span>') + '</span>';
     if(right) parts.push(right);
     document.getElementById('accountLine').innerHTML = parts.join('<span class="al-sep">•</span>');
   }

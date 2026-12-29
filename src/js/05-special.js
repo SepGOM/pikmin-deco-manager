@@ -438,7 +438,8 @@
   // 클리어 안내: "완료까지 N종"(희귀 해금 전에는 "해금까지 N종") 아래에 남은 데코를 칩으로 보여 준다(칩 하나 = 데코 하나, 안의 점 = 남은 색).
   // 칩을 누르면 그 카테고리를 펼치고 해당 데코로 이동한다. 칩은 최대 4개까지, 나머지는 +N으로 줄인다.
   var ALMOST_CHIP_MAX = 4;
-  function almostBannerHtml(missingList, toUnlock){
+  // colorLabel이 있으면 색 필터 중이라 그 색만 넘겨받은 것이다
+  function almostBannerHtml(missingList, toUnlock, colorLabel){
     if(!missingList || !missingList.length) return '';
     var meta = colorMeta(missingList[0].color);
     var order = [], byItem = {}, remaining = 0;
@@ -459,7 +460,8 @@
         '<span class="la-name">' + esc(d.name) + '</span>' + dots + '</button>';
     }).join('');
     var more = order.length > ALMOST_CHIP_MAX ? '<span class="la-more">+' + (order.length - ALMOST_CHIP_MAX) + '</span>' : '';
-    return '<div class="loc-almost" style="--ac:' + meta.hex + '"><div class="la-label">' + (toUnlock ? '해금까지' : '완료까지') + ' <b>' + remaining + '종</b></div>' +
+    return '<div class="loc-almost" style="--ac:' + meta.hex + '"><div class="la-label">' + (!colorLabel ? (toUnlock ? '해금까지' : '완료까지') :
+        (toUnlock ? '해금까지 ' : '') + esc(colorLabel)) + ' <b>' + remaining + '종</b>' + (colorLabel && !toUnlock ? ' 남음' : '') + '</div>' +
       '<div class="la-chips">' + shown + more + '</div></div>';
   }
 

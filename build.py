@@ -300,7 +300,7 @@ PRIVACY_PAGE = '''<!DOCTYPE html>
 <title>개인정보 처리방침 · %(title)s</title>
 <style>
 :root{--bg:#f4f1ea;--card:#fff;--text:#2b2b28;--dim:#7a756b;--border:#e4ded0;--accent:#3a9d5b;color-scheme:light dark;}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1a17;--card:#252420;--text:#efece3;--dim:#a39c8c;--border:#3a372f;--accent:#4cbf76;}}
+@media (prefers-color-scheme:dark){:root{--bg:#18181a;--card:#232325;--text:#ececee;--dim:#9a9aa0;--border:#37373b;--accent:#4cbf76;}}
 body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--text);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;}
 main{max-width:720px;margin:0 auto;padding:24px 20px;background:var(--card);border:1px solid var(--border);border-radius:14px;}

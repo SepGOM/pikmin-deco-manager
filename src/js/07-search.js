@@ -192,6 +192,35 @@
     return true;
   }
 
+  // 카테고리 카드의 "모은 종류/전체"와 막대는 색 필터를 켜면 그 색만 센다(✅·🏅와 테두리는 전체 기준)
+  function updateLocCount(locEl, group){
+    var owned = 0, total = 0;
+    releasedItems(group).forEach(function(it){
+      if(it.optional) return;
+      itemCombos(it).forEach(function(cb){
+        if(!colorPassesFilters(cb.color)) return;
+        total += 1;
+        if(isCollected(cb.key)) owned += 1;
+      });
+    });
+    locEl.querySelector('.loc-count').textContent = owned + '/' + total;
+    locEl.querySelector('.loc-progress > div').style.width = (total ? Math.round(owned / total * 100) : 0) + '%';
+  }
+  // "완료까지" 띠도 색 필터를 켜면 그 색의 남은 데코만 보여 준다. 띠가 뜨는 기준은 카테고리 전체다.
+  function updateLocAlmost(locEl, group, kind){
+    Array.prototype.forEach.call(locEl.querySelectorAll('.loc-almost'), function(el){ el.remove(); });
+    if(kind !== 'loc') return;
+    var gap = groupClearGap(group);
+    var include = searchQuery ? Object.keys(searchQuery.includeColors) : [];
+    var narrowed = !!(colorFilter || include.length || (searchQuery && Object.keys(searchQuery.excludeColors).length));
+    var label = narrowed ? (colorFilter || (include.length === 1 ? include[0] : '고른 색')) : '';
+    var missing = (gap.missing || []).filter(function(m){ return colorPassesFilters(m.color); });
+    var wrap = document.createElement('div');
+    wrap.innerHTML = almostBannerHtml(missing, gap.locked, label);
+    if(!wrap.firstChild) return;
+    locEl.insertBefore(wrap.firstChild.cloneNode(true), locEl.querySelector('.items'));
+    locEl.querySelector('summary').insertBefore(wrap.firstChild, locEl.querySelector('.loc-progress'));
+  }
   function applyFilters(){
     var main = document.getElementById('main');
     searchQuery = parseSearchQuery(searchTerm);
@@ -248,6 +277,8 @@
         if(group){
           var locHcEl = loc.querySelector('summary > .headcount-line');
           if(locHcEl) locHcEl.outerHTML = groupHeadcountHtml(group, loc.getAttribute('data-kind'));
+          updateLocCount(loc, group);
+          updateLocAlmost(loc, group, loc.getAttribute('data-kind'));
         }
       }
     });
@@ -456,9 +487,7 @@
         var n = getCount(cb.key);
         lMet += (n>=CATALOG.goal ? 1 : 0); lGoalTotal += 1;
       }); });
-      locEl.querySelector('.loc-count').textContent = lOwned + '/' + lTotal;
-      var pct = lTotal? Math.round(lOwned/lTotal*100):0;
-      locEl.querySelector('.loc-progress > div').style.width = pct + '%';
+      updateLocCount(locEl, loc);
       var lComplete = lTotal>0 && lOwned>=lTotal;
       var lGoalComplete = lGoalTotal>0 && lMet>=lGoalTotal;
       locEl.classList.toggle('loc-complete', lComplete);
@@ -472,13 +501,7 @@
         span.textContent = lGoalComplete ? '🏅' : '✅';
         locEl.querySelector('.loc-title').appendChild(span);
       }
-      Array.prototype.forEach.call(locEl.querySelectorAll('.loc-almost'), function(el){ el.remove(); });
-      if(loKind === 'loc' && gap.missing){
-        var wrap = document.createElement('div');
-        wrap.innerHTML = almostBannerHtml(gap.missing, gap.locked);
-        locEl.insertBefore(wrap.firstChild.cloneNode(true), locEl.querySelector('.items'));
-        locEl.querySelector('summary').insertBefore(wrap.firstChild, locEl.querySelector('.loc-progress'));
-      }
+      updateLocAlmost(locEl, loc, loKind);
       // 일반 데코 완성/대기 마릿수 변화로 희귀 레벨 배지(잔여 포인트·예상 레벨)가
       // 바뀌었을 수 있으니 다시 그린다
       var rareEl = locEl.querySelector('summary .loc-title > .rare-badge');

@@ -117,6 +117,9 @@
     var fixed = false;
     (CATALOG.locations || []).forEach(function(g){
       if(g.name === '맥시코 레스토랑'){ g.name = '멕시코 레스토랑'; fixed = true; }
+      (g.items || []).forEach(function(it){
+        if(it.name === '공항 수화물 태그'){ it.name = '공항 수하물 태그'; fixed = true; }
+      });
     });
     return fixed;
   }

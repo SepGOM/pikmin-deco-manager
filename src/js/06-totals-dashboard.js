@@ -282,14 +282,37 @@
     if(curTab === 'dashboard') return;
     var st = filteredTabStats();
     // 전체 → 데코 → 일반 순서, 활성화 종류는 구분선 뒤에 따로 두고, 필터 중에는 카테고리 수를 붙인다
-    document.getElementById('tabStats').innerHTML = (curTab === 'special' ?
-      '<span>데코 <b class="ts-deco">' + st.deco + '</b>마리</span>' :
-      '<span>전체 <b>' + (st.deco + st.wait) + '</b>마리</span>' +
+    // ts-long은 좁아서 한 줄에 안 들어갈 때 감추고, ts-short는 그때만 보인다
+    function long(text){ return '<span class="ts-long">' + text + '</span>'; }
+    var el = document.getElementById('tabStats');
+    el.innerHTML = (curTab === 'special' ?
+      '<span>데코 <b class="ts-deco">' + st.deco + '</b>' + long('마리') + '</span>' :
+      '<span>전체 <b>' + (st.deco + st.wait) + '</b>' + long('마리') + '</span>' +
       '<span>데코 <b class="ts-deco">' + st.deco + '</b></span>' +
       '<span>일반 <b class="ts-wait">' + st.wait + '</b></span>') +
-      '<span class="ts-sep">활성화 종류 <b>' + st.existOwned + '/' + st.existTotal + '</b></span>' +
-      (filterActive() ? '<span><b>' + st.groups + '</b>개 카테고리</span>' : '');
+      '<span class="ts-sep">' + long('활성화 ') + '종류 <b>' + st.existOwned + '/' + st.existTotal + '</b></span>' +
+      (filterActive() ? '<span><b>' + st.groups + '</b>' + long('개 카테고리') + '<span class="ts-short">곳</span></span>' : '');
+    fitTabStats();
   }
+  // 요약 줄은 한 줄로 둔다: 넘치면 문구를 줄이고, 그래도 넘치면(큰 글자 설정 등) 글자를 줄인다
+  function fitTabStats(){
+    var el = document.getElementById('tabStats');
+    el.classList.remove('short', 'wrap');
+    el.style.fontSize = '';
+    function over(){ return el.scrollWidth > el.clientWidth + 1; }
+    if(!el.clientWidth || !over()) return;
+    el.classList.add('short');
+    for(var size = 11; over() && size >= 9.5; size -= 0.5) el.style.fontSize = size + 'px';
+    if(over()) el.classList.add('wrap');
+  }
+  // 창 크기나 옆의 "클리어 예정" 칸 때문에 폭이 바뀌면 다시 맞춘다
+  var tabStatsWidth = 0;
+  new ResizeObserver(function(entries){
+    var width = entries[0].contentRect.width;
+    if(width === tabStatsWidth) return;
+    tabStatsWidth = width;
+    fitTabStats();
+  }).observe(document.getElementById('tabStats'));
   // 클리어 예정: 수집을 시작했고 남은 종류가 10개 이하인 위치 카테고리 중 3곳.
   // 일반 피크민으로 바로 채울 수 있는 종류가 있는 곳이 먼저, 그다음은 남은 종류가 적은 순이다.
   var ALMOST_LIST_MAX = 10;

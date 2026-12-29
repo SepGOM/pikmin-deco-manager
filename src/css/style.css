@@ -1,6 +1,6 @@
   :root{
     --bg:#f5f2eb; --bg-elev:#ffffff; --text:#2b2b28; --text-dim:#7a756b;
-    --border:#e4ded0; --accent:#3a9d5b; --accent-dim:#cfead9; --met:#c8961e; --pin:#3b82f6; --admin:#e0701b;
+    --border:#e4ded0; --accent:#3a9d5b; --accent-dim:#cfead9; --met:#c8961e; --pin:#3b82f6; --admin:#7b5cc7;
     --chip-off:#efece3; --chip-off-border:#d8d2c2;
     --danger:#c0392b; --shadow:0 1px 3px rgba(0,0,0,.08);
     --radius:14px; --modal-bg:#ffffff; --overlay:rgba(20,18,12,.45);
@@ -8,10 +8,10 @@
   }
   /* 화면 모드는 상단 버튼이나 설정에서 고른다(라이트 / 다크 / 자동=기기 설정 따라감) */
   :root[data-theme="dark"]{
-    --bg:#1b1a17; --bg-elev:#252420; --text:#efece3; --text-dim:#a39c8c;
-    --border:#3a372f; --accent:#4cbf76; --accent-dim:#1f3a2a; --met:#e0b64a; --pin:#5b9dff; --admin:#ff9a45;
-    --chip-off:#2c2a24; --chip-off-border:#413d33;
-    --shadow:0 1px 3px rgba(0,0,0,.4); --modal-bg:#252420; --overlay:rgba(0,0,0,.6);
+    --bg:#18181a; --bg-elev:#232325; --text:#ececee; --text-dim:#9a9aa0;
+    --border:#37373b; --accent:#4cbf76; --accent-dim:#1f3a2a; --met:#e0b64a; --pin:#5b9dff; --admin:#b49cf0;
+    --chip-off:#2a2a2d; --chip-off-border:#404046;
+    --shadow:0 1px 3px rgba(0,0,0,.4); --modal-bg:#232325; --overlay:rgba(0,0,0,.6);
     color-scheme:dark;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -202,7 +202,7 @@
   .cat-dot .badge{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--accent);
     color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;}
   .cat-dot.gold .badge{background:var(--met);}
-  .cat-legend{font-size:10.5px;line-height:1.55;color:var(--text-dim);margin:16px 2px 0;}
+  .cat-legend{font-size:10.5px;line-height:1.55;color:var(--text-dim);margin:16px 2px 0;text-align:center;}
   body.sheet-open{overflow:hidden;}
   /* 카드 제목의 아이콘: 틀 없이 제목 글자색으로 칠한다(완료는 초록, 5마리는 금색, 다크 모드도 자동) */
   .cat-ico{width:28px;height:28px;flex-shrink:0;background-color:currentColor;opacity:.9;
@@ -324,9 +324,15 @@
   .tab-btn{transition:height .2s;flex:1;height:26px;padding:0;border-radius:7px;border:none;background:transparent;
     color:var(--text-dim);font-size:12.5px;font-weight:600;}
   .tab-btn.active{background:var(--accent);color:#fff;}
-  .tabStats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:11.5px;
+  .tabStats{display:flex;justify-content:center;align-items:center;gap:10px;white-space:nowrap;font-size:11.5px;
     color:var(--text-dim);background:var(--bg-elev);border:1px solid var(--border);border-radius:9px;
     padding:6px 10px;}
+  .tabStats .ts-short{display:none;}
+  .tabStats.short{gap:8px;padding-left:6px;padding-right:6px;}
+  .tabStats.short .ts-long{display:none;}
+  .tabStats.short .ts-short{display:inline;}
+  .tabStats.short .ts-sep{padding-left:8px;}
+  .tabStats.wrap{flex-wrap:wrap;}
   /* 탭 위쪽 통계 줄: 좁은 화면에서는 옆으로 넘기고, 넓으면 나란히 보여 준다 */
   .statsPager{margin-bottom:8px;}
   .statsTrack{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
@@ -797,7 +803,7 @@
     line-height:1.5;white-space:pre-line;word-break:keep-all;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3);
     opacity:0;transition:opacity .2s;pointer-events:none;}
   .toast.show{opacity:1;}
-  [data-theme="dark"] .toast{background:#efece3;color:#1b1a17;}
+  [data-theme="dark"] .toast{background:#ececee;color:#18181a;}
   .modal{overscroll-behavior:contain;}
   .modal.has-x h3{position:sticky;top:-16px;z-index:1;background:var(--modal-bg);margin:-16px 0 4px;
     padding:16px 40px 8px 0;}
