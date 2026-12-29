@@ -28,8 +28,9 @@
   h1 .title{display:flex;align-items:center;gap:8px;}
   h1 .app-icon{width:40px;height:40px;flex-shrink:0;} /* 제목과 아랫줄을 합친 높이 */
   .title-text{display:flex;flex-direction:column;gap:2px;}
-  .credit{padding:0 16px 18px;text-align:center;font-size:10.5px;line-height:1.6;color:var(--text-dim);}
+  .credit{padding:0 16px 30px;text-align:center;font-size:10.5px;line-height:1.6;color:var(--text-dim);}
   .credit p{margin:0;}
+  .credit .credit-ver{margin-top:6px;}
   .credit a{color:inherit;}
   .head-btns{display:flex;align-items:center;gap:6px;flex-shrink:0;}
   /* 접어 둔 채 맨 위에서 당길 때 안드로이드 크롬의 '당겨서 새로고침'이 끼어들어 상단이 안 펼쳐지는 것을 막는다 */
@@ -66,6 +67,7 @@
   .modal .set-sec{border-top:1px solid var(--border);padding:12px 0 2px;}
   .modal .set-sec:first-child{border-top:0;padding-top:0;}
   .modal .set-sec h4{margin:0 0 8px;font-size:12px;color:var(--text-dim);}
+  .modal .set-sec h4 .sync-line{margin-left:8px;font-size:11px;font-weight:400;}
   .modal .set-sec label.customToggleRow{display:flex;align-items:center;margin:0 0 8px;font-size:13px;color:var(--text);}
   .modal .set-sec label.customToggleRow input{margin:0;}
   .modal .set-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
@@ -83,6 +85,7 @@
   .modal .acc-pick{display:flex;flex-direction:column;gap:8px;}
   .modal .acc-pick button{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:12px;}
   .modal .acc-pick small{color:var(--text-dim);font-weight:600;}
+  .modal .history-pick button{flex-direction:column;gap:3px;white-space:normal;}
   .modal .set-sec:has(+ .set-sec) .set-note:last-child{margin-bottom:6px;}
   .modal .login-state{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding:8px 10px;border-radius:10px;
     border:1px solid var(--border);background:var(--bg);}
@@ -162,6 +165,15 @@
   .cat-fab[hidden]{display:none;}
   .cat-fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;}
   body.help-open .cat-fab, body.sheet-open .cat-fab{display:none;}
+  /* 맨 위로: 조금 내려오면 뜨고, 카테고리 현황 버튼이 있으면 그 위에 놓는다 */
+  .top-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:11;width:46px;height:46px;
+    border-radius:50%;border:1px solid var(--border);background:var(--bg-elev);color:var(--text);padding:0;
+    box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .2s,transform .2s,visibility .2s,bottom .25s;}
+  .top-fab.on{opacity:1;visibility:visible;transform:none;}
+  .top-fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .cat-fab:not([hidden]) + .top-fab{bottom:calc(70px + env(safe-area-inset-bottom));}
+  body.help-open .top-fab, body.sheet-open .top-fab{display:none;}
   .cat-sheet{position:fixed;inset:0;z-index:105;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;}
   .cat-sheet[hidden]{display:none;}
   .cat-box{background:var(--modal-bg);width:100%;max-width:460px;max-height:84vh;display:flex;flex-direction:column;
@@ -640,9 +652,13 @@
   .chip.met .n{background:var(--met);color:#fff;border-color:var(--met);}
   .chip-minus{position:absolute;top:-7px;left:-7px;width:18px;height:18px;border-radius:50%;
     background:var(--bg-elev);color:var(--text-dim);border:1px solid var(--border);
-    font-size:12px;line-height:1;padding:0;z-index:2;font-weight:700;-webkit-appearance:none;appearance:none;}
+    font-size:0;padding:0;z-index:2;-webkit-appearance:none;appearance:none;}
   .chip-minus:active{background:var(--danger);color:#fff;border-color:var(--danger);}
-  .chip-minus.unsee{font-size:14px;}
+  /* −와 ×는 글꼴마다 위치가 달라 가운데에서 벗어나므로 선으로 그린다 */
+  .chip-minus::before,.chip-minus.unsee::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:2px;
+    margin:-1px 0 0 -4px;border-radius:1px;background:currentColor;}
+  .chip-minus.unsee::before{transform:rotate(45deg);}
+  .chip-minus.unsee::after{transform:rotate(-45deg);}
   .chip-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
   .chip-reorder{display:flex;gap:4px;}
   .chipMoveBtn{width:28px;height:26px;border-radius:7px;border:1px solid var(--border);
@@ -752,7 +768,11 @@
   /* 로그인 창의 자동 로그인과 설정의 통계 동의 토글 */
   .modal .stats-row{margin-bottom:2px;}
   .modal .stats-doc{margin-bottom:10px;}
-  .modal .stats-doc summary{color:var(--text-dim);font-size:12.5px;}
+  .modal .stats-doc[hidden]{display:none;}
+  .modal .stats-more{display:flex;align-items:center;gap:8px;min-width:0;min-height:32px;padding:0;border:0;background:none;
+    color:var(--text);font:inherit;font-weight:700;text-align:left;word-break:keep-all;cursor:pointer;}
+  .modal .stats-more i{width:7px;height:7px;flex-shrink:0;margin-top:-4px;border:solid var(--text-dim);border-width:0 2px 2px 0;transform:rotate(45deg);}
+  .modal .stats-more[aria-expanded="true"] i{margin-top:4px;transform:rotate(-135deg);}
   .modal .switch-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px;font-size:13.5px;text-align:left;}
   .modal .switch-row small{display:block;margin-top:2px;font-size:11.5px;color:var(--text-dim);}
   .modal .switch-row input{-webkit-appearance:none;appearance:none;flex-shrink:0;margin:0;padding:0;border:0;

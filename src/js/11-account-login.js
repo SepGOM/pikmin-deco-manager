@@ -680,24 +680,32 @@
       showStatsConsent();
       var when = new Date().toLocaleString('ko-KR', {dateStyle: 'long', timeStyle: 'short'});
       toast(when + (agreed ? '에 통계 활용에 동의했어요.' : '에 통계 활용 동의를 철회했어요.'));
-    }, function(err){ showStatsConsent(); authError(err); });
+    }, function(err){
+      showStatsConsent();
+      if(err.message === 'too_many_changes') toast('오늘은 더 바꿀 수 없어요. 내일 다시 해 주세요.');
+      else authError(err);
+    });
+  }
+  function toggleStatsInfo(button){
+    var doc = button.parentNode.nextElementSibling;
+    doc.hidden = !doc.hidden;
+    button.setAttribute('aria-expanded', String(!doc.hidden));
   }
   function manageSectionHtml(){
     if(!AUTH_CONFIG || !authSession) return '';
     return '<div class="set-sec"><h4>계정 관리</h4>' +
       '<div class="login-id">' + (authSession.google ? '<span class="login-via">Google</span>' : '') +
         (authSession.password ? '<span class="login-via">이메일</span>' : '') + '<b>' + esc(authSession.email) + '</b></div>' +
-      '<p class="set-note">' + (authSession.google && authSession.password ? 'Google과 이메일+비밀번호, 둘 다로 로그인할 수 있어요.'
-        : authSession.google ? '다음에도 <b>Google로 계속하기</b>로 로그인해 주세요.' : '이메일과 비밀번호로 로그인해요.') + '</p>' +
       (authMember !== false && authSession.google && !authSession.password
         ? '<div class="set-row">' + authButton('addpw', '이메일 로그인 추가') + '</div>' : '') +
       (authMember === true
-        ? '<label class="switch-row stats-row"><span><b>수집 기록 통계 활용 동의 (선택)</b><small>' + STATS_AGREE + '</small></span>' +
-          '<input type="checkbox" role="switch" id="statsToggle"' + (statsAgreed() === null ? ' disabled' : statsAgreed() ? ' checked' : '') + '></label>' +
-          '<details class="consent-doc stats-doc"><summary>통계 활용 안내</summary><ul class="terms">' + STATS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></details>'
+        ? '<div class="switch-row stats-row"><button type="button" class="stats-more" data-act="statsInfo" aria-expanded="false">' +
+            '수집 기록 통계 활용 동의 (선택)<i aria-hidden="true"></i></button>' +
+          '<input type="checkbox" role="switch" id="statsToggle" aria-label="수집 기록 통계 활용 동의"' +
+            (statsAgreed() === null ? ' disabled' : statsAgreed() ? ' checked' : '') + '></div>' +
+          '<div class="consent-doc stats-doc" hidden><ul class="terms">' + STATS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></div>'
         : '') +
-      '<div class="set-row">' + authButton('leave', '회원 탈퇴', ' danger') + '</div>' +
-      '<p class="set-note">탈퇴하면 서버의 계정과 정보, 이 기기의 기록을 모두 지워요.</p></div>';
+      '<div class="set-row">' + authButton('leave', '회원 탈퇴', ' danger') + '</div></div>';
   }
   // 로그아웃하면 이 기기의 기록을 지운다. 서버에 저장된 것을 확인하지 못하면 한 번 더 묻는다
   function askLogout(back){

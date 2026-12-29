@@ -20,7 +20,7 @@ const only = process.argv.slice(2);
 
 // 1) 임시 폴더에 유저용 화면 만들기(원본 폴더는 건드리지 않는다)
 const work = mkdtempSync(join(tmpdir(), 'help-capture-'));
-for (const p of ['src', 'build.py', '도움말.md', '업데이트.md', 'assets/icons/material', 'assets/help'])
+for (const p of ['src', 'build.py', '도움말.md', '업데이트.md', 'assets/icons/material', 'assets/help', 'assets/launch'])
   cpSync(join(ROOT, p), join(work, p), { recursive: true });
 // 도움말이 가리키는 새 그림이 아직 없으면 만들기가 멈추므로 임시로 채워 둔다
 for (const s of shots) {
@@ -38,8 +38,11 @@ const STUB = `<script>(() => { const real = window.fetch.bind(window);
       : url.includes('save_record') ? 1 : url.includes('/rpc/') ? null : [];
     return Promise.resolve(new Response(JSON.stringify(data), {status: 200, headers: {'Content-Type': 'application/json'}})); }; })();<\/script>`.replace('<\\/', '</');
 let html = readFileSync(HTML, 'utf8');
-if (!html.includes('var AUTH_CONFIG = null;')) throw new Error('AUTH_CONFIG 자리를 찾지 못했어요.');
-html = html.replace('var AUTH_CONFIG = null;', () => 'var AUTH_CONFIG = {url: "https://capture.invalid", key: "capture"};');
+// 배포본에는 운영 서버 설정과 CSP가 들어 있다. 운영 서버로 가지 않게 바꾸고, 끼워 넣을 스크립트가 막히지 않게 CSP를 뺀다
+const AUTH = /var AUTH_CONFIG = [^;]*;/;
+if (!AUTH.test(html)) throw new Error('AUTH_CONFIG 자리를 찾지 못했어요.');
+html = html.replace(AUTH, () => 'var AUTH_CONFIG = {url: "https://capture.invalid", key: "capture"};');
+html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
 html = html.replace('<script', () => STUB + '<script');
 writeFileSync(HTML, html);
 const PAGE = pathToFileURL(HTML).href;

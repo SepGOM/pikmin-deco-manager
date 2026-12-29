@@ -186,17 +186,18 @@
     }
     var shown = accounts.multi ? accounts.list : [accounts.list[0]];
     var canSync = AUTH_CONFIG && authSession && authMember !== false;
-    var backupSection = '<div class="set-sec"><h4>' + (AUTH_CONFIG ? '백업·동기화' : '백업') + '</h4>' +
-      (canSync ? '<div class="set-row">' + btn('sync', syncStatus === 'choose' ? '기록 고르기' : '지금 동기화') + '</div>' +
-        '<p class="set-note" id="syncLine">' + esc(syncStatusText()) + '</p>'
-        : AUTH_CONFIG ? '<p class="set-note">로그인하면 기록을 서버에도 저장해 다른 기기에서 이어 쓸 수 있어요.</p>' : '') +
+    // 로그인한 사람은 서버에 저장되므로 백업 시각 대신 동기화 시각만 제목 옆에 보여 준다
+    var backupSection = '<div class="set-sec"><h4>' + (AUTH_CONFIG ? '백업·동기화' : '백업') +
+      (canSync ? '<span class="sync-line" id="syncLine">' + esc(syncStatusText()) + '</span>' : '') + '</h4>' +
+      (!canSync && AUTH_CONFIG ? '<p class="set-note">로그인하면 기록을 서버에도 저장해 다른 기기에서 이어 쓸 수 있어요.</p>' : '') +
+      (canSync ? '<div class="set-row">' + btn('sync', syncStatus === 'choose' ? '🔄 기록 고르기' : '🔄 지금 동기화') +
+        btn('history', '🕘 이전 기록 복원') + '</div>' : '') +
       '<div class="set-row">' + btn('export', '📤 백업 내보내기') + btn('import', '📥 백업 가져오기') + '</div>' +
-      '<p class="set-note">' + (backupInfo.last ? '마지막 백업 ' + stampText(backupInfo.last) : '아직 백업한 적이 없어요.') + '</p></div>';
+      (canSync ? '' : '<p class="set-note">' + (backupInfo.last ? '마지막 백업 ' + stampText(backupInfo.last) : '아직 백업한 적이 없어요.') + '</p>') + '</div>';
     var themes = [['light','라이트'], ['dark','다크'], ['auto','자동']];
     return '<div class="set-sec"><h4>계정</h4>' + loginStatusHtml() + shown.map(nameRow).join('') +
         (accounts.multi ? '<div class="set-row">' + btn('add', '+ 부계정 추가') + '</div>' : '') +
-        '<label class="customToggleRow"><input type="checkbox" class="multiToggle"' + (accounts.multi ? ' checked' : '') + '> 부계정 사용</label>' +
-        '<p class="set-note">계정마다 기록을 따로 관리해요. 내보내기에는 모든 계정이 함께 담겨요. 끄면 본계정만 보이고, 부계정 기록은 남아 있어요.</p></div>' +
+        '<label class="customToggleRow"><input type="checkbox" class="multiToggle"' + (accounts.multi ? ' checked' : '') + '> 부계정 사용</label></div>' +
       devSectionHtml() +
       backupSection +
       '<div class="set-sec"><h4>화면 모드</h4><div class="set-row">' + themes.map(function(t){
@@ -313,6 +314,8 @@
         if(act === 'saveName') saved(el.closest('.set-row'));
         else if(act === 'wipe') openWipe(again);
         else if(act === 'sync') syncAgainNow();
+        else if(act === 'statsInfo') toggleStatsInfo(el);
+        else if(act === 'history') openHistory(again);
         else if(act === 'reset') resetRecords(again, function(message){ toast(message); });
         else if(act === 'export'){ exportBackup(); redraw(); }
         else if(act === 'import'){ closeModal(); document.getElementById('importFile').click(); }

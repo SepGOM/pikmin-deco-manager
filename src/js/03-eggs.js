@@ -1,4 +1,4 @@
-  // ---------- 불확실 알 ----------
+  // ---------- 불확실한 일반 피크민 ----------
   // 어느 분류인지 가리기 어려운 일반 피크민을 카테고리(group.unsure)에 임시로 적어 둔다. 일반 피크민과
   // 같은 저장소에 'unsure-카테고리::색'으로 두어 백업·초기화·되돌리기에 함께 담긴다.
   // 마릿수에는 넣지만, 어느 데코가 될지 모르므로 클리어 예정과 희귀 예상 레벨에서는 뺀다.
@@ -14,7 +14,7 @@
       return filtered && !colorPassesFilters(c) ? s : s + getWait(unsureId(group), c);
     }, 0);
   }
-  // 불확실 알은 어느 데코가 될지 모르므로, "일반" 검색에서는 그 색을 가진 데코를 모두 후보로 친다
+  // 불확실한 일반 피크민은 어느 데코가 될지 모르므로, "일반" 검색에서는 그 색을 가진 데코를 모두 후보로 친다
   function itemMayBeUnsure(item, group){
     if(!group.unsure || !itemHasWait(item, 'loc')) return false;
     return item.colors.some(function(c){
@@ -78,8 +78,8 @@
       '<span class="inner" style="background:' + bg + '"><span class="dot" style="--dotcolor:' + hex + '"><i></i></span></span></button>' +
       '<span class="n">' + n + '</span></div>';
   }
-  // from: 늘린 만큼 빼 올 불확실 알의 카테고리. session.borrowed에 이 창에서 빼 온 수를 적어,
-  // 줄일 때는 그만큼 돌려놓는다(잘못 눌러도 불확실 알이 줄지 않게).
+  // from: 늘린 만큼 빼 올 불확실한 일반 피크민의 카테고리. session.borrowed에 이 창에서 빼 온 수를 적어,
+  // 줄일 때는 그만큼 돌려놓는다(잘못 눌러도 불확실한 일반 피크민이 줄지 않게).
   function setEggCount(cb, val, from, session){
     var id = cb.key.split('::')[0], slot = comboToken(cb), before = getWait(id, slot);
     setWait(id, slot, val);
@@ -163,7 +163,7 @@
   }
   function openItemWaitModal(item){
     var found = findItemAndList(item.id);
-    // 초기 설정(옮겨 적는 중)에는 불확실 알에서 빼지 않는다
+    // 초기 설정(옮겨 적는 중)에는 불확실한 일반 피크민에서 빼지 않는다
     var from = !setupMode && found && found.kind === 'loc' && found.group.unsure ? found.group : null;
     openEggModal({title: '일반 피크민 · ' + item.name, combos: itemCombos(item), rowLayout: item.rowLayout, from: from,
       hint: '이 데코로 태어나기로 정해졌지만 아직 데코를 입지 않은 일반 피크민이에요.' +
@@ -190,7 +190,7 @@
   function unsureEggText(group){ return '🥚' + (unsureTotal(group, true) || ''); }
   function unsureRowHtml(group){
     return '<div class="unsure-row"><span class="unsure-name">불확실</span>' +
-      '<button type="button" class="unsureBtn" data-group="' + group.id + '" title="불확실 일반 피크민" aria-label="불확실 일반 피크민">' + unsureEggText(group) + '</button>' +
+      '<button type="button" class="unsureBtn" data-group="' + group.id + '" title="불확실한 일반 피크민" aria-label="불확실한 일반 피크민">' + unsureEggText(group) + '</button>' +
       '<button type="button" class="unsureHelpBtn" title="' + UNSURE_GUIDE_TITLE + '" aria-label="' + UNSURE_GUIDE_TITLE + '">?</button></div>';
   }
 

@@ -102,7 +102,7 @@
     });
     return moved;
   }
-  // 저장해 둔 구성에 불확실 알 설정이 아직 없으면 기본 구성을 따른다(편집에서 끄면 false로 남는다)
+  // 저장해 둔 구성에 불확실한 일반 피크민 설정이 아직 없으면 기본 구성을 따른다(편집에서 끄면 false로 남는다)
   function defaultUnsure(){
     var set = false;
     CATALOG.locations.forEach(function(g){
@@ -122,8 +122,21 @@
   }
   if([stripCatalogImages(), migrateReleaseDates(), defaultUnsure(), fixCatalogTypos()].indexOf(true) !== -1) saveCatalog();
 
+  // 기록 값은 화면의 HTML에 들어가므로 숫자, 참/거짓, 문자 목록만 받는다. 가져온 백업이나 서버 기록에
+  // 태그가 든 문자열이 있으면 버린다(실행되면 저장된 로그인을 읽을 수 있다)
+  function cleanRecord(obj){
+    var out = {};
+    if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    Object.keys(obj).forEach(function(k){
+      var v = obj[k];
+      if(typeof v === 'string' && /^\d+$/.test(v)) v = Number(v);
+      if(typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) out[k] = v;
+      else if(Array.isArray(v)) out[k] = v.filter(function(x){ return typeof x === 'string' && !/[<>"'&]/.test(x); });
+    });
+    return out;
+  }
   var state = {};
-  try { state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch(e){ state = {}; }
+  try { state = cleanRecord(JSON.parse(localStorage.getItem(STATE_KEY) || '{}')); } catch(e){ state = {}; }
   // 예전(색상별 전역) 대기 피크민 기록은 아이템 단위 구조로 대체됐으니 정리한다
   (function(){
     var hadOld = false;
@@ -276,7 +289,7 @@
   // 위치 데코 제작 재료 개념이라 위치 탭 아이템에서만 관리한다.
   var WAIT_KEY = 'pikminDecoWait_v1' + ACC_SUFFIX;
   var waitState = {};
-  try { waitState = JSON.parse(localStorage.getItem(WAIT_KEY) || '{}'); } catch(e){ waitState = {}; }
+  try { waitState = cleanRecord(JSON.parse(localStorage.getItem(WAIT_KEY) || '{}')); } catch(e){ waitState = {}; }
   function saveWaitState(){ try{ localStorage.setItem(WAIT_KEY, JSON.stringify(waitState)); }catch(e){} noteChange(); }
   // 일반 피크민은 칩(콤보)마다 따로 적고 키는 콤보 키와 같다. 한 색이 여러 칸이면
   // color 자리에 comboToken(색::번호)을 넣는다. 색 전체의 합은 itemWait.
@@ -293,7 +306,7 @@
     Object.keys(waitState).forEach(function(k){ if(k === plain || k.indexOf(plain + '::') === 0) delete waitState[k]; });
   }
   // 칸 구성과 맞지 않는 일반 피크민(예전의 색별 기록, 분할 알 개수를 바꾼 데코)을 옮긴다.
-  // 어느 칸인지 알 수 없으므로 불확실을 쓰는 곳은 불확실 알로, 아니면 첫 칸에 둔다.
+  // 어느 칸인지 알 수 없으므로 불확실을 쓰는 곳은 불확실한 일반 피크민으로, 아니면 첫 칸에 둔다.
   function normalizeSlotWaits(){
     var changed = false;
     CATALOG.locations.forEach(function(g){

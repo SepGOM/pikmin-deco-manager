@@ -67,7 +67,22 @@
       if(news) showCatalogBar(news);
     }).catch(function(){}); // 연결이 없거나 서버에 함수가 없으면 지금 구성을 그대로 쓴다
   }
+  // 새 판 알림: 켜 둔 화면에는 새 코드가 적용되지 않으므로, 다시 볼 때 확인해 새로고침을 권한다(저절로 새로고침하지 않는다)
+  var BUILD_ID = '';  // build.py가 넣는다. 관리자 파일처럼 비어 있으면 확인하지 않는다
+  var buildCheckedAt = 0, buildFound = '', buildLater = '';
+  function checkBuild(){
+    if(!BUILD_ID || Date.now() - buildCheckedAt < CATALOG_CHECK_MS) return;
+    buildCheckedAt = Date.now();
+    fetch(APP_MODE === 'user' ? 'version.json' : 'version_beta.json', {cache: 'no-store'}).then(function(res){
+      return res.ok ? res.json() : null;
+    }).then(function(latest){
+      if(!latest || !latest.build || latest.build === BUILD_ID || latest.build === buildLater) return;
+      buildFound = latest.build;
+      showCatalogBar('새 버전이 나왔어요');
+    }).catch(function(){}); // 연결이 없으면 다음에 다시 본다
+  }
   document.getElementById('catalogBarAct').addEventListener('click', function(){ location.reload(); });
   document.getElementById('catalogBarLater').addEventListener('click', function(){
     document.getElementById('catalogBar').hidden = true;
+    buildLater = buildFound; // 이 판은 다시 묻지 않는다
   });

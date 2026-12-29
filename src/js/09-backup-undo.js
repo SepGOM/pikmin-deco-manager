@@ -9,7 +9,7 @@
   function accountRecords(id){
     if(id === accounts.current) return {state:state, wait:waitState};
     function read(k){
-      try{ return JSON.parse(localStorage.getItem(k + accountSuffix(id)) || '{}') || {}; }catch(e){ return {}; }
+      try{ return cleanRecord(JSON.parse(localStorage.getItem(k + accountSuffix(id)) || '{}')); }catch(e){ return {}; }
     }
     return {state:read('pikminDecoState_v2'), wait:read('pikminDecoWait_v1')};
   }
@@ -125,8 +125,8 @@
         var keptData = kept.some(function(a){ return hasData(accountRecords(a.id)); });
         function put(key, value){ localStorage.setItem(key, JSON.stringify(value || {})); }
         files.forEach(function(f){
-          put('pikminDecoState_v2' + accountSuffix(f.id), f.id === 1 ? data.state : f.state);
-          put('pikminDecoWait_v1' + accountSuffix(f.id), f.id === 1 ? data.wait : f.wait);
+          put('pikminDecoState_v2' + accountSuffix(f.id), cleanRecord(f.id === 1 ? data.state : f.state));
+          put('pikminDecoWait_v1' + accountSuffix(f.id), cleanRecord(f.id === 1 ? data.wait : f.wait));
         });
         if(data.catalog && !IS_USER) put(CATALOG_KEY, data.catalog);
         accounts.list = files.map(function(f){ return {id:f.id, name:String(f.name || '').slice(0, 12)}; }).concat(kept)
@@ -161,8 +161,8 @@
           '덮어쓸까요?\n(' + (data.savedAt || '알 수 없는 시각') + ' 백업)';
         askConfirm(msg, function(){
           try{
-          state = incomingState;
-          if(incomingWait) waitState = incomingWait;
+          state = cleanRecord(incomingState);
+          if(incomingWait) waitState = cleanRecord(incomingWait);
           // 유저용은 구성을 바꾸지 않고 기록만 가져온다
           if(incomingCatalog && !IS_USER) CATALOG = incomingCatalog;
           // migrate an older backup's flat/lumped special data into per-deco categories
@@ -250,11 +250,11 @@
     });
   }
 
-  // ---------- 되돌리기(최근 수정 5번까지) ----------
+  // ---------- 되돌리기(최근 수정 10번까지) ----------
   // 저장 함수(saveState/saveCatalog/saveWaitState)가 불릴 때마다 "저장 직전의 전체
   // 상태"를 기억해 둔다. 한 번의 동작이 저장 함수를 여러 번 불러도(칩 탭 = 데코+대기+
   // 희귀 포인트) 같은 틱 안이면 하나의 수정으로 묶는다. 새로고침하면 사라진다.
-  var UNDO_MAX = 5;
+  var UNDO_MAX = 10;
   var lastSnap, undoStack = [], pendingPre = null, restoringSnap = false;
   function snapshotAll(){ return JSON.stringify({state:state, wait:waitState, catalog:CATALOG}); }
   function noteChange(){

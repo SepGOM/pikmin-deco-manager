@@ -282,7 +282,7 @@
       [['pikminDecoState_v2', 'state'], ['pikminDecoWait_v1', 'wait']].forEach(function(x){
         var next = {};
         Object.keys(mine[x[1]]).forEach(function(k){ if(k.indexOf('::') < 0) next[k] = mine[x[1]][k]; });
-        Object.assign(next, convertRecord(srv[x[1]], COLOR_NAMES));
+        Object.assign(next, cleanRecord(convertRecord(srv[x[1]], COLOR_NAMES)));
         localStorage.setItem(x[0] + accountSuffix(id), JSON.stringify(next));
         // 지금 계정은 메모리의 값도 바꿔야 새로 열기 전에 옛 값이 다시 저장되지 않는다
         if(id === accounts.current){ if(x[1] === 'state') state = next; else waitState = next; }

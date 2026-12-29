@@ -31,6 +31,7 @@ MERGED_ITEMS에 옮길 규칙을 추가해야 한다.
 끝자리를 올리고 뒷자리는 0으로 돌린다.
 """
 import ast
+import hashlib
 import base64
 import html
 import json
@@ -79,6 +80,18 @@ WEB_HEAD = '''<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 ''' % (TITLE, SITE_DESC, TITLE, SITE_TITLE, SITE_DESC, SITE_URL, SITE_URL)
+# 아이폰 홈 화면 앱을 열 때 보이는 시작 화면(세로). (가로 pt, 세로 pt, 배율)이 기기와 똑같아야 뜬다.
+# 새 화면 크기의 아이폰이 나오면 여기에 더하고 node assets/launch/make.mjs로 그림을 다시 만든다.
+LAUNCH_SIZES = (
+    (320, 568, 2), (375, 667, 2), (414, 736, 3), (375, 812, 3), (414, 896, 2), (414, 896, 3),
+    (390, 844, 3), (428, 926, 3), (393, 852, 3), (430, 932, 3), (402, 874, 3), (440, 956, 3),
+    (420, 912, 3), (466, 678, 3), (669, 951, 3),
+)
+LAUNCH_IMAGES = ROOT / 'assets' / 'launch'
+LAUNCH_HEAD = '<meta name="apple-mobile-web-app-capable" content="yes">\n' + ''.join(
+    '<link rel="apple-touch-startup-image" href="assets/launch/launch-%dx%d.png" media="(device-width: %dpx) and '
+    '(device-height: %dpx) and (-webkit-device-pixel-ratio: %d) and (orientation: portrait)">\n'
+    % (w * r, h * r, w, h, r) for w, h, r in LAUNCH_SIZES)
 MANIFEST = {
     'name': TITLE, 'short_name': TITLE, 'lang': 'ko', 'start_url': './', 'scope': './',
     'display': 'standalone', 'background_color': '#f5f2eb', 'theme_color': '#f5f2eb',
@@ -323,6 +336,28 @@ def privacy_page(source):
     return PRIVACY_PAGE % {'title': TITLE, 'body': '\n'.join(out)}
 
 
+def with_csp(page, url):
+    """저장된 로그인이 새지 않게, 빌드 때 있던 스크립트만 실행하고 정해 둔 곳에만 연결하게 한다.
+    태그에 붙은 onerror 같은 코드는 해시가 없어 실행되지 않는다. 다른 치환을 모두 끝낸 뒤에 부른다."""
+    hashes = []
+    for attrs, body in re.findall(r'<script([^>]*)>(.*?)</script>', page, re.S):
+        if 'application/json' not in attrs and ' src=' not in attrs:
+            hashes.append("'sha256-%s'" % base64.b64encode(hashlib.sha256(body.encode('utf-8')).digest()).decode())
+    policy = '; '.join((
+        "default-src 'none'",
+        'script-src %s https://challenges.cloudflare.com https://static.cloudflareinsights.com' % ' '.join(hashes),
+        "style-src 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "connect-src 'self' %s https://cloudflareinsights.com" % url,
+        'frame-src https://challenges.cloudflare.com',
+        "manifest-src 'self'",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "object-src 'none'"))
+    return replace_exact(page, '<meta charset="utf-8">',
+                         '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="%s">' % policy, 1)
+
+
 def ops_page(config, auth_key, app_page):
     page = (SRC / 'ops.html').read_text(encoding='utf-8')
     for old, new in (('__CONNECT__', config['url']),
@@ -330,7 +365,9 @@ def ops_page(config, auth_key, app_page):
                      ("var AUTH_KEY = 'pikminDecoAuth_v1_beta';", "var AUTH_KEY = '%s';" % auth_key),
                      ("var APP_PAGE = './index_beta.html';", "var APP_PAGE = '%s';" % app_page)):
         page = replace_exact(page, old, new, 1)
-    return page
+    hashed = base64.b64encode(hashlib.sha256(
+        re.search(r'<script>(.*?)</script>', page, re.S).group(1).encode('utf-8')).digest()).decode()
+    return replace_exact(page, "script-src 'unsafe-inline'", "script-src 'sha256-%s'" % hashed, 1)
 
 
 def pull_catalog():
@@ -380,13 +417,18 @@ def deco_page(app, config, auth_key, app_page, prod=None):
             ('var DECO_CONFIG = null;', 'var DECO_CONFIG = %s;' % json.dumps(server)),
             ("'pikminDecoTheme_v1_beta'", "'pikminDecoTheme_v1_deco'"),
             ('<title>%s (베타)</title>' % TITLE,
-             '<title>데코 관리</title>\n<meta name="robots" content="noindex, nofollow">\n'
-             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; '
-             'style-src \'unsafe-inline\'; img-src data:; connect-src %s">' % connect),
+             '<title>데코 관리</title>\n<meta name="robots" content="noindex, nofollow">'),
             ('<small class="mode-tag">베타</small>', '<small class="mode-tag">관리</small>'),
             ('<a href="./">앱 열기</a>', '<a href="%s">앱 열기</a>' % app_page)):
         page = replace_exact(page, old, new, 1)
-    return page
+    return with_csp(page, connect)
+
+
+def stamp_build(page, version_file):
+    """켜 둔 화면이 새 판을 알아차리게, 내용에서 뽑은 번호를 넣고 같은 번호를 옆 파일에 적는다."""
+    build = hashlib.sha256(page.encode('utf-8')).hexdigest()[:12]
+    version_file.write_text(json.dumps({'build': build}) + '\n', encoding='utf-8')
+    return replace_exact(page, "var BUILD_ID = '';", "var BUILD_ID = '%s';" % build, 1)
 
 
 def main():
@@ -429,7 +471,8 @@ def main():
     beta = replace_exact(dev_source, 'var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps(AUTH_DEV), 1)
     beta = replace_exact(beta, "var OPS_URL = '';", "var OPS_URL = 'ops.html';", 1)
     beta = replace_exact(beta, "var DECO_URL = '';", "var DECO_URL = %s;" % json.dumps(DECO_PAGE), 1)
-    BETA.write_text(beta, encoding='utf-8')
+    beta = stamp_build(beta, ROOT / 'version_beta.json')
+    BETA.write_text(with_csp(beta, AUTH_DEV['url']), encoding='utf-8')
     print('만듦:', BETA.name)
     (ROOT / 'privacy.html').write_text(privacy_page(source), encoding='utf-8')  # 베타에서 열어 보는 용도
     (ROOT / 'ops.html').write_text(ops_page(AUTH_DEV, 'pikminDecoAuth_v1_beta', './index_beta.html'), encoding='utf-8')
@@ -455,7 +498,7 @@ def main():
                 out = replace_exact(out, "var DECO_URL = '';", "var DECO_URL = %s;" % json.dumps(DECO_PAGE), 1)
             if OPS_PUBLISH:  # 화면을 올리지 않는 배포에는 버튼도 없다
                 out = replace_exact(out, "var OPS_URL = '';", "var OPS_URL = 'ops.html';", 1)
-            out = replace_exact(out, '</head>', WEB_HEAD + ANALYTICS_HEAD + '</head>', 1)
+            out = replace_exact(out, '</head>', WEB_HEAD + LAUNCH_HEAD + ANALYTICS_HEAD + '</head>', 1)
             (path.parent / 'manifest.webmanifest').write_text(
                 json.dumps(MANIFEST, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             (path.parent / '.nojekyll').touch()
@@ -471,6 +514,13 @@ def main():
                 shutil.rmtree(target)
             if HELP_IMAGES.is_dir():
                 shutil.copytree(HELP_IMAGES, target, ignore=shutil.ignore_patterns('.*'))
+            launch = path.parent / 'assets' / 'launch'
+            if launch.exists():
+                shutil.rmtree(launch)
+            shutil.copytree(LAUNCH_IMAGES, launch, ignore=shutil.ignore_patterns('.*', '*.mjs'))
+        if mode == 'user':
+            out = stamp_build(out, path.parent / 'version.json')
+            out = with_csp(out, AUTH_PROD['url'])
         path.write_text(out, encoding='utf-8')
         print('만듦:', name)
 

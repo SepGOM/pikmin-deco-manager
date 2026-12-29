@@ -221,8 +221,8 @@ export const shots = [
     after: `Object.keys(localStorage).filter(k => /pikminDeco(Auth|Sync|BeforeSync)/.test(k)).forEach(k => localStorage.removeItem(k));
       localStorage.setItem('pikminDecoGate_v1', JSON.stringify({auto:true, mode:'guest', seen: Date.now()}));`,
     setup: M + `document.querySelector('#modalRoot').innerHTML = ''; ${Q('#settingsBtn')}.click();` + later(600, `
-      const secs = Array.from(document.querySelectorAll('#settingsBox .set-sec'));
-      const m = document.querySelector('#modalRoot .modal').getBoundingClientRect(), s = secs[1].getBoundingClientRect();
+      const m = document.querySelector('#modalRoot .modal').getBoundingClientRect();
+      const s = document.querySelector('#settingsBox [data-act=sync]').closest('.set-sec').getBoundingClientRect(); // 백업·동기화 칸까지
       r({x:0, y:m.top, width:innerWidth, height:s.bottom - m.top + 8});`) },
   // 11. 부계정: 단계 1(부계정 사용), 2(+ 부계정 추가), 3(전환).
   // 계정 설정이 저장돼 뒤 장면에 남으므로 맨 끝에 둔다

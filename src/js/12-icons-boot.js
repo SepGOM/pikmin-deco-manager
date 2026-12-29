@@ -445,14 +445,15 @@
   if(!IS_DECO){
     afterGate(firstGuide);
     checkCatalog();
-    document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkCatalog(); });
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden){ checkCatalog(); checkBuild(); } });
   }
   gateReady.then(startAuth);
   startDeco();
   try{
     if(sessionStorage.getItem('pikminSynced')){
       sessionStorage.removeItem('pikminSynced');
-      toast('서버의 기록을 받아 왔어요.');
+      toast(sessionStorage.getItem(RESTORED_KEY) ? '이전 기록으로 복원했어요.' : '서버의 기록을 받아 왔어요.');
+      sessionStorage.removeItem(RESTORED_KEY);
     }
     if(sessionStorage.getItem('pikminLoggedOut')){
       sessionStorage.removeItem('pikminLoggedOut');

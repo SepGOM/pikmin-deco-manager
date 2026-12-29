@@ -147,6 +147,14 @@
   }, {passive:true});
   new ResizeObserver(syncHdrHeight).observe(hdr, {box:'border-box'});
   window.addEventListener('scroll', onScroll, {passive:true});
+  // 맨 위로 버튼. 접어 둔 상단은 올라가도 펼치지 않는다
+  var TOP_FAB_AFTER = 300;
+  var topFab = document.getElementById('topFab');
+  window.addEventListener('scroll', function(){ topFab.classList.toggle('on', window.scrollY > TOP_FAB_AFTER); }, {passive:true});
+  topFab.addEventListener('click', function(){
+    applyHoldPad(); // 접힌 상태면 목록 시작 위치를 먼저 맞춘다. 올라가는 도중에 맞추면 스크롤이 끊긴다
+    window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
   compactQuery.addEventListener('change', function(){ setCompact(false); syncHdrHeight(); syncHoldClass(); });
   syncFoldBtn();
   hdr.classList.add('no-anim'); // 처음 접을 때는 애니메이션 없이(첫 렌더 뒤에 푼다)
@@ -199,6 +207,7 @@
     if(!document.hidden && !previewDay && shownDay && todayKey() !== shownDay && !document.getElementById('ovl')) render();
   }
   document.addEventListener('visibilitychange', refreshOnNewDay);
+  document.getElementById('creditVersion').textContent = '버전 ' + APP_VERSION; // 맨 아래 표시
   setInterval(refreshOnNewDay, 60000);
 
   // ---------- 도움말 ----------

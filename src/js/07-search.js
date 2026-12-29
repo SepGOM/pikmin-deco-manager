@@ -364,7 +364,7 @@
     var lockedGroup = preFound && preFound.kind === 'loc' && rareLocked(preFound.group) ? preFound.group : null;
     // 데코는 보통 일반 피크민이 자라서 생긴다. 같은 색 일반 피크민이 없으면 잘못 누른 것일 수 있어 한 번 묻는다.
     // 큰 모종은 바로 데코가 되므로 "입력"을 고르면 그대로 올린다. 초기 설정(옮겨 적는 중)에서는 묻지 않는다.
-    // 그 데코에는 없어도 불확실 알에 같은 색이 있으면 그 피크민이 데코를 입은 것으로 본다(초기 설정 제외)
+    // 그 데코에는 없어도 불확실한 일반 피크민에 같은 색이 있으면 그 피크민이 데코를 입은 것으로 본다(초기 설정 제외)
     var unsureFrom = !setupMode && preFound && itemHasWait(preFound.item, preFound.kind) && preFound.group.unsure &&
       getWait(unsureId(preFound.group), clickedColor) > 0 ? preFound.group : null;
     if(plusBtn && !setupMode && !unsureFrom && noWaitOkKey !== key && preFound && itemHasWait(preFound.item, preFound.kind) &&

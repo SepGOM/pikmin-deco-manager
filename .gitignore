@@ -10,6 +10,7 @@ index_admin.html
 /privacy.html
 /ops.html
 /deco.html
+/version_beta.json
 
 # 배포에 쓰지 않는 아이콘 작업 폴더(location은 공식 이미지)와 미리보기
 assets/icons/location/

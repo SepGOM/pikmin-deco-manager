@@ -276,7 +276,7 @@
   function groupsFor(kind){ return kind==='special' ? CATALOG.specialGroups : CATALOG.locations; }
   function unsureCheckboxHtml(checked){
     return '<label class="customToggleRow"><input type="checkbox" id="fUnsure"' + (checked?' checked':'') +
-      '> 불확실 알 사용 (어느 분류인지 가리기 어려운 일반 피크민을 임시로 적는 칸)</label>';
+      '> 불확실한 일반 피크민 사용 (어느 분류인지 가리기 어려운 일반 피크민을 임시로 적는 칸)</label>';
   }
   function addGroup(kind){
     var label = kind==='special' ? '스페셜 카테고리' : '위치(카테고리)';

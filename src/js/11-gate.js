@@ -31,7 +31,7 @@
   function gateOpen(){ return !document.getElementById('gate').hidden; }
   function gateBackground(on){
     document.documentElement.classList.toggle('gate-open', on);
-    document.querySelectorAll('body > header, body > main, body > .credit, #undoFab, #catFab').forEach(function(el){ el.inert = on; });
+    document.querySelectorAll('body > header, body > main, body > .credit, #undoFab, #catFab, #topFab').forEach(function(el){ el.inert = on; });
   }
   function showGate(notice){
     if(!AUTH_CONFIG) return;
