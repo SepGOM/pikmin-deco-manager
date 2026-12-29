@@ -5,7 +5,7 @@
   var AUTH_KEY = 'pikminDecoAuth_v1' + KEY_SUFFIX;
   var EXPIRED_KEY = 'pikminDecoExpired_v1' + KEY_SUFFIX; // 직접 로그아웃하지 않았는데 로그인이 풀린 표시
   var PKCE_KEY = 'pikminDecoPkce_v1' + KEY_SUFFIX; // 메일 링크는 새 탭에서 열려서 localStorage에 둔다
-  var CONSENT_VERSION = '2026-12-27';
+  var CONSENT_VERSION = '2026-12-30';
   var PW_MIN = 8;
   var authSession = null;
   var authMember = null; // 가입(동의)을 마쳤는지. 모르면 null
