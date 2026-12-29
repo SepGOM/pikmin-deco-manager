@@ -1,4 +1,4 @@
--- 접근 차단 시험. 01~08을 넣은 dev에서만 실행한다.
+-- 접근 차단 시험. 01~09를 넣은 dev에서만 실행한다.
 -- 끝은 항상 "오류"로 끝난다. 그래야 시험용 사용자와 기록이 모두 되돌려진다.
 --   성공: ERROR: ALL_PASSED (n개 통과)
 --   실패: ERROR: FAIL: 어떤 항목
@@ -44,33 +44,90 @@ begin
   if r <> 1 then raise exception 'FAIL: 첫 저장 rev %', r; end if;
   r := public.save_record(1, '{"L1-1::red": 3}', '{}', 1, 1);
   if r <> 2 then raise exception 'FAIL: 두 번째 저장 rev %', r; end if;
-  -- 30분 안에 다시 바꾼 것은 이전 기록으로 남기지 않는다(08_restore.sql)
+  -- 남긴 것이 없으면 바꾸기 전 기록을 바로 남기고, 곧이어 바꾼 것은 남기지 않는다(09_history.sql)
   select count(*) into n from public.record_history;
-  if n <> 0 then raise exception 'FAIL: 방금 것까지 이전 기록으로 남음'; end if;
-  reset role;
-  update public.records set updated_at = now() - interval '31 minutes' where user_id = a;
-  set local role authenticated;
+  if n <> 1 then raise exception 'FAIL: 첫 이전 기록 %', n; end if;
   r := public.save_record(1, '{"L1-1::red": 4}', '{}', 2, 1);
-  select count(*) into n from public.record_history where state = '{"L1-1::red": 3}' and written_at < now() - interval '30 minutes';
-  if n <> 1 then raise exception 'FAIL: 이전 기록이 안 남음'; end if;
+  select count(*) into n from public.record_history;
+  if n <> 1 then raise exception 'FAIL: 방금 것까지 남음'; end if;
+  passed := passed + 1;
+
+  -- 5분 넘게 쉬었다가 바꾸면 남는다
+  reset role;
+  update public.records set updated_at = now() - interval '6 minutes' where user_id = a;
+  set local role authenticated;
+  r := public.save_record(1, '{"L1-1::red": 5}', '{}', r, 1);
+  select count(*) into n from public.record_history where state = '{"L1-1::red": 4}' and written_at < now() - interval '5 minutes';
+  if n <> 1 then raise exception 'FAIL: 쉰 뒤의 이전 기록이 안 남음'; end if;
+  passed := passed + 1;
+
+  -- 쉬지 않아도 마지막으로 남긴 지 15분이 지나면 남는다
+  reset role;
+  update public.record_history set saved_at = now() - interval '16 minutes' where user_id = a;
+  set local role authenticated;
+  r := public.save_record(1, '{"L1-1::red": 6}', '{}', r, 1);
+  select count(*) into n from public.record_history where state = '{"L1-1::red": 5}';
+  if n <> 1 then raise exception 'FAIL: 15분 간격 기록이 안 남음'; end if;
   passed := passed + 1;
 
   -- 이전 기록으로 복원하면 복원하기 전 기록도 남는다
-  r := public.restore_record((select max(id) from public.record_history), r);
-  if r <> 4 then raise exception 'FAIL: 복원 rev %', r; end if;
-  select count(*) into n from public.records where state = '{"L1-1::red": 3}';
+  r := public.restore_record((select id from public.record_history where state = '{"L1-1::red": 5}'), r);
+  select count(*) into n from public.records where state = '{"L1-1::red": 5}';
   if n <> 1 then raise exception 'FAIL: 복원한 내용이 다름'; end if;
-  select count(*) into n from public.record_history where state = '{"L1-1::red": 4}';
+  select count(*) into n from public.record_history where state = '{"L1-1::red": 6}';
   if n <> 1 then raise exception 'FAIL: 복원 전 기록이 안 남음'; end if;
   passed := passed + 1;
 
-  -- 복원을 왔다 갔다 해도 같은 값은 하나만 남고, 처음 만든 시각이 유지된다
-  r := public.restore_record((select id from public.record_history where state = '{"L1-1::red": 4}'), r);
+  -- 복원을 왔다 갔다 해도 같은 값은 하나만 남는다
+  r := public.restore_record((select id from public.record_history where state = '{"L1-1::red": 6}'), r);
   select count(*) into n from public.record_history;
-  if n <> 2 then raise exception 'FAIL: 같은 값이 겹쳐 남음 %', n; end if;
-  select count(*) into n from public.record_history
-  where state = '{"L1-1::red": 3}' and written_at < now() - interval '30 minutes';
-  if n <> 1 then raise exception 'FAIL: 같은 값의 시각이 바뀜'; end if;
+  if n <> 4 then raise exception 'FAIL: 같은 값이 겹쳐 남음 %', n; end if;
+  passed := passed + 1;
+
+  -- 직접 저장은 3개까지, 같은 값은 한 번만
+  if public.pin_record(1, r, false) <> 'saved' then raise exception 'FAIL: 직접 저장'; end if;
+  if public.pin_record(1, r, false) <> 'same' then raise exception 'FAIL: 같은 값 직접 저장'; end if;
+  r := public.save_record(1, '{"L1-1::red": 7}', '{}', r, 1);
+  perform public.pin_record(1, r, false);
+  r := public.save_record(1, '{"L1-1::red": 8}', '{}', r, 1);
+  perform public.pin_record(1, r, false);
+  r := public.save_record(1, '{"L1-1::red": 9}', '{}', r, 1);
+  if public.pin_record(1, r, false) <> 'full' then raise exception 'FAIL: 4번째가 그냥 저장됨'; end if;
+  if public.pin_record(1, r, true) <> 'saved' then raise exception 'FAIL: 바꿔 저장'; end if;
+  select count(*) into n from public.record_history where kind = 'pin';
+  if n <> 3 then raise exception 'FAIL: 직접 저장 수 %', n; end if;
+  passed := passed + 1;
+
+  -- 직접 저장은 지울 수 있고, 자동 기록은 지울 수 없다
+  perform public.unpin_record((select max(id) from public.record_history where kind = 'pin'));
+  select count(*) into n from public.record_history where kind = 'pin';
+  if n <> 2 then raise exception 'FAIL: 직접 저장이 안 지워짐 %', n; end if;
+  begin
+    perform public.unpin_record((select max(id) from public.record_history where kind = 'auto'));
+    raise exception 'FAIL: 자동 기록이 지워짐';
+  exception when others then
+    if sqlerrm not like '%history_not_found%' then raise; end if;
+  end;
+  perform public.pin_record(1, r, false);
+  passed := passed + 1;
+
+  -- 보관: 최근 5개 + 지난 5일의 날마다 하나. 직접 저장은 그대로
+  reset role;
+  delete from public.record_history where user_id = a and kind = 'auto';
+  insert into public.record_history (user_id, slot, state, wait, rev, written_at)
+  select a, 1, jsonb_build_object('L1-1::red', 100 + d), '{}', 1, now() - make_interval(days => d)
+  from generate_series(7, 1, -1) d;
+  insert into public.record_history (user_id, slot, state, wait, rev, written_at)
+  select a, 1, jsonb_build_object('L1-1::red', 200 + i), '{}', 1, now() from generate_series(1, 5) i;
+  update public.records set updated_at = now() - interval '6 minutes' where user_id = a;
+  set local role authenticated;
+  r := public.save_record(1, '{"L1-1::red": 10}', '{}', r, 1);
+  select count(*) into n from public.record_history where kind = 'auto';
+  if n <> 10 then raise exception 'FAIL: 자동 기록 보관 수 %', n; end if;
+  select count(*) into n from public.record_history where state in ('{"L1-1::red": 106}', '{"L1-1::red": 107}');
+  if n <> 0 then raise exception 'FAIL: 6일 넘은 기록이 남음'; end if;
+  select count(*) into n from public.record_history where kind = 'pin';
+  if n <> 3 then raise exception 'FAIL: 직접 저장이 밀려남'; end if;
   passed := passed + 1;
 
   -- 옛 rev로는 덮어쓸 수 없다
@@ -101,6 +158,18 @@ begin
   begin
     perform public.restore_record(hid, 1);
     raise exception 'FAIL: 남의 이전 기록으로 복원됨';
+  exception when others then
+    if sqlerrm not like '%history_not_found%' then raise; end if;
+  end;
+  passed := passed + 1;
+
+  -- B는 A가 직접 저장한 것을 지울 수 없다
+  reset role;
+  select max(id) into hid from public.record_history where user_id = a and kind = 'pin';
+  set local role authenticated;
+  begin
+    perform public.unpin_record(hid);
+    raise exception 'FAIL: 남의 직접 저장이 지워짐';
   exception when others then
     if sqlerrm not like '%history_not_found%' then raise; end if;
   end;
@@ -143,7 +212,7 @@ begin
   foreach q in array array[
     'select * from public.records', 'select * from public.profiles',
     'select public.save_record(1, ''{}'', ''{}'', 0, 1)', 'select public.delete_my_account()',
-    'select public.restore_record(1, 1)'
+    'select public.restore_record(1, 1)', 'select public.pin_record(1, 1, false)', 'select public.unpin_record(1)'
   ] loop
     begin
       execute q;
