@@ -428,6 +428,13 @@
   .dash-lists{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:10px;align-items:start;}
   @media (min-width:900px){ .dash-lists{grid-template-columns:repeat(2,minmax(0,1fr));} }
   .dash-listwrap{overflow-x:auto;}
+  /* 탭을 옆으로 밀어 넘길 때 새 화면이 그쪽에서 들어온다 */
+  main.swipe-next{animation:swipeNext .22s ease-out;}
+  main.swipe-prev{animation:swipePrev .22s ease-out;}
+  @keyframes swipeNext{from{transform:translateX(36px);opacity:.25;}to{transform:none;opacity:1;}}
+  @keyframes swipePrev{from{transform:translateX(-36px);opacity:.25;}to{transform:none;opacity:1;}}
+  html.swiping{overflow-x:hidden;}
+  @media (prefers-reduced-motion:reduce){ main.swipe-next, main.swipe-prev{animation:none;} }
   .dash-lists-title{font-size:15px;margin:0 0 10px;padding:16px 2px 0;
     border-top:2px solid color-mix(in srgb, var(--text) 18%, var(--bg));}
   .dash-list{border-collapse:collapse;width:100%;font-size:12px;}
