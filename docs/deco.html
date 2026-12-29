@@ -2,14 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gOWPAbA/0adJftYedSTwLQatbLD+CfdB+OdFKHfom3w=' 'sha256-zOyobtooDtp2nBCYzkVJ0H7VWW6q1ANc5HndGlI39ek=' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://qmlrxqfldyzibjoikfdb.supabase.co https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>데코 관리</title>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://qmlrxqfldyzibjoikfdb.supabase.co">
 <style>
   :root{
     --bg:#f5f2eb; --bg-elev:#ffffff; --text:#2b2b28; --text-dim:#7a756b;
-    --border:#e4ded0; --accent:#3a9d5b; --accent-dim:#cfead9; --met:#c8961e; --pin:#3b82f6; --admin:#e0701b;
+    --border:#e4ded0; --accent:#3a9d5b; --accent-dim:#cfead9; --met:#c8961e; --pin:#3b82f6; --admin:#7b5cc7;
     --chip-off:#efece3; --chip-off-border:#d8d2c2;
     --danger:#c0392b; --shadow:0 1px 3px rgba(0,0,0,.08);
     --radius:14px; --modal-bg:#ffffff; --overlay:rgba(20,18,12,.45);
@@ -17,10 +17,10 @@
   }
   /* 화면 모드는 상단 버튼이나 설정에서 고른다(라이트 / 다크 / 자동=기기 설정 따라감) */
   :root[data-theme="dark"]{
-    --bg:#1b1a17; --bg-elev:#252420; --text:#efece3; --text-dim:#a39c8c;
-    --border:#3a372f; --accent:#4cbf76; --accent-dim:#1f3a2a; --met:#e0b64a; --pin:#5b9dff; --admin:#ff9a45;
-    --chip-off:#2c2a24; --chip-off-border:#413d33;
-    --shadow:0 1px 3px rgba(0,0,0,.4); --modal-bg:#252420; --overlay:rgba(0,0,0,.6);
+    --bg:#18181a; --bg-elev:#232325; --text:#ececee; --text-dim:#9a9aa0;
+    --border:#37373b; --accent:#4cbf76; --accent-dim:#1f3a2a; --met:#e0b64a; --pin:#5b9dff; --admin:#b49cf0;
+    --chip-off:#2a2a2d; --chip-off-border:#404046;
+    --shadow:0 1px 3px rgba(0,0,0,.4); --modal-bg:#232325; --overlay:rgba(0,0,0,.6);
     color-scheme:dark;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -37,8 +37,9 @@
   h1 .title{display:flex;align-items:center;gap:8px;}
   h1 .app-icon{width:40px;height:40px;flex-shrink:0;} /* 제목과 아랫줄을 합친 높이 */
   .title-text{display:flex;flex-direction:column;gap:2px;}
-  .credit{padding:0 16px 18px;text-align:center;font-size:10.5px;line-height:1.6;color:var(--text-dim);}
+  .credit{padding:0 16px 30px;text-align:center;font-size:10.5px;line-height:1.6;color:var(--text-dim);}
   .credit p{margin:0;}
+  .credit .credit-ver{margin-top:6px;}
   .credit a{color:inherit;}
   .head-btns{display:flex;align-items:center;gap:6px;flex-shrink:0;}
   /* 접어 둔 채 맨 위에서 당길 때 안드로이드 크롬의 '당겨서 새로고침'이 끼어들어 상단이 안 펼쳐지는 것을 막는다 */
@@ -75,6 +76,7 @@
   .modal .set-sec{border-top:1px solid var(--border);padding:12px 0 2px;}
   .modal .set-sec:first-child{border-top:0;padding-top:0;}
   .modal .set-sec h4{margin:0 0 8px;font-size:12px;color:var(--text-dim);}
+  .modal .set-sec h4 .sync-line{margin-left:8px;font-size:11px;font-weight:400;}
   .modal .set-sec label.customToggleRow{display:flex;align-items:center;margin:0 0 8px;font-size:13px;color:var(--text);}
   .modal .set-sec label.customToggleRow input{margin:0;}
   .modal .set-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
@@ -92,6 +94,7 @@
   .modal .acc-pick{display:flex;flex-direction:column;gap:8px;}
   .modal .acc-pick button{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:12px;}
   .modal .acc-pick small{color:var(--text-dim);font-weight:600;}
+  .modal .history-pick button{flex-direction:column;gap:3px;white-space:normal;}
   .modal .set-sec:has(+ .set-sec) .set-note:last-child{margin-bottom:6px;}
   .modal .login-state{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding:8px 10px;border-radius:10px;
     border:1px solid var(--border);background:var(--bg);}
@@ -171,6 +174,15 @@
   .cat-fab[hidden]{display:none;}
   .cat-fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;}
   body.help-open .cat-fab, body.sheet-open .cat-fab{display:none;}
+  /* 맨 위로: 조금 내려오면 뜨고, 카테고리 현황 버튼이 있으면 그 위에 놓는다 */
+  .top-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:11;width:46px;height:46px;
+    border-radius:50%;border:1px solid var(--border);background:var(--bg-elev);color:var(--text);padding:0;
+    box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .2s,transform .2s,visibility .2s,bottom .25s;}
+  .top-fab.on{opacity:1;visibility:visible;transform:none;}
+  .top-fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .cat-fab:not([hidden]) + .top-fab{bottom:calc(70px + env(safe-area-inset-bottom));}
+  body.help-open .top-fab, body.sheet-open .top-fab{display:none;}
   .cat-sheet{position:fixed;inset:0;z-index:105;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;}
   .cat-sheet[hidden]{display:none;}
   .cat-box{background:var(--modal-bg);width:100%;max-width:460px;max-height:84vh;display:flex;flex-direction:column;
@@ -199,7 +211,7 @@
   .cat-dot .badge{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--accent);
     color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;}
   .cat-dot.gold .badge{background:var(--met);}
-  .cat-legend{font-size:10.5px;line-height:1.55;color:var(--text-dim);margin:16px 2px 0;}
+  .cat-legend{font-size:10.5px;line-height:1.55;color:var(--text-dim);margin:16px 2px 0;text-align:center;}
   body.sheet-open{overflow:hidden;}
   /* 카드 제목의 아이콘: 틀 없이 제목 글자색으로 칠한다(완료는 초록, 5마리는 금색, 다크 모드도 자동) */
   .cat-ico{width:28px;height:28px;flex-shrink:0;background-color:currentColor;opacity:.9;
@@ -321,9 +333,15 @@
   .tab-btn{transition:height .2s;flex:1;height:26px;padding:0;border-radius:7px;border:none;background:transparent;
     color:var(--text-dim);font-size:12.5px;font-weight:600;}
   .tab-btn.active{background:var(--accent);color:#fff;}
-  .tabStats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:11.5px;
+  .tabStats{display:flex;justify-content:center;align-items:center;gap:10px;white-space:nowrap;font-size:11.5px;
     color:var(--text-dim);background:var(--bg-elev);border:1px solid var(--border);border-radius:9px;
     padding:6px 10px;}
+  .tabStats .ts-short{display:none;}
+  .tabStats.short{gap:8px;padding-left:6px;padding-right:6px;}
+  .tabStats.short .ts-long{display:none;}
+  .tabStats.short .ts-short{display:inline;}
+  .tabStats.short .ts-sep{padding-left:8px;}
+  .tabStats.wrap{flex-wrap:wrap;}
   /* 탭 위쪽 통계 줄: 좁은 화면에서는 옆으로 넘기고, 넓으면 나란히 보여 준다 */
   .statsPager{margin-bottom:8px;}
   .statsTrack{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
@@ -425,6 +443,13 @@
   .dash-lists{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:10px;align-items:start;}
   @media (min-width:900px){ .dash-lists{grid-template-columns:repeat(2,minmax(0,1fr));} }
   .dash-listwrap{overflow-x:auto;}
+  /* 탭을 옆으로 밀어 넘길 때 새 화면이 그쪽에서 들어온다 */
+  main.swipe-next{animation:swipeNext .22s ease-out;}
+  main.swipe-prev{animation:swipePrev .22s ease-out;}
+  @keyframes swipeNext{from{transform:translateX(36px);opacity:.25;}to{transform:none;opacity:1;}}
+  @keyframes swipePrev{from{transform:translateX(-36px);opacity:.25;}to{transform:none;opacity:1;}}
+  html.swiping{overflow-x:hidden;}
+  @media (prefers-reduced-motion:reduce){ main.swipe-next, main.swipe-prev{animation:none;} }
   .dash-lists-title{font-size:15px;margin:0 0 10px;padding:16px 2px 0;
     border-top:2px solid color-mix(in srgb, var(--text) 18%, var(--bg));}
   .dash-list{border-collapse:collapse;width:100%;font-size:12px;}
@@ -649,9 +674,13 @@
   .chip.met .n{background:var(--met);color:#fff;border-color:var(--met);}
   .chip-minus{position:absolute;top:-7px;left:-7px;width:18px;height:18px;border-radius:50%;
     background:var(--bg-elev);color:var(--text-dim);border:1px solid var(--border);
-    font-size:12px;line-height:1;padding:0;z-index:2;font-weight:700;-webkit-appearance:none;appearance:none;}
+    font-size:0;padding:0;z-index:2;-webkit-appearance:none;appearance:none;}
   .chip-minus:active{background:var(--danger);color:#fff;border-color:var(--danger);}
-  .chip-minus.unsee{font-size:14px;}
+  /* −와 ×는 글꼴마다 위치가 달라 가운데에서 벗어나므로 선으로 그린다 */
+  .chip-minus::before,.chip-minus.unsee::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:2px;
+    margin:-1px 0 0 -4px;border-radius:1px;background:currentColor;}
+  .chip-minus.unsee::before{transform:rotate(45deg);}
+  .chip-minus.unsee::after{transform:rotate(-45deg);}
   .chip-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
   .chip-reorder{display:flex;gap:4px;}
   .chipMoveBtn{width:28px;height:26px;border-radius:7px;border:1px solid var(--border);
@@ -761,7 +790,11 @@
   /* 로그인 창의 자동 로그인과 설정의 통계 동의 토글 */
   .modal .stats-row{margin-bottom:2px;}
   .modal .stats-doc{margin-bottom:10px;}
-  .modal .stats-doc summary{color:var(--text-dim);font-size:12.5px;}
+  .modal .stats-doc[hidden]{display:none;}
+  .modal .stats-more{display:flex;align-items:center;gap:8px;min-width:0;min-height:32px;padding:0;border:0;background:none;
+    color:var(--text);font:inherit;font-weight:700;text-align:left;word-break:keep-all;cursor:pointer;}
+  .modal .stats-more i{width:7px;height:7px;flex-shrink:0;margin-top:-4px;border:solid var(--text-dim);border-width:0 2px 2px 0;transform:rotate(45deg);}
+  .modal .stats-more[aria-expanded="true"] i{margin-top:4px;transform:rotate(-135deg);}
   .modal .switch-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px;font-size:13.5px;text-align:left;}
   .modal .switch-row small{display:block;margin-top:2px;font-size:11.5px;color:var(--text-dim);}
   .modal .switch-row input{-webkit-appearance:none;appearance:none;flex-shrink:0;margin:0;padding:0;border:0;
@@ -779,7 +812,7 @@
     line-height:1.5;white-space:pre-line;word-break:keep-all;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3);
     opacity:0;transition:opacity .2s;pointer-events:none;}
   .toast.show{opacity:1;}
-  [data-theme="dark"] .toast{background:#efece3;color:#1b1a17;}
+  [data-theme="dark"] .toast{background:#ececee;color:#18181a;}
   .modal{overscroll-behavior:contain;}
   .modal.has-x h3{position:sticky;top:-16px;z-index:1;background:var(--modal-bg);margin:-16px 0 4px;
     padding:16px 40px 8px 0;}
@@ -877,7 +910,7 @@
   #decoBar button:disabled{opacity:.45;}
   .deco-changes{max-height:45vh;overflow-y:auto;margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;}
 </style>
-<script id="theme-boot">try{var m=localStorage.getItem('pikminDecoTheme_v1_deco');if(m==='dark'||(m==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script id="theme-boot">if(window.top!==window.self)document.documentElement.style.display='none';try{var m=localStorage.getItem('pikminDecoTheme_v1_deco');if(m==='dark'||(m==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
 
@@ -966,6 +999,7 @@
   <p>Pikmin 관련 명칭과 캐릭터 © Nintendo / Scopely.</p>
   <p>카테고리 아이콘 일부: <a href="https://github.com/google/material-design-icons" target="_blank" rel="noopener noreferrer">Google Material Symbols</a> (<a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>)</p>
   <p>데코 도감은 비공식 팬 도구이며, Nintendo 및 Scopely와 관련이 없습니다.</p>
+  <p class="credit-ver" id="creditVersion"></p>
 </div>
 
 <button type="button" id="undoFab" class="fab-undo" aria-label="되돌리기" title="되돌리기" disabled>↩&#xFE0E;</button>
@@ -1010,6 +1044,7 @@
 <script id="icon-data" type="application/json">{"Airport":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNDgwLTExNyAzNzYtODdxLTEwIDMtMTgtMy41dC04LTE2LjVxMC05IDItMTMuNXQ2LTcuNWw3Mi01NHYtMjUxbC0zMTQgOTNxLTE0IDQtMjUtNC41VDgwLTM2N3EwLTExIDQtMTh0MTAtMTFsMzM2LTE5OHYtMjM2cTAtMjEgMTQuNS0zNS41VDQ4MC04ODBxMjEgMCAzNS41IDE0LjVUNTMwLTgzMHYyMzZsMzM2IDE5OHE2IDQgMTAgMTF0NCAxOHEwIDE0LTExIDIyLjV0LTI1IDQuNWwtMzE0LTkzdjI1MWw3MiA1NHE0IDMgNiA3LjV0MiAxMy41cTAgMTAtOCAxNi41VDU4NC04N2wtMTA0LTMwWiIvPjwvc3ZnPgo=","Appliances_Store":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNjYwLTIwMGgtNTNxLTkuMzkgMC0xMy43LTcuNS00LjMtNy41LjctMTUuNWw5Mi0xNDdxMy01IDguNS0zLjV0NS41IDcuNXY4Nmg1M3E5LjM5IDAgMTMuNyA3LjUgNC4zIDcuNS0uNyAxNS41bC05MiAxNDhxLTMgNS04LjUgMy41VDY2MC0xMTN2LTg3Wk0zMTAtODBxLTEyLjc1IDAtMjEuMzctOC42M1EyODAtOTcuMjUgMjgwLTExMHYtNjc2cTAtMTIuNzUgOC42My0yMS4zOFEyOTcuMjUtODE2IDMxMC04MTZoOTB2LTM0cTAtMTIuNzUgOC42My0yMS4zOFE0MTcuMjUtODgwIDQzMC04ODBoMTAwcTEyLjc1IDAgMjEuMzggOC42MlE1NjAtODYyLjc1IDU2MC04NTB2MzRoOTBxMTIuNzUgMCAyMS4zOCA4LjYyUTY4MC03OTguNzUgNjgwLTc4NnYzMTNxMCA3Ljk3LTUuOTMgMTMuNzYtNS45MiA1Ljc5LTE0LjA3IDcuMjQtMzggNC03MSAyMC4wMy0zMyAxNi4wMi01OC42NyA0MS42NlE1MDEtMzYxIDQ4NC0zMjIuNTRxLTE3IDM4LjQ1LTE3IDgzLjU0IDAgMzUgMTEgNjYuNXQzMCA1Ny41cTggMTEgMi41IDIzVDQ5Mi04MEgzMTBaIi8+PC9zdmc+Cg==","Art_Gallery":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjEyLTI3MXYtMjc5cTAtMTIuNzUgOC42OC0yMS4zOCA4LjY3LTguNjIgMjEuNS04LjYyIDEyLjgyIDAgMjEuMzIgOC42MiA4LjUgOC42MyA4LjUgMjEuMzh2Mjc5cTAgMTIuNzUtOC42OCAyMS4zNy04LjY3IDguNjMtMjEuNSA4LjYzLTEyLjgyIDAtMjEuMzItOC42My04LjUtOC42Mi04LjUtMjEuMzdabTI0MiAwdi0yNzlxMC0xMi43NSA4LjY4LTIxLjM4IDguNjctOC42MiAyMS41LTguNjIgMTIuODIgMCAyMS4zMiA4LjYyIDguNSA4LjYzIDguNSAyMS4zOHYyNzlxMCAxMi43NS04LjY4IDIxLjM3LTguNjcgOC42My0yMS41IDguNjMtMTIuODIgMC0yMS4zMi04LjYzLTguNS04LjYyLTguNS0yMS4zN1pNMTEwLTEyMXEtMTIuNzUgMC0yMS4zNy04LjY4LTguNjMtOC42Ny04LjYzLTIxLjUgMC0xMi44MiA4LjYzLTIxLjMyUTk3LjI1LTE4MSAxMTAtMTgxaDc0MHExMi43NSAwIDIxLjM4IDguNjggOC42MiA4LjY3IDguNjIgMjEuNSAwIDEyLjgyLTguNjIgMjEuMzItOC42MyA4LjUtMjEuMzggOC41SDExMFptNTc4LTE1MHYtMjc5cTAtMTIuNzUgOC42OC0yMS4zOCA4LjY3LTguNjIgMjEuNS04LjYyIDEyLjgyIDAgMjEuMzIgOC42MiA4LjUgOC42MyA4LjUgMjEuMzh2Mjc5cTAgMTIuNzUtOC42OCAyMS4zNy04LjY3IDguNjMtMjEuNSA4LjYzLTEyLjgyIDAtMjEuMzItOC42My04LjUtOC42Mi04LjUtMjEuMzdabTE2Ni0zNjlIMTAzcS05LjU4IDAtMTYuMjktNi43MVE4MC02NTMuNDIgODAtNjYzdi0xN3EwLTYgMy41LTExLjVUOTItNzAwbDM1OC0yMDRxMTQuMTctOCAzMC04dDMwIDhsMzU3IDIwM3E2IDQgOS41IDEwdDMuNSAxMy41djEwLjIzcTAgMTEuNTktNy40NyAxOS40M1E4NjUuMDUtNjQwIDg1NC02NDBaIi8+PC9zdmc+Cg==","Bakery":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtNDUgMjQgMjQpIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMCAxNkgzOEM0MyAxNiA0NiAxOS41MDAgNDYgMjRTNDMgMzIgMzggMzJIMTBDNSAzMiAyIDI4LjUwMCAyIDI0UzUgMTYgMTAgMTZaTTExLjUgMTguNTAwQzEyLjggMTcuMzAwIDE0LjIgMTcuNTAwIDE1IDE5TDE4LjUgMjcuNTAwQzE5IDI5LjUwMCAxNi41IDMwLjMwMCAxNS43IDI4LjgwMEwxMS43IDIwLjUwMEMxMSAxOS43MDAgMTEgMTkgMTEuNSAxOC41MDBaTTIxLjUgMTguNTAwQzIyLjggMTcuMzAwIDI0LjIgMTcuNTAwIDI1IDE5TDI4LjUgMjcuNTAwQzI5IDI5LjUwMCAyNi41IDMwLjMwMCAyNS43IDI4LjgwMEwyMS43IDIwLjUwMEMyMSAxOS43MDAgMjEgMTkgMjEuNSAxOC41MDBaTTMxLjUgMTguNTAwQzMyLjggMTcuMzAwIDM0LjIgMTcuNTAwIDM1IDE5TDM4LjUgMjcuNTAwQzM5IDI5LjUwMCAzNi41IDMwLjMwMCAzNS43IDI4LjgwMEwzMS43IDIwLjUwMEMzMSAxOS43MDAgMzEgMTkgMzEuNSAxOC41MDBaIi8+PC9nPjwvc3ZnPgo=","Beach":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNzcyLTE1MSA1NTUtMzY4cS0xMC0xMC0xMC0yM3QxMC0yM3ExMC0xMCAyMy0xMHQyMyAxMGwyMTcgMjE3cTEwIDEwIDEwIDIzdC0xMCAyM3EtMTAgMTAtMjMgMTB0LTIzLTEwWm0tNTE5LTUxcS0xMiAxMi0yNy41IDExVDIwMC0yMDVxLTcwLTk1LTc4LjUtMjEwLjVUMTY2LTYzM3EyIDMzIDE0LjUgNzMuNVQyMTYtNDc1cTIzIDQ0IDU1IDkxdDcyIDkybC05MCA5MFptMTMxLTEzMXEtNDktNTAtODUtMTA2LjV0LTU0LjUtMTA5UTIyNi02MDEgMjI2LTY0NXQyMi02OHEyNC0yNiA2OS41LTI3VDQxOC03MjNxNTUgMTggMTEzIDUzLjVUNjM2LTU4NUwzODQtMzMzWm0zODAtNDM2cTEzIDEwIDE0IDI1LjVUNzY3LTcxNmwtOTAgOTBxLTQ0LTQwLTkwLjUtNzJ0LTkyLTU0LjVRNDQ5LTc3NSA0MDctNzg3dC03Ni0xM3ExMDMtNTUgMjIwLTQ3LjVUNzY0LTc2OVoiLz48L3N2Zz4K","Bridge":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48cmVjdCB4PSIxMSIgeT0iOCIgd2lkdGg9IjUiIGhlaWdodD0iMzUiIHJ4PSIyLjUiLz48cmVjdCB4PSIzMiIgeT0iOCIgd2lkdGg9IjUiIGhlaWdodD0iMzUiIHJ4PSIyLjUiLz48cmVjdCB4PSI0IiB5PSIyOSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjYiIHJ4PSIzIi8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNNSAyMUM5IDIwIDEyLjUwMCAxNiAxMy41MDAgMTBNMTMuNTAwIDEwQzE1LjUwMCAyNyAzMi41MDAgMjcgMzQuNTAwIDEwTTM0LjUwMCAxMEMzNS41MDAgMTYgMzkgMjAgNDMgMjEiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik03IDIyVjMwTTIxIDIzVjMwTTI3IDIzVjMwTTQxIDIyVjMwIi8+PC9zdmc+Cg==","Burger_Place":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTQwLTEyMHEtMjUgMC00Mi41LTE3LjVUODAtMTgwdi05OHEwLTEzIDguNS0yMS41VDExMC0zMDhoNzQwcTEzIDAgMjEuNSA4LjVUODgwLTI3OHY5OHEwIDI1LTE3LjUgNDIuNVQ4MjAtMTIwSDE0MFptMzQwLTMwNnEtNDEgMC02MC41IDIyVDM0Ni0zODJxLTU0IDAtNzEuNS0yMlQyMTYtNDI2cS0zNCAwLTUyLjUgMTYuNVQxMTAtMzg1cS0xMiAyLTIxLTZ0LTktMjFxMC0xMyA5LTIyLjV0MjEtMTQuNXEyMS05IDQzLTIzdDYzLTE0cTU0IDAgNzEuNSAyMnQ1OC41IDIycTQxIDAgNjAuNS0yMnQ3My41LTIycTU0IDAgNzMuNSAyMnQ2MC41IDIycTQxIDAgNTguNS0yMnQ3MS41LTIycTQxIDAgNjMgMTR0NDMgMjNxMTIgNSAyMSAxNC41dDkgMjIuNXEwIDEzLTkgMjF0LTIxIDZxLTM1LTgtNTMuNS0yNC41VDc0NC00MjZxLTQxIDAtNTguNSAyMlQ2MTQtMzgycS01NCAwLTczLjUtMjJUNDgwLTQyNlptMC00MTRxNzQgMCAxNDYgMTV0MTI4LjUgNDZxNTYuNSAzMSA5MSA3OC41VDg4MC01ODhxMCAxMy04LjUgMjEuNVQ4NTAtNTU4SDExMHEtMTMgMC0yMS41LTguNVQ4MC01ODhxMC02NSAzNC41LTExMi41dDkxLTc4LjVRMjYyLTgxMCAzMzQtODI1dDE0Ni0xNVoiLz48L3N2Zz4K","Bus_Stop":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMzAyLTIwMnYzOXEwIDE3LjkyLTEyLjU2IDMwLjQ2VDI1OC45NC0xMjBxLTE3Ljk0IDAtMzAuNDQtMTIuNTRUMjE2LTE2M3YtNjhxLTI5LTE2LTQyLjUtNDZUMTYwLTM0MXYtMzk3cTAtNzMuNjYgNzYuNS0xMDcuODNUNDgxLTg4MHExNjYgMCAyNDIuNSAzNFQ4MDAtNzM4djM5N3EwIDM0LTEzLjUgNjRUNzQ0LTIzMXY2OHEwIDE3LjkyLTEyLjU2IDMwLjQ2VDcwMC45NC0xMjBxLTE3Ljk0IDAtMzAuNDQtMTIuNTRUNjU4LTE2M3YtMzlIMzAyWm0tODItMzI5aDUyMHYtMTczSDIyMHYxNzNabTEwNi4wNiAyMTlRMzQ5LTMxMiAzNjUtMzI4LjA2cTE2LTE2LjA2IDE2LTM5VDM2NC45NC00MDZxLTE2LjA2LTE2LTM5LTE2VDI4Ny00MDUuOTRxLTE2IDE2LjA2LTE2IDM5VDI4Ny4wNi0zMjhxMTYuMDYgMTYgMzkgMTZabTMwOCAwUTY1Ny0zMTIgNjczLTMyOC4wNnExNi0xNi4wNiAxNi0zOVQ2NzIuOTQtNDA2cS0xNi4wNi0xNi0zOS0xNlQ1OTUtNDA1Ljk0cS0xNiAxNi4wNi0xNiAzOVQ1OTUuMDYtMzI4cTE2LjA2IDE2IDM5IDE2WiIvPjwvc3ZnPgo=","Cafe":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTkwLTEyMHEtMTIuNzUgMC0yMS4zNy04LjY4LTguNjMtOC42Ny04LjYzLTIxLjUgMC0xMi44MiA4LjYzLTIxLjMyIDguNjItOC41IDIxLjM3LTguNWg1ODBxMTIuNzUgMCAyMS4zOCA4LjY4IDguNjIgOC42NyA4LjYyIDIxLjUgMCAxMi44Mi04LjYyIDIxLjMyLTguNjMgOC41LTIxLjM4IDguNUgxOTBabTEyMS0xNDBxLTYzIDAtMTA3LTQzLjVUMTYwLTQxMHYtMzcwcTAtMjQuNzUgMTcuNjMtNDIuMzhRMTk1LjI1LTg0MCAyMjAtODQwaDYwMHEyNC43NSAwIDQyLjM4IDE3LjYyUTg4MC04MDQuNzUgODgwLTc4MHYxNjBxMCAyNC43NS0xNy42MiA0Mi4zN1E4NDQuNzUtNTYwIDgyMC01NjBoLTk2djE1MHEwIDYzLTQ0IDEwNi41VDU3My0yNjBIMzExWm00MTMtMzYwaDk2di0xNjBoLTk2djE2MFoiLz48L3N2Zz4K","Clothes_Store":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjAwLTIyMGg1NjBMNDgwLTQ0MyAyMDAtMjIwWm0yMDYtNDcycS0zIDgtMTAgMTMuNXQtMTcgNS41cS0xMyAwLTIxLjUtOC41VDM0OS03MDN2LTZxMC0zIDItNiAxNy0zOCA1Mi02MS41dDc3LTIzLjVxNTggMCA5OSA0MC41dDQxIDk4LjVxMCA0OS0zMSA4Ni41VDUxMC01MjN2MjhsMzU4IDI4MXE2IDUgOSAxMXQzIDEzcTAgMTMtOC41IDIxLjVUODUwLTE2MEgxMTBxLTEzIDAtMjEuNS04LjVUODAtMTkwcTAtNyAzLTEzdDktMTFsMzU4LTI4MXYtNTVxMC0xMiA4LjUtMjF0MjAuNS05cTM0IDAgNTcuNS0yMy41VDU2MC02NjFxMC0zMy0yMy41LTU2VDQ4MC03NDBxLTI0IDAtNDQgMTN0LTMwIDM1WiIvPjwvc3ZnPgo=","Curry_Restaurant":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00IDI4SDQ0QzQyIDM2IDM1IDQxIDI0IDQxUzYgMzYgNCAyOFoiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik04IDI1QzggMTcgMTMgMTMgMTkgMTNTMjkgMTggMjkgMjVaTTEzLjUgMjBhMS41IDEuNSAwIDEgMCAzLjAgMGExLjUgMS41IDAgMSAwIC0zLjAgMFpNMjAuMCAxOC41YTEuNSAxLjUgMCAxIDAgMy4wIDBhMS41IDEuNSAwIDEgMCAtMy4wIDBaIi8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzEuNTAwIDI1QzMxLjUwMCAyMS41MDAgMzMuNTAwIDE5LjUwMCAzNi41MDAgMjBTNDEgMjIuNTAwIDQwIDI1WiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTMzIDdDMzAuNTAwIDEwIDM1LjUwMCAxMSAzMyAxNU00MCA5QzM3LjUwMCAxMiA0Mi41MDAgMTMgNDAgMTYiLz48L3N2Zz4K","DIY_Store":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMzU0LTM3MHEtOTcgMC0xNjUtNjcuNVQxMjEtNjAycTAtMjAgMy0zNy41dDExLTM2LjVxMy04IDktMTJ0MTMtNnE3LTIgMTQgMHQxMyA4bDExMyAxMTMgOTItODYtMTE4LTExOHEtNi02LTgtMTN0MC0xNHEyLTcgNi0xMi41dDEyLTguNXExOS04IDM2LTExLjV0MzctMy41cTk5IDAgMTY4LjUgNjkuNVQ1OTItNjAycTAgMjQtNSA0N3QtMTMgNDZsMjIxIDIyMXEyNyAyNiAyNi41IDYzLjVUNzkzLTE2MXEtMjYgMjQtNjEuNSAyMy41VDY3MC0xNjRMNDQ3LTM4OHEtMjMgOC00NiAxM3QtNDcgNVoiLz48L3N2Zz4K","Forest":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNTQzLTExMHYtODloMTE1djg5cTAgMTMtOC41IDIxLjVUNjI4LTgwaC01NXEtMTMgMC0yMS41LTguNVQ1NDMtMTEwWm0tMjQwIDB2LTExOUg1N3EtMTggMC0yNy0xNnQyLTMxbDE1Ny0yMjdoLTM3cS0xOCAwLTI3LTE2dDItMzFsMjA4LTI5NXE1LTYgMTEuNS05LjVUMzYwLTg1OHE3IDAgMTMuNSAzLjVUMzg1LTg0NWwyMDggMjk1cTExIDE1IDIgMzF0LTI3IDE2aC0zNmwxNTcgMjI3cTExIDE1IDIgMzF0LTI3IDE2SDQxOHYxMTlxMCAxMy04LjUgMjEuNVQzODgtODBoLTU1cS0xMyAwLTIxLjUtOC41VDMwMy0xMTBabTQ1NS0xMTlMNTkwLTQ3M2gzNnExOCAwIDI2LjUtMTZ0LTIuNS0zMUw0OTktNzM3bDc2LTEwOHE1LTYgMTEuNS05LjVUNjAwLTg1OHE3IDAgMTMuNSAzLjVUNjI1LTg0NWwyMDggMjk1cTExIDE1IDIgMzF0LTI3IDE2aC0zNmwxNTYgMjI3cTExIDE1IDIgMzF0LTI3IDE2SDc1OFoiLz48L3N2Zz4K","Hair_Salon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNDgxLTQxNSAzNjQtMjk4cTExIDE3IDEzLjUgMzN0Mi41IDM1cTAgNjQtNDMgMTA3VDIzMC04MHEtNjQgMC0xMDctNDNUODAtMjMwcTAtNjQgNDMtMTA3dDEwNy00M3ExOCAwIDM1LjUgNXQzNi41IDE1bDExNi0xMTYtMTE4LTExOHEtMTcgOC0zNC41IDExdC0zNS41IDNxLTY0IDAtMTA3LTQzVDgwLTczMHEwLTY0IDQzLTEwN3QxMDctNDNxNjQgMCAxMDcgNDN0NDMgMTA3cTAgMTktMi41IDM2VDM2Ny02NjJsNDY4IDQ2OHEyMyAyMyAxMC41IDUxLjVUODAxLTExNHEtOSAwLTE3LjUtMy41VDc2OC0xMjhMNDgxLTQxNVptMTE4LTExMi02Ni02NiAyMzUtMjM1cTctNyAxNS41LTEwLjVUODAxLTg0MnEzMiAwIDQzLjUgMjlUODM0LTc2Mkw1OTktNTI3Wk0yMzAtNjQwcTM4IDAgNjQtMjZ0MjYtNjRxMC0zOC0yNi02NHQtNjQtMjZxLTM4IDAtNjQgMjZ0LTI2IDY0cTAgMzggMjYgNjR0NjQgMjZabTI1MyAxODNxOCAwIDEzLjUtNS41VDUwMi00NzZxMC04LTUuNS0xMy41VDQ4My00OTVxLTggMC0xMy41IDUuNVQ0NjQtNDc2cTAgOCA1LjUgMTMuNVQ0ODMtNDU3Wk0yMzAtMTQwcTM4IDAgNjQtMjZ0MjYtNjRxMC0zOC0yNi02NHQtNjQtMjZxLTM4IDAtNjQgMjZ0LTI2IDY0cTAgMzggMjYgNjR0NjQgMjZaIi8+PC9zdmc+Cg==","Hotel":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNjkuODItMjAwUTU3LTIwMCA0OC41LTIwOC42MyA0MC0yMTcuMjUgNDAtMjMwdi01MjVxMC0xMi43NSA4LjY4LTIxLjM4IDguNjctOC42MiAyMS41LTguNjIgMTIuODIgMCAyMS4zMiA4LjYyIDguNSA4LjYzIDguNSAyMS4zOHYzNjRoMzUzdi0yNDlxMC0yNC43NSAxNy42My00Mi4zOFE0ODguMjUtNzAwIDUxMy03MDBoMjYycTU5LjgxIDAgMTAyLjQxIDQyLjU5UTkyMC02MTQuODEgOTIwLTU1NXYzMjVxMCAxMi43NS04LjY4IDIxLjM3LTguNjcgOC42My0yMS41IDguNjMtMTIuODIgMC0yMS4zMi04LjYzLTguNS04LjYyLTguNS0yMS4zN3YtMTAxSDEwMHYxMDFxMCAxMi43NS04LjY4IDIxLjM3LTguNjcgOC42My0yMS41IDguNjNaTTI3MC00NDlxLTQ1IDAtNzUuNS0zMC41VDE2NC01NTVxMC00NSAzMC41LTc1LjVUMjcwLTY2MXE0NSAwIDc1LjUgMzAuNVQzNzYtNTU1cTAgNDUtMzAuNSA3NS41VDI3MC00NDlaIi8+PC9zdmc+Cg==","Italian_Restaurant":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTU5LTEyMHEtOC45NiAwLTE3LjU0LTMuNy04LjU5LTMuNjktMTQuNTYtOS42TDEwNi0xNTRxLTctNy0zLjQ2LTE2LjVUMTE2LTE4MGg3MjhxOS45MiAwIDEzLjQ2IDkuNVE4NjEtMTYxIDg1NC0xNTRsLTIwLjkgMjAuN3EtNS45NyA1LjkxLTE0LjU2IDkuNi04LjU4IDMuNy0xNy41NCAzLjdIMTU5Wm0tMzktMTIxcTUtMTcgMTYtMzAuNXQyNC0yNS41di0zMjVoLTE1cS0xMC44MyAwLTE3LjkyLTcuMTItNy4wOC03LjExLTcuMDgtMTggMC0xMC44OCA3LjA4LTE3Ljg4IDcuMDktNyAxNy45Mi03aDE1di0zNGgtMTVxLTEwLjgzIDAtMTcuOTItNy4xMi03LjA4LTcuMTEtNy4wOC0xOCAwLTEwLjg4IDcuMDgtMTcuODggNy4wOS03IDE3LjkyLTdoMTV2LTM0aC0xNXEtMTAuODMgMC0xNy45Mi03LjEyLTcuMDgtNy4xMS03LjA4LTE4IDAtMTAuODggNy4wOC0xNy44OCA3LjA5LTcgMTcuOTItN2gyNjVxMjQuNzUgMCA0Mi4zOCAxNy42MlE0NzAtODA0Ljc1IDQ3MC03ODB2MjRoMzQ1cTEwLjgzIDAgMTcuOTIgNy4xMiA3LjA4IDcuMTEgNy4wOCAxOCAwIDEwLjg4LTcuMDggMTcuODgtNy4wOSA3LTE3LjkyIDdINDcwdjI0cTAgMjQuNzUtMTcuNjIgNDIuMzdRNDM0Ljc1LTYyMiA0MTAtNjIyaC05NXYyNzFxMjEgMiAzOS41IDEwdDM1LjUgMjJxMTctNjkgNzQtMTA5LjVUNTkzLTQ2OXE4OCAwIDE0Ny41IDYzLjVUODAwLTI1NHYxM0gxMjBabTE5NS01MTVoMTA1di0zNEgzMTV2MzRabTAgODRoMTA1di0zNEgzMTV2MzRabS0xMDUtODRoNTV2LTM0aC01NXYzNFptMCA4NGg1NXYtMzRoLTU1djM0Wm0wIDM0MHExMi05IDI2LTE0dDI5LTZ2LTI3MGgtNTV2MjkwWiIvPjwvc3ZnPgo=","Korean_Restaurant":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00IDE1QzQgOC41MDAgMTMgMyAyNCAzUzQ0IDguNTAwIDQ0IDE1QzQ0IDI2LjUwMCAzNiAzNSAyNCAzNVM0IDI2LjUwMCA0IDE1Wk04IDE0YTE2IDggMCAxIDAgMzIgMGExNiA4IDAgMSAwIC0zMiAwWk0xOCAxMi41YTYgNCAwIDEgMCAxMiAwYTYgNCAwIDEgMCAtMTIgMFoiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00IDQyYTYgMy44IDAgMSAwIDEyIDBhNiAzLjggMCAxIDAgLTEyIDBaIi8+PHJlY3QgeD0iMTQiIHk9IjQwLjUiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzIiByeD0iMS41Ii8+PC9zdmc+Cg==","Laundry":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjIwLTgwcS0yNC43NSAwLTQyLjM3LTE3LjYzUTE2MC0xMTUuMjUgMTYwLTE0MHYtNjgwcTAtMjQuNzUgMTcuNjMtNDIuMzhRMTk1LjI1LTg4MCAyMjAtODgwaDUyMHEyNC43NSAwIDQyLjM4IDE3LjYyUTgwMC04NDQuNzUgODAwLTgyMHY2ODBxMCAyNC43NS0xNy42MiA0Mi4zN1E3NjQuNzUtODAgNzQwLTgwSDIyMFptMjYwLTExOXE4MC41MSAwIDEzNy4yNi01Ni43NFE2NzQtMzEyLjQ5IDY3NC0zOTNxMC04MC41MS01Ni43NC0xMzcuMjZRNTYwLjUxLTU4NyA0ODAtNTg3cS04MC41MSAwLTEzNy4yNiA1Ni43NFEyODYtNDczLjUxIDI4Ni0zOTNxMCA4MC41MSA1Ni43NCAxMzcuMjZRMzk5LjQ5LTE5OSA0ODAtMTk5Wm0wLTg0cS0yMi42OCAwLTQ0LjA1LTgtMjEuMzgtOC0zNy45NS0yNGwxNTktMTU5cTE3IDE1IDI1IDM2LjU2IDggMjEuNTYgOCA0NC40NCAwIDQ1LjgzLTMyLjA4IDc3LjkyUTUyNS44My0yODMgNDgwLTI4M1pNMzA0LjE4LTcwOHExMi44MiAwIDIxLjMyLTguNjggOC41LTguNjcgOC41LTIxLjUgMC0xMi44Mi04LjY4LTIxLjMyLTguNjctOC41LTIxLjUtOC41LTEyLjgyIDAtMjEuMzIgOC42OC04LjUgOC42Ny04LjUgMjEuNSAwIDEyLjgyIDguNjggMjEuMzIgOC42NyA4LjUgMjEuNSA4LjVabTEzNCAwcTEyLjgyIDAgMjEuMzItOC42OCA4LjUtOC42NyA4LjUtMjEuNSAwLTEyLjgyLTguNjgtMjEuMzItOC42Ny04LjUtMjEuNS04LjUtMTIuODIgMC0yMS4zMiA4LjY4LTguNSA4LjY3LTguNSAyMS41IDAgMTIuODIgOC42OCAyMS4zMiA4LjY3IDguNSAyMS41IDguNVoiLz48L3N2Zz4K","Library":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNTEyLTI1MHE1MC0yNSA5OC0zNy41VDcxMi0zMDBxMzggMCA3OC41IDZ0NjkuNSAxNnYtNDI5cS0zNC0xNy03Mi0yNXQtNzYtOHEtNTQgMC0xMDQuNSAxNi41VDUxMi02Nzd2NDI3Wm0tMzAgNzlxLTggMC0xNC41LTEuNVQ0NTYtMTc4cS00Ny0yOS0xMDAtNDV0LTEwOC0xNnEtMzcgMC03MiA5dC03MCAyMnEtMjMgMTEtNDQuNS0zVDQwLTI1MXYtNDYzcTAtMTUgNy0yNy41VDY4LTc2MXE0Mi0yMCA4Ny41LTI5LjVUMjQ4LTgwMHE2MyAwIDEyMi41IDE3VDQ4Mi03MzFxNTEtMzUgMTA5LjUtNTJUNzEyLTgwMHE0NyAwIDkyIDkuNXQ4NyAyOS41cTE0IDcgMjEuNSAxOS41VDkyMC03MTR2NDYzcTAgMjgtMjIuNSA0Mi41dC00NC41LjVxLTM0LTE0LTY5LTIyLjV0LTcyLTguNXEtNTQgMC0xMDYgMTZ0LTk4IDQ1cS01IDQtMTEuNSA1LjVUNDgyLTE3MVptNzgtNDM3cTAtNiA0LTExLjV0OS03LjVxMzAtMTEgNjEuNS0xN3Q2NS41LTZxMjIgMCA0MyAyLjV0NDEgNy41cTYgMiAxMSA3LjV0NSAxMi41cTAgMTEtNy41IDE3dC0xOC41IDNxLTE3LTUtMzUuNS03LjVUNzAwLTYxMHEtMjkgMC01NiA1LjVUNTkxLTU4OHEtMTQgNS0yMi41LS41VDU2MC02MDhabTAgMjIwcTAtNiA0LTEydDktOHEzMC0xMSA2MS41LTE2LjVUNzAwLTQzMHEyMiAwIDQzIDIuNXQ0MSA3LjVxNiAyIDExIDcuNXQ1IDEyLjVxMCAxMS03LjUgMTd0LTE4LjUgM3EtMTctNS0zNS41LTcuNVQ3MDAtMzkwcS0yOSAwLTU2IDV0LTUzIDE2cS0xNCA1LTIyLjUgMHQtOC41LTE5Wm0wLTExMHEwLTYgNC0xMS41dDktNy41cTMwLTExIDYxLjUtMTd0NjUuNS02cTIyIDAgNDMgMi41dDQxIDcuNXE2IDIgMTEgNy41dDUgMTIuNXEwIDExLTcuNSAxN3QtMTguNSAzcS0xNy01LTM1LjUtNy41VDcwMC01MDBxLTI5IDAtNTYgNS41VDU5MS00NzhxLTE0IDUtMjIuNS0uNVQ1NjAtNDk4WiIvPjwvc3ZnPgo=","Makeup":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48ZyB0cmFuc2Zvcm09InJvdGF0ZSg0NSAyNCAyNCkiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE5IDE2VjlDMTkgNyAyMSA1IDI5IDNWMTZaIi8+PHJlY3QgeD0iMTkuNSIgeT0iMTguNSIgd2lkdGg9IjkiIGhlaWdodD0iNiIgcng9IjEuNSIvPjxyZWN0IHg9IjE2LjUiIHk9IjI3IiB3aWR0aD0iMTUiIGhlaWdodD0iMTgiIHJ4PSIzLjUiLz48L2c+PC9zdmc+Cg==","Mexican_Restaurant":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNNyAyNmE1IDUgMCAwIDEgNS41MDAtOGE2LjUwMCA2LjUwMCAwIDAgMSAxMS41MDAtNS41MDBhNi41MDAgNi41MDAgMCAwIDEgMTEuNTAwIDUuNTAwYTUgNSAwIDAgMSA1LjUwMCA4Ii8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNCAzOEM0IDI3IDEzIDIxIDI0IDIxUzQ0IDI3IDQ0IDM4QzQ0IDM5LjUwMCA0MyA0MC41MDAgNDEuNTAwIDQwLjUwMEg2LjUwMEM1IDQwLjUwMCA0IDM5LjUwMCA0IDM4Wk0xMi43IDMzYTIuMyAyLjMgMCAxIDAgNC42IDBhMi4zIDIuMyAwIDEgMCAtNC42IDBaTTIxLjcgMjguNWEyLjMgMi4zIDAgMSAwIDQuNiAwYTIuMyAyLjMgMCAxIDAgLTQuNiAwWk0zMC43IDMzYTIuMyAyLjMgMCAxIDAgNC42IDBhMi4zIDIuMyAwIDEgMCAtNC42IDBaIi8+PC9zdmc+Cg==","Mini-mart":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTc5LTEyMHEtMjQgMC00Mi0xOHQtMTgtNDJ2LTMzOXEtMjgtMjQtMzctNTl0Mi03MGw0My0xMzVxOC0yNyAyOC00MnQ0Ni0xNWg1NTNxMjggMCA0OSAxNS41dDI5IDQxLjVsNDQgMTM1cTExIDM1IDEuNSA3MFQ4NDAtNTE5djMzOXEwIDI0LTE4IDQydC00MiAxOEgxNzlabTM5MS00MzBxMjkgMCA0OS0xOXQxNi00NmwtMjUtMTY1SDUxMHYxNjVxMCAyNiAxNyA0NS41dDQzIDE5LjVabS0xODcgMHEyOCAwIDQ3LjUtMTl0MTkuNS00NnYtMTY1SDM1MGwtMjUgMTY1cS00IDI2IDE0IDQ1LjV0NDQgMTkuNVptLTE4MiAwcTI0IDAgNDEuNS0xNi41VDI2My02MDdsMjYtMTczSDE4OWwtNDYgMTQ2cS0xMCAzMSA4IDU3LjV0NTAgMjYuNVptNTU3IDBxMzIgMCA1MC41LTI2dDguNS01OGwtNDYtMTQ2SDY3MWwyNiAxNzNxMyAyNCAyMC41IDQwLjVUNzU4LTU1MFoiLz48L3N2Zz4K","Mountain":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJtNzYtMjg4IDE4MC0yNDBxNC41LTYgMTAuODgtOSA2LjM3LTMgMTMuMTItMyA2Ljc1IDAgMTMuMTMgMyA2LjM3IDMgMTAuODcgOWwxNjIgMjE2cTQuNTMgNiAxMC41NiA5IDYuMDQgMyAxMy41OCAzUTUwOS0zMDAgNTE3LTMxNi41dC0zLTMxLjVMNDExLTQ4NXEtNi04LjMyLTYtMTguMTZ0Ni0xNy44NGwxMjUtMTY3cTQuNS02IDEwLjg4LTkgNi4zNy0zIDEzLjEyLTMgNi43NSAwIDEzLjEzIDMgNi4zNyAzIDEwLjg3IDlsMzAwIDQwMHExMSAxNSAyLjgxIDMxLjVUODYwLTI0MEgxMDBxLTE4LjYyIDAtMjYuODEtMTYuNVE2NS0yNzMgNzYtMjg4WiIvPjwvc3ZnPgo=","Movie_Theater":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjIwLTE4MHYzMC4xOHEwIDEyLjgyLTguNjggMjEuMzItOC42NyA4LjUtMjEuNSA4LjUtMTIuODIgMC0yMS4zMi04LjYzLTguNS04LjYyLTguNS0yMS4zN3YtNjYwcTAtMTIuNzUgOC42OC0yMS4zOCA4LjY3LTguNjIgMjEuNS04LjYyIDEyLjgyIDAgMjEuMzIgOC42MiA4LjUgOC42MyA4LjUgMjEuMzh2MzBoMTIwdi0zMC4xOHEwLTEyLjgyIDguNjMtMjEuMzIgOC42Mi04LjUgMjEuMzctOC41aDIyMHExMi43NSAwIDIxLjM4IDguNjJRNjIwLTgyMi43NSA2MjAtODEwdjMwaDEyMHYtMzAuMThxMC0xMi44MiA4LjY4LTIxLjMyIDguNjctOC41IDIxLjUtOC41IDEyLjgyIDAgMjEuMzIgOC42MiA4LjUgOC42MyA4LjUgMjEuMzh2NjYwcTAgMTIuNzUtOC42OCAyMS4zNy04LjY3IDguNjMtMjEuNSA4LjYzLTEyLjgyIDAtMjEuMzItOC42My04LjUtOC42Mi04LjUtMjEuMzd2LTMwSDYyMHYzMC4xOHEwIDEyLjgyLTguNjIgMjEuMzItOC42MyA4LjUtMjEuMzggOC41SDM3MHEtMTIuNzUgMC0yMS4zNy04LjYzUTM0MC0xMzcuMjUgMzQwLTE1MHYtMzBIMjIwWm0wLTYwaDEyMHYtMTIwSDIyMHYxMjBabTAtMTgwaDEyMHYtMTIwSDIyMHYxMjBabTAtMTgwaDEyMHYtMTIwSDIyMHYxMjBabTQwMCAzNjBoMTIwdi0xMjBINjIwdjEyMFptMC0xODBoMTIwdi0xMjBINjIwdjEyMFptMC0xODBoMTIwdi0xMjBINjIwdjEyMFoiLz48L3N2Zz4K","Park":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48cmVjdCB4PSI3IiB5PSI5IiB3aWR0aD0iMzQiIGhlaWdodD0iNiIgcng9IjMiLz48cmVjdCB4PSI3IiB5PSIxOCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjYiIHJ4PSIzIi8+PHJlY3QgeD0iMTEiIHk9IjEzIiB3aWR0aD0iNCIgaGVpZ2h0PSIxNyIgcng9IjAiLz48cmVjdCB4PSIzMyIgeT0iMTMiIHdpZHRoPSI0IiBoZWlnaHQ9IjE3IiByeD0iMCIvPjxyZWN0IHg9IjQiIHk9IjI4IiB3aWR0aD0iNDAiIGhlaWdodD0iNyIgcng9IjMiLz48cmVjdCB4PSI4IiB5PSIzMyIgd2lkdGg9IjUiIGhlaWdodD0iMTAiIHJ4PSIyLjUiLz48cmVjdCB4PSIzNSIgeT0iMzMiIHdpZHRoPSI1IiBoZWlnaHQ9IjEwIiByeD0iMi41Ii8+PC9zdmc+Cg==","Pharmacy":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNDQwLTM4MHY4MHEwIDE2LjY3IDExLjc0IDI4LjMzUTQ2My40Ny0yNjAgNDgwLjI0LTI2MHExNi43NiAwIDI4LjI2LTExLjY3UTUyMC0yODMuMzMgNTIwLTMwMHYtODBoODBxMTYuNjcgMCAyOC4zMy0xMS43NFE2NDAtNDAzLjQ3IDY0MC00MjAuMjRxMC0xNi43Ni0xMS42Ny0yOC4yNlE2MTYuNjctNDYwIDYwMC00NjBoLTgwdi04MHEwLTE2LjY3LTExLjc0LTI4LjMzUTQ5Ni41My01ODAgNDc5Ljc2LTU4MHEtMTYuNzYgMC0yOC4yNiAxMS42N1E0NDAtNTU2LjY3IDQ0MC01NDB2ODBoLTgwcS0xNi42NyAwLTI4LjMzIDExLjc0UTMyMC00MzYuNTMgMzIwLTQxOS43NnEwIDE2Ljc2IDExLjY3IDI4LjI2UTM0My4zMy0zODAgMzYwLTM4MGg4MFpNMjYwLTEyMHEtMjQuNzUgMC00Mi4zNy0xNy42M1EyMDAtMTU1LjI1IDIwMC0xODB2LTQ3OXEwLTI0Ljc1IDE3LjYzLTQyLjM4UTIzNS4yNS03MTkgMjYwLTcxOWg0NDBxMjQuNzUgMCA0Mi4zOCAxNy42MlE3NjAtNjgzLjc1IDc2MC02NTl2NDc5cTAgMjQuNzUtMTcuNjIgNDIuMzdRNzI0Ljc1LTEyMCA3MDAtMTIwSDI2MFptMTAtNjYwcS0xMi43NSAwLTIxLjM3LTguNjgtOC42My04LjY3LTguNjMtMjEuNSAwLTEyLjgyIDguNjMtMjEuMzIgOC42Mi04LjUgMjEuMzctOC41aDQyMHExMi43NSAwIDIxLjM4IDguNjggOC42MiA4LjY3IDguNjIgMjEuNSAwIDEyLjgyLTguNjIgMjEuMzItOC42MyA4LjUtMjEuMzggOC41SDI3MFoiLz48L3N2Zz4K","Post_Office":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTQwLTE2MHEtMjQgMC00Mi0xOHQtMTgtNDJ2LTUyMHEwLTI0IDE4LTQydDQyLTE4aDY4MHEyNCAwIDQyIDE4dDE4IDQydjUyMHEwIDI0LTE4IDQydC00MiAxOEgxNDBabTM0MC0zMDhxNSAwIDguNS0xLjV0Ny41LTMuNWwzMTQtMjA1cTUtMyA3LjUtOHQyLjUtMTFxMC0xMy0xMS41LTIwLjV0LTIzLjUuNUw0ODAtNTIyIDE3Ni03MTdxLTEyLTgtMjQtMXQtMTIgMjBxMCA2IDMgMTEuNXQ3IDguNWwzMTQgMjA1cTQgMiA3LjUgMy41dDguNSAxLjVaIi8+PC9zdmc+Cg==","Rainy_Day":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00IDI1QzUgMTQgMTMgNyAyNCA3UzQzIDE0IDQ0IDI1QzQxIDIyIDM3IDIyIDM0IDI1QzMxIDIyIDI3IDIyIDI0IDI1QzIxIDIyIDE3IDIyIDE0IDI1QzExIDIyIDcgMjIgNCAyNVoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0yNCA1VjgiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0yNCAyNFYzOEMyNCA0NCAxNiA0NCAxNiAzOCIvPjwvc3ZnPgo=","Ramen_Restaurant":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMzE2LTE1OHEtOTQtMzctMTY1LTEwNS41VDgwLTQzMHEwLTEyLjc1IDguNjMtMjEuMzhROTcuMjUtNDYwIDExMC00NjBoNTB2LTMxM3EwLTExLjM1IDcuNS0xOS42OFExNzUtODAxIDE4Ni04MDJsNjY2LTc0cTExLTIgMTkuNSA1LjMxVDg4MC04NTJxMCAxMC02LjUgMTd0LTE2LjUgOGwtNDQ3IDQ5djg3aDQ0NXExMC44MyAwIDE3LjkyIDcuMTIgNy4wOCA3LjExIDcuMDggMTggMCAxMC44OC03LjA4IDE3Ljg4LTcuMDkgNy0xNy45MiA3SDQxMHYxODFoNDQwcTEyLjc1IDAgMjEuMzggOC42MlE4ODAtNDQyLjc1IDg4MC00MzBxMCA5OC03MS41IDE2NlQ2NDMtMTU4djQ4cTAgMTIuNzUtOC42MiAyMS4zN1E2MjUuNzUtODAgNjEzLTgwSDM0NnEtMTIuNzUgMC0yMS4zNy04LjYzUTMxNi05Ny4yNSAzMTYtMTEwdi00OFptLTYtNTMzaDUwdi04MWwtNTAgNS4zMVYtNjkxWm0tMTAwIDBoNTB2LTcwbC01MCA1djY1Wm0xMDAgMjMxaDUwdi0xODFoLTUwdjE4MVptLTEwMCAwaDUwdi0xODFoLTUwdjE4MVoiLz48L3N2Zz4K","Restaurant":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjg1LTYwMHYtMjUwcTAtMTIuNzUgOC42OC0yMS4zOCA4LjY3LTguNjIgMjEuNS04LjYyIDEyLjgyIDAgMjEuMzIgOC42MiA4LjUgOC42MyA4LjUgMjEuMzh2MjUwaDY1di0yNTBxMC0xMi43NSA4LjY4LTIxLjM4IDguNjctOC42MiAyMS41LTguNjIgMTIuODIgMCAyMS4zMiA4LjYyIDguNSA4LjYzIDguNSAyMS4zOHYyNDkuNzNxMCA1OC4yNy0zNi41IDk5Ljc3UTM5Ny00NTkgMzQ1LTQ0OHYzMzhxMCAxMi43NS04LjY4IDIxLjM3LTguNjcgOC42My0yMS41IDguNjMtMTIuODIgMC0yMS4zMi04LjYzUTI4NS05Ny4yNSAyODUtMTEwdi0zMzhxLTUyLTExLTg4LjUtNTIuNVQxNjAtNjAwLjI3Vi04NTBxMC0xMi43NSA4LjY4LTIxLjM4IDguNjctOC42MiAyMS41LTguNjIgMTIuODIgMCAyMS4zMiA4LjYyIDguNSA4LjYzIDguNSAyMS4zOHYyNTBoNjVabTQxNSAyMDBoLTg1cS0xMi43NSAwLTIxLjM3LTguNjNRNTg1LTQxNy4yNSA1ODUtNDMwdi0yNzVxMC02OSA0Mi41LTEyMnQ5OC41LTUzcTE0IDAgMjQgMTAuMTNUNzYwLTg0NnY3MzZxMCAxMi43NS04LjY4IDIxLjM3LTguNjcgOC42My0yMS41IDguNjMtMTIuODIgMC0yMS4zMi04LjYzUTcwMC05Ny4yNSA3MDAtMTEwdi0yOTBaIi8+PC9zdmc+Cg==","Roadside":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNDUwLTE0MHYtMTgwaC05MHEtODMgMC0xNDEuNS01OC41VDE2MC01MjBxMC02MCAzMy0xMTAuNXQ4OS03My41cTktNzUgNjUuNS0xMjUuNVQ0ODAtODgwcTc2IDAgMTMyLjUgNTAuNVQ2NzgtNzA0cTU2IDIzIDg5IDczLjVUODAwLTUyMHEwIDgzLTU4LjUgMTQxLjVUNjAwLTMyMGgtOTB2MTgwaDIwMHExMi43NSAwIDIxLjM4IDguNjggOC42MiA4LjY3IDguNjIgMjEuNSAwIDEyLjgyLTguNjIgMjEuMzJRNzIyLjc1LTgwIDcxMC04MEgyNjBxLTEyLjc1IDAtMjEuMzctOC42OC04LjYzLTguNjctOC42My0yMS41IDAtMTIuODIgOC42My0yMS4zMiA4LjYyLTguNSAyMS4zNy04LjVoMTkwWiIvPjwvc3ZnPgo=","Shrine":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJtMzE2LTcwMCAxMTYtMTU1cTktMTIuNSAyMS43NS0xOC43NVQ0ODAtODgwcTEzLjUgMCAyNi4yNSA2LjI1VDUyOC04NTVsMTE2IDE1NUgzMTZabS03NiAxNjB2LTc0cS01MC0xMi04My41LTQ4LjVUMTIwLTc0OXEwLTEzLjE3IDguODgtMjIuMDkgOC44Ny04LjkxIDIyLTguOTEgMTMuMTIgMCAyMS42MiA4LjkxIDguNSA4LjkyIDguNSAyMi4wOSAzIDMzIDI4LjI4IDU2IDI1LjI5IDIzIDU5LjcyIDIzaDQyMi4zOHEzMy42MiAwIDU5LjEyLTIzdDI4LjUtNTZxMC0xMy4xNyA4Ljg4LTIyLjA5IDguODctOC45MSAyMi04LjkxIDEzLjEyIDAgMjEuNjIgOC45MSA4LjUgOC45MiA4LjUgMjIuMDktMyA1MC0zNiA4Ni41VDcyMC02MTR2NzRIMjQwWm0tODAgNDAwdi0zMTRxLTUwLTEyLTgzLjUtNDguNVQ0MC01ODlxMC0xMy4xNyA4Ljg4LTIyLjA5IDguODctOC45MSAyMi04LjkxIDEzLjEyIDAgMjEuNjIgOC45MSA4LjUgOC45MiA4LjUgMjIuMDkgMyAzMyAyOC4yOCA1NiAyNS4yOSAyMyA1OS43MiAyM2g1ODJxMzQuNDMgMCA1OS43Mi0yM1E4NTYtNTU2IDg1OS01ODlxMC0xMy4xNyA4Ljg4LTIyLjA5IDguODctOC45MSAyMi04LjkxIDEzLjEyIDAgMjEuNjIgOC45MSA4LjUgOC45MiA4LjUgMjIuMDktMyA1MC0zNiA4Ni41VDgwMC00NTR2MzE0cTAgMjQuNzUtMTcuNjIgNDIuMzdRNzY0Ljc1LTgwIDc0MC04MEg1NjBxLTEyLjc1IDAtMjEuMzctOC42M1E1MzAtOTcuMjUgNTMwLTExMHYtMTMwcTAtMjEuMjUtMTQuMzItMzUuNjNRNTAxLjM1LTI5MCA0ODAuMTgtMjkwcS0yMS4xOCAwLTM1LjY4IDE0LjM3UTQzMC0yNjEuMjUgNDMwLTI0MHYxMzBxMCAxMi43NS04LjYyIDIxLjM3UTQxMi43NS04MCA0MDAtODBIMjIwcS0yNC43NSAwLTQyLjM3LTE3LjYzUTE2MC0xMTUuMjUgMTYwLTE0MFoiLz48L3N2Zz4K","Snowy_Day":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNNDUwLTI3NSAzMjEtMTQ2cS04IDgtMjAuNSA4dC0yMS41LThxLTktOS05LTIxLjV0OS0yMS41bDE3MS0xNzF2LTkwaC05MEwxOTItMjgycS04IDgtMjAuNSA4LjVUMTUwLTI4MXEtOS05LTkuNS0yMS41VDE1MC0zMjVsMTI1LTEyNUgxMDlxLTEyIDAtMjAuNS04LjVUODAtNDgwcTAtMTIgOC41LTIxdDIxLjUtOWgxNjVMMTQ2LTYzOHEtOS05LTktMjEuNXQ5LTIxLjVxOS05IDIxLjUtOXQyMS41IDlsMTcxIDE3MWg5MHYtOTFMMjgyLTc2OHEtOC04LTgtMjAuNXQ4LTIxLjVxOS05IDIxLjUtOXQyMi41IDlsMTI0IDEyNHYtMTY0cTAtMTIgOC41LTIxdDIxLjUtOXExMiAwIDIxIDl0OSAyMXYxNjRsMTI4LTEyOHE5LTkgMjEuNS05dDIxLjUgOXE4IDkgOCAyMS41dC05IDIxLjVMNTEwLTYwMXY5MWg5MWwxNjgtMTY4cTgtOCAyMC41LTh0MjEuNSA4cTkgOSA5IDIxLjV0LTkgMjEuNUw2ODYtNTEwaDE2NHExMiAwIDIxIDl0OSAyMXEwIDEzLTkgMjEuNXQtMjEgOC41SDY4NmwxMjcgMTI5cTkgOCA5IDIwLjV0LTkgMjAuNXEtOCAxMC0yMC41IDEwdC0yMS41LTlMNjAxLTQ1MGgtOTF2OTBsMTcxIDE3M3E5IDggOSAyMC41dC05IDIwLjVxLTggMTAtMjAuNSAxMHQtMjEuNS05TDUxMC0yNzV2MTY2cTAgMTItOSAyMC41VDQ4MC04MHEtMTMgMC0yMS41LTguNVQ0NTAtMTEwdi0xNjVaIi8+PC9zdmc+Cg==","Stadium":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTU4LTcyM3YtOTZxMC04IDctMTIuNXQxNS0uNWw5NSA0OHE4IDUgOCAxM3QtOCAxM2wtOTUgNDhxLTggNC0xNS0uNXQtNy0xMi41Wm01NDAgMHYtOTZxMC04IDctMTIuNXQxNS0uNWw5NSA0OHE4IDUgOCAxM3QtOCAxM2wtOTUgNDhxLTggNC0xNS0uNXQtNy0xMi41Wm0tMjUyLTM2di05NnEwLTggNy0xMi41dDE1LS41bDk1IDQ4cTggNSA4IDEzdC04IDEzbC05NSA0OHEtOCA0LTE1LS41dC03LTEyLjVaTTM0NS04NnEtMTAyLTEwLTE4My41LTQwVDgwLTIwMHYtMzYwcTAtMjUgMzEuNS00Ni41dDg1LjUtMzhxNTQtMTYuNSAxMjctMjZ0MTU2LTkuNXE4MyAwIDE1NiA5LjV0MTI3IDI2cTU0IDE2LjUgODUuNSAzOFQ4ODAtNTYwdjM2MHEwIDQ1LTgyIDc0LjVUNjE0LTg2cS0xMCAxLTE3LTUuNXQtNy0xNi41di02MnEwLTQ2LTMyLTc4dC03OC0zMnEtNDYgMC03OCAzMnQtMzIgNzh2NjFxMCAxMC03LjUgMTdUMzQ1LTg2Wm0xMzUtNDE0cTk3IDAgMTcyLjUtMTQuNVQ4MDAtNTU4cS0yMy0yNC0xMDcuNS00M1Q0ODAtNjIwcS0xMjggMC0yMTIuNSAxOVQxNjAtNTU4cTcyIDI5IDE0Ny41IDQzLjVUNDgwLTUwMFoiLz48L3N2Zz4K","Station":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTYwLTM0MHYtMzgwcTAtNDEgMTktNzEuNXQ1OC41LTUwcTM5LjUtMTkuNSAxMDAtMjlUNDgwLTg4MHE4NiAwIDE0Ni41IDl0OTkgMjguNVE3NjQtODIzIDc4Mi03OTN0MTggNzN2MzgwcTAgNTktNDAuNSA5OS41VDY2MC0yMDBsMjYgMjZxMTUgMTUgNyAzNC41VDY2My0xMjBxLTYgMC0xMS41LTJ0LTEwLjUtN2wtNzEtNzFIMzkwbC03MSA3MXEtNSA1LTEwLjUgN3QtMTEuNSAycS0yMSAwLTI5LjUtMTkuNVQyNzQtMTc0bDI2LTI2cS01OSAwLTk5LjUtNDAuNVQxNjAtMzQwWm02MC0yMDVoMjM0di0xNTVIMjIwdjE1NVptMjk0IDBoMjI2di0xNTVINTE0djE1NVpNMzM1LTMxNXEyMyAwIDM5LTE2dDE2LTM5cTAtMjMtMTYtMzl0LTM5LTE2cS0yMyAwLTM5IDE2dC0xNiAzOXEwIDIzIDE2IDM5dDM5IDE2Wm0yOTAgMHEyMyAwIDM5LTE2dDE2LTM5cTAtMjMtMTYtMzl0LTM5LTE2cS0yMyAwLTM5IDE2dC0xNiAzOXEwIDIzIDE2IDM5dDM5IDE2WiIvPjwvc3ZnPgo=","Stationery_Store":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48ZyB0cmFuc2Zvcm09InJvdGF0ZSg0NSAxNyAxOSkiPjxyZWN0IHg9IjEyLjUiIHk9IjAiIHdpZHRoPSI5IiBoZWlnaHQ9IjI1IiByeD0iMiIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEyLjUwMCAyOEgyMS41MDBMMTggMzZDMTcuNjAwIDM3IDE2LjQwMCAzNyAxNiAzNloiLz48L2c+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNDEuNTAwIDYuNTAwQzQyLjUwMCA1LjUwMCA0NCA2LjIwMCA0NCA3LjYwMFYxMUg0MFYxNEg0NFYxOEg0MFYyMUg0NFYyNUg0MFYyOEg0NFYzMkg0MFYzNUg0NFY0MkM0NCA0My4xMDAgNDMuMTAwIDQ0IDQyIDQ0SDYuNTAwQzUuMTAwIDQ0IDQuNTAwIDQyLjUwMCA1LjUwMCA0MS41MDBaTTM1IDIyLjUwMFYzNkgyMS41MDBaIi8+PC9zdmc+Cg==","Supermarket":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjg2Ljc5LTgxUTI1Ny04MSAyMzYtMTAyLjIxdC0yMS01MVEyMTUtMTgzIDIzNi4yMS0yMDR0NTEtMjFRMzE3LTIyNSAzMzgtMjAzLjc5dDIxIDUxUTM1OS0xMjMgMzM3Ljc5LTEwMnQtNTEgMjFabTQwMCAwUTY1Ny04MSA2MzYtMTAyLjIxdC0yMS01MVE2MTUtMTgzIDYzNi4yMS0yMDR0NTEtMjFRNzE3LTIyNSA3MzgtMjAzLjc5dDIxIDUxUTc1OS0xMjMgNzM3Ljc5LTEwMnQtNTEgMjFaTTIwNS04MDFoNTg5LjA3cTIyLjk3IDAgMzQuOTUgMjEgMTEuOTggMjEtLjAyIDQyTDY5NC00OTVxLTExIDE5LTI4LjU2IDMwLjVUNjI3LTQ1M0gzMjRsLTU2IDEwNGg0NjFxMTIuNzUgMCAyMS4zOCA4LjY4IDguNjIgOC42NyA4LjYyIDIxLjUgMCAxMi44Mi04LjYyIDIxLjMyLTguNjMgOC41LTIxLjM4IDguNUgyNzdxLTQyIDAtNjAuNS0yOHQuNS02M2w2NC0xMTgtMTUyLTMyMkg4MXEtMTIuNzUgMC0yMS4zNy04LjY4LTguNjMtOC42Ny04LjYzLTIxLjUgMC0xMi44MiA4LjYzLTIxLjMyUTY4LjI1LTg4MCA4MS04ODBoNjhxOSAwIDE2LjIgNC40MyA3LjIgNC40NCAxMC44IDEyLjU3bDI5IDYyWiIvPjwvc3ZnPgo=","Sushi_Restaurant":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00IDI2QzQgMTYgMTMgOSAyNSA5UzQ0IDE1IDQ0IDIzQzQ0IDI3IDQxIDI4LjUwMCAzNyAyNy41MDBDMjggMjUgMTkgMjYgMTEgMjlDNyAzMC41MDAgNCAyOSA0IDI2Wk0xNCAxNEMxNCAxOSAxNi41MDAgMjIgMjAgMjRMMjIgMjIuNTAwQzE5IDIwLjUwMCAxNy41MDAgMTcuNTAwIDE3LjUwMCAxM1pNMjQgMTJDMjQgMTcgMjcgMjEgMzEgMjNMMzMgMjEuNTAwQzI5LjUwMCAxOS41MDAgMjcuNTAwIDE2IDI3LjUwMCAxMloiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik04IDMyLjUwMEMxNyAyOS41MDAgMzAgMjkgNDAgMzEuNTAwQzM5IDM4IDMyLjUwMCA0MSAyNCA0MVM5LjUwMCAzOCA4IDMyLjUwMFoiLz48L3N2Zz4K","Sweetshop":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTYwLTgwcS0xNyAwLTI4LjUtMTEuNVQxMjAtMTIwdi0yMTlxMC0yNC43NSAxNy42My00Mi4zOFExNTUuMjUtMzk5IDE4MC0zOTloNjAwcTI0Ljc1IDAgNDIuMzggMTcuNjJRODQwLTM2My43NSA4NDAtMzM5djIxOXEwIDE3LTExLjUgMjguNVQ4MDAtODBIMTYwWm00Ny0zNzl2LTEyMnEwLTI0Ljc1IDE3LjYzLTQyLjM4UTI0Mi4yNS02NDEgMjY3LTY0MWgxODN2LTY0cS0yMC0xNC0zMC41LTMwLjUzLTEwLjUtMTYuNTQtMTAuNS0zOS44OCAwLTE0LjU5IDUuNS0yOC4wOVQ0MzAtODI3bDM5LTQxcTEtMSAxMS4yOS01IDEuNzEgMCAxMC43MSA1bDM5IDQxcTEwIDEwIDE2IDIzLjV0NiAyOC4wOXEwIDIzLjM0LTExIDM5Ljg4UTUzMC03MTkgNTEwLTcwNXY2NGgxODNxMjQuNzUgMCA0Mi4zOCAxNy42MlE3NTMtNjA1Ljc1IDc1My01ODF2MTIySDIwN1oiLz48L3N2Zz4K","ThemePark":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMTM5LTgwcS0yMCAwLTMyLTE2dC03LTM2cTE3LTY2IDI1LTEzMnQxMC0xMzNxLTQ1LTE0LTcwLTUyLjVUNDAtNTM2di0yNnEwLTE2IDguNS0yOC41VDcyLTYwOHExMDYtNDIgMTk4LjUtMTA0LjVUNDQ4LTg1MHE3LTYgMTUtOXQxNy0zcTkgMCAxNyAzdDE1IDlxODUgNzUgMTc3LjUgMTM3LjVUODg4LTYwOHExNSA1IDIzLjUgMTcuNVQ5MjAtNTYydjI2cTAgNDctMjQuNSA4NlQ4MjYtMzk3cTIgNjcgOS41IDEzMy41VDg2MC0xMzJxNSAyMC02LjUgMzZUODIyLTgwSDEzOVptNTEtNTE2aDU4MHEtODAtNDAtMTUxLjUtOTEuNVQ0ODAtNzk4cS02NiA2MC0xMzguNSAxMTAuNVQxOTAtNTk2Wm0zOTMgMTQ1cTMyIDAgNTItMjUuNXQyMC01OS41SDUxMHEwIDM0IDIwLjUgNTkuNVQ1ODMtNDUxWm0tMjA1IDBxMzIgMCA1Mi0yNS41dDIwLTU5LjVIMzA1cTAgMzQgMjAuNSA1OS41VDM3OC00NTFabS0yMDUgMHEzMiAwIDUyLTI1LjV0MjAtNTkuNUgxMDBxMCAzNCAyMC41IDU5LjVUMTczLTQ1MVptLTggMzExaDEzM3ExMS02NSAxNi0xMjkuNXQ5LTEzMC41cS0xNC02LTI2LTE2LjVUMjc4LTQ0MXEtMTcgMTktMzggMzEuNVQxOTUtMzkycS0zIDY0LTkuNSAxMjYuNVQxNjUtMTQwWm0xOTUgMGgyNDFxLTktNjMtMTQtMTI2dC04LTEyN3EtMzEtMi01OC41LTE1LjVUNDc3LTQ0OXEtMTQgMjYtNDAgNDB0LTU1IDE2cS00IDY0LTguNSAxMjdUMzYwLTE0MFptMzAyIDBoMTM0cS0xNC02My0yMS0xMjUuNVQ3NjYtMzkycS0yMy01LTQzLTE3LjVUNjg4LTQ0MXEtMTAgMTQtMjIgMjQuNVQ2MzgtNDAwcTQgNjYgMTAgMTMwLjVUNjYyLTE0MFptMTI2LTMxMXEzMiAwIDUyLTI1LjV0MjAtNTkuNUg3MTVxMCAzNCAyMC41IDU5LjVUNzg4LTQ1MVoiLz48L3N2Zz4K","University":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNODYwLTMxM3YtMjUyTDUwOC0zNzVxLTE0IDgtMjkgNy41dC0yOS04LjVMODgtNTc0cS04LTUtMTEuNS0xMS41My0zLjUtNi41Mi0zLjUtMTQuNSAwLTcuOTcgMy41LTE0LjQ3UTgwLTYyMSA4OC02MjZsMzYyLTE5OHE2Ljg3LTQgMTQuMTItNiA3LjI1LTIgMTQuODgtMiA3LjYzIDAgMTQuODggMiA3LjI1IDIgMTQuMTIgNmwzOTYgMjE1cTcuNjIgMy44NiAxMS44MSAxMS4xOVE5MjAtNTkwLjQ5IDkyMC01ODJ2MjY5cTAgMTIuNzUtOC42OCAyMS4zNy04LjY3IDguNjMtMjEuNSA4LjYzLTEyLjgyIDAtMjEuMzItOC42My04LjUtOC42Mi04LjUtMjEuMzdaTTQ1MC0xMzYgMjIwLTI2MnEtMTQtOC0yMi41LTIyLjI1VDE4OS0zMTV2LTE3NGwyNjEgMTQzcTEzLjY2IDggMjguODMgOCAxNS4xNyAwIDI5LjE3LThsMjYxLTE0M3YxNzRxMCAxNi41LTguNSAzMC43NVQ3MzgtMjYyTDUwOC0xMzZxLTYuODcgNC0xNC4xMiA2LTcuMjUgMi0xNC44OCAyLTcuNjMgMC0xNC44OC0yLTcuMjUtMi0xNC4xMi02WiIvPjwvc3ZnPgo=","Waterside":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjQwIC05MjAgODgwIDg4MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjc1LTIyNnEtNTMgMC04My41IDMxVDExMC0xNTFxLTEyIDMtMjEtNC41VDgwLTE3NnEwLTEzIDguNS0yM3QyMS41LTE1cTM5LTE2IDcwLjUtNDR0OTQuNS0yOHEzNyAwIDYzIDEyLjV0NDcuNSAyNy41cTIxLjUgMTUgNDMuNSAyNy41dDUxIDEyLjVxMjkgMCA1MS0xMi41dDQzLjUtMjcuNXEyMS41LTE1IDQ3LjUtMjcuNXQ2My0xMi41cTYzIDAgOTMuNSAyOHQ3MC41IDQ0cTEzIDUgMjIgMTQuNXQ5IDIzLjVxMCAxMy05LjUgMjAuNVQ4NDktMTUxcS01MS0xMy04MS00NHQtODMtMzFxLTMwIDAtNTIuNSAxMi41dC00NCAyNy41cS0yMS41IDE1LTQ3IDI3LjVUNDgwLTE0NnEtMzYgMC02MS41LTEyLjV0LTQ3LTI3LjVxLTIxLjUtMTUtNDQtMjcuNVQyNzUtMjI2Wm0wLTE3NnEtNTMgMC04My41IDMxVDExMC0zMjdxLTEyIDMtMjEtNC41VDgwLTM1MnEwLTEzIDguNS0yM3QyMS41LTE1cTM5LTE2IDcwLjUtNDR0OTQuNS0yOHEzNyAwIDYzIDEyLjV0NDcuNSAyNy41cTIxLjUgMTUgNDMuNSAyNy41dDUxIDEyLjVxMjkgMCA1MS0xMi41dDQzLjUtMjcuNXEyMS41LTE1IDQ3LjUtMjcuNXQ2My0xMi41cTYzIDAgOTMuNSAyOHQ3MC41IDQ0cTEzIDUgMjIgMTQuNXQ5IDIzLjVxMCAxMi0xMCAxOS41dC0yMSA0LjVxLTUxLTE1LTgxLTQ0LjVUNjg1LTQwMnEtMzAgMC01MiAxMi41VDU4OS0zNjJxLTIyIDE1LTQ3LjUgMjcuNVQ0ODAtMzIycS0zNiAwLTYxLjUtMTIuNXQtNDctMjcuNXEtMjEuNS0xNS00NC0yNy41VDI3NS00MDJabTAtMTc2cS01MyAwLTgzLjUgMzFUMTEwLTUwM3EtMTIgMy0yMS00LjVUODAtNTI4cTAtMTMgOS0yMnQyMS0xNHEzOS0xNCA3MC41LTQ0dDk0LjUtMzBxMzcgMCA2MyAxMi41dDQ3LjUgMjcuNXEyMS41IDE1IDQzLjUgMjcuNXQ1MSAxMi41cTI5IDAgNTEtMTIuNXQ0My41LTI3LjVxMjEuNS0xNSA0Ny41LTI3LjV0NjMtMTIuNXE2MyAwIDkzLjUgMzB0NzAuNSA0NHExMyA1IDIyIDE0dDkgMjJxMCAxMy05LjUgMjAuNVQ4NDktNTAzcS01MS0xMy04MS00NHQtODMtMzFxLTMwIDAtNTIuNSAxMi41dC00NCAyNy41cS0yMS41IDE1LTQ3IDI3LjVUNDgwLTQ5OHEtMzYgMC02MS41LTEyLjV0LTQ3LTI3LjVxLTIxLjUtMTUtNDQtMjcuNVQyNzUtNTc4Wm0wLTE3NnEtNTMgMC04My41IDMxVDExMC02NzlxLTEyIDMtMjEtNC41VDgwLTcwNHEwLTEzIDguNS0yM3QyMS41LTE1cTM5LTE2IDcwLjUtNDR0OTQuNS0yOHEzNyAwIDYzIDEyLjV0NDcuNSAyNy41cTIxLjUgMTUgNDMuNSAyNy41dDUxIDEyLjVxMjkgMCA1MS0xMi41dDQzLjUtMjcuNXEyMS41LTE1IDQ3LjUtMjcuNXQ2My0xMi41cTYzIDAgOTMuNSAyOHQ3MC41IDQ0cTEzIDUgMjIgMTQuNXQ5IDIzLjVxMCAxMy05LjUgMjAuNVQ4NDktNjc5cS01MS0xMy04MS00NHQtODMtMzFxLTMwIDAtNTIuNSAxMi41dC00NCAyNy41cS0yMS41IDE1LTQ3IDI3LjVUNDgwLTY3NHEtMzYgMC02MS41LTEyLjV0LTQ3LTI3LjVxLTIxLjUtMTUtNDQtMjcuNVQyNzUtNzU0WiIvPjwvc3ZnPgo=","Zoo":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIgMiA0NCA0NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yNCA2QzE3IDYgMTMgMTEgMTMgMTcuNTAwVjI1QzEzIDMwIDE2LjUwMCAzMi41MDAgMTkuNTAwIDMzLjUwMFYzNy41MDBDMTkuNTAwIDQxLjUwMCAyMi41MDAgNDQgMjYgNDRTMzIgNDEuNTAwIDMyIDM4LjUwMEgyOEMyOCAzOS41MDAgMjcuMjAwIDQwLjMwMCAyNiA0MC4zMDBTMjQgMzkuMzAwIDI0IDM3LjUwMFYzMy41MDBDMjcuNTAwIDMyLjUwMCAzNSAzMCAzNSAyNVYxNy41MDBDMzUgMTEgMzEgNiAyNCA2Wk0xNi43IDIwYTIuMyAyLjMgMCAxIDAgNC42IDBhMi4zIDIuMyAwIDEgMCAtNC42IDBaTTI2LjcgMjBhMi4zIDIuMyAwIDEgMCA0LjYgMGEyLjMgMi4zIDAgMSAwIC00LjYgMFoiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMC41MDAgMTFDNiAxMSA0IDE1IDQgMjAuNTAwQzQgMjYuNTAwIDcuNTAwIDMxIDEyLjUwMCAzMUMxMSAyOSAxMC41MDAgMjcgMTAuNTAwIDI1VjE4QzEwLjUwMCAxNS41MDAgMTEgMTMgMTIgMTEuMzAwWiIvPjxnIHRyYW5zZm9ybT0ibWF0cml4KC0xIDAgMCAxIDQ4IDApIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMC41MDAgMTFDNiAxMSA0IDE1IDQgMjAuNTAwQzQgMjYuNTAwIDcuNTAwIDMxIDEyLjUwMCAzMUMxMSAyOSAxMC41MDAgMjcgMTAuNTAwIDI1VjE4QzEwLjUwMCAxNS41MDAgMTEgMTMgMTIgMTEuMzAwWiIvPjwvZz48L3N2Zz4K"}</script>
 
 <button type="button" id="catFab" class="cat-fab" aria-label="카테고리 현황" title="카테고리 현황" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
+<button type="button" id="topFab" class="top-fab" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>
 <div class="cat-sheet" id="catSheet" hidden>
   <div class="cat-box" role="dialog" aria-modal="true" aria-label="카테고리 현황">
     <div class="help-head"><b>카테고리 현황</b><button type="button" id="catClose" aria-label="닫기">✕</button></div>
@@ -1017,11 +1052,13 @@
       <div class="cat-sum" id="catSum"></div>
       <div class="cat-filter" id="catFilter"></div>
       <div class="cat-grid" id="catGrid"></div>
-      <div class="cat-legend">아이콘을 누르면 해당 카테고리로 이동해요. PC에서는 아이콘에 마우스를 올리면 이름이 보여요. 링은 수집한 종류의 비율이고, 체크는 모든 종류를 수집했다는 뜻이에요. 금색 체크는 모든 종류를 5마리 이상 보유한 카테고리예요.</div>
+      <div class="cat-legend">링: 수집 비율 · 체크: 전 종류 · 금색 체크: 전 종류 5마리</div>
     </div>
   </div>
 </div>
 <template id="changelog-content">
+<h2 class="help-toc-title">1.7.0 (2026-12-29)</h2>
+<ul><li>🎉 이전 기록 복원 기능이 생겼어요. 로그인했다면 설정 → 백업·동기화에서 이전 기록을 복원할 수 있어요.</li><li>모바일에서 목록을 좌우로 밀어 위치별·스페셜·현황판을 전환할 수 있어요.</li><li>색상 필터를 적용하면 선택한 색상의 수집 현황과 남은 데코만 확인할 수 있어요.</li><li>맨 위로 버튼으로 목록 상단까지 한 번에 이동할 수 있어요.</li><li>실수로 변경한 기록을 최대 10번까지 되돌릴 수 있어요.</li><li>다크 모드와 이벤트 색상을 더 보기 편하게 다듬었어요.</li><li>새 버전이 나오면 업데이트 알림을 화면에서 확인할 수 있어요.</li><li>로그인과 수집 기록의 보안을 강화했어요.</li><li>사용 편의성을 개선하고 일부 오류를 수정했어요.</li></ul>
 <h2 class="help-toc-title">1.6.1 (2026-12-28)</h2>
 <ul><li>곧 시작하는 이벤트에서 다시 나오는 스페셜 데코에 <b>복각 예정</b> 표시를 추가했습니다.</li><li>더 편하게 쓸 수 있도록 다듬고, 사소한 버그를 고쳤습니다.</li></ul>
 <h2 class="help-toc-title">1.6.0 (2026-12-27)</h2>
@@ -1104,7 +1141,8 @@
 <h2 id="help-3">3. 화면 구성</h2>
 <figure class="help-fig"><img src="assets/help/screen.webp" alt="첫 화면. 빨간 번호는 아래 표의 번호입니다." loading="lazy" decoding="async" width="300" height="649"><figcaption>첫 화면. 빨간 번호는 아래 표의 번호입니다.</figcaption></figure>
 <table><thead><tr><th>영역</th><th>내용</th></tr></thead><tbody><tr><td>① <b>종류 수집</b></td><td>전체 종류 중 한 번이라도 수집한 종류의 비율</td></tr><tr><td>① <b>5마리 달성</b></td><td>전체 종류 중 5마리 이상 보유한 종류의 비율</td></tr><tr><td>① <b>총 보유 피크민</b></td><td>데코 피크민과 일반 피크민을 합한 마릿수</td></tr><tr><td>② <b>색상 버튼</b></td><td>색상별 보유 마릿수. 누르면 해당 색상만 표시</td></tr><tr><td>③ <b>위치별</b></td><td>장소별 데코</td></tr><tr><td>③ <b>스페셜</b></td><td>이벤트 데코</td></tr><tr><td>③ <b>현황판</b></td><td>색상별 통계와 미완성 목록</td></tr><tr><td>④ <b>상단 버튼</b></td><td>화면 모드(달·해·A), 도움말(?), 설정(⚙). 부계정을 사용하면 계정 전환(⇄) 버튼이 함께 표시</td></tr><tr><td>⑤ <b>클리어 예정 / 통계</b></td><td>검색창 아래 박스. 위치별 탭에서 7초마다 번갈아 보이고 옆으로 밀어도 넘어감. PC처럼 넓은 화면에서는 나란히 보임</td></tr><tr><td>⑥ <b>카테고리 현황</b></td><td>위치별 탭 오른쪽 아래의 ▦ 버튼. 모든 카테고리의 진행 상황</td></tr><tr><td>⑦ <b>되돌리기(↩)</b></td><td>내용을 수정하면 왼쪽 아래에 나타납니다. 동기화, 백업, 초기화는 설정(⚙)에 있습니다.</td></tr></tbody></table>
-<p>제목 아래에는 <b>닉네임</b>(설정에서 입력했거나 부계정을 쓸 때)과 <b>마지막으로 백업한 시각</b>이 표시됩니다. 백업한 뒤에 기록이 바뀌면 시각 대신 <b>백업 필요</b>가 나타나고, 다시 백업하면 시각으로 돌아옵니다. 로그인해서 동기화가 잘 되고 있으면 <b>백업 필요</b>는 표시하지 않습니다.</p>
+<p>휴대폰처럼 터치하는 화면에서는 목록을 <b>좌우로 밀어</b> 위치별 · 스페셜 · 현황판을 넘길 수 있습니다. 상단과 가로로 스크롤되는 표에서는 넘어가지 않습니다.</p>
+<p>제목 아래에는 <b>닉네임</b>(설정에서 입력했거나 부계정을 쓸 때)과 <b>마지막으로 백업한 시각</b>이 표시됩니다. 백업한 뒤에 기록이 바뀌면 시각 대신 <b>백업 필요</b>가 나타나고, 다시 백업하면 시각으로 돌아옵니다. 로그인해서 동기화가 잘 되고 있으면 백업 시각과 <b>백업 필요</b>는 표시하지 않고 닉네임만 보입니다.</p>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="10">현황판</a><a href="#" data-goto="12">화면 설정과 단축키</a></nav>
 <h2 id="help-4">4. 데코 피크민 기록하기</h2>
 <h3>칩 사용 방법</h3>
@@ -1129,7 +1167,7 @@
 <p>칩의 <code>3/2</code>는 <b>데코 3마리 / 일반 피크민 2마리</b>를 뜻합니다. 색상 하나가 여러 칸으로 나뉜 데코는 칸마다 따로 셉니다.</p>
 <p>일반 피크민이 있는 상태에서 칩을 누르면 <b>데코는 1마리 늘고 일반 피크민은 1마리 줄어듭니다.</b></p>
 <p>그 칸의 일반 피크민이 <b>없을 때</b> 칩을 누르면 잘못 누른 것인지 확인하는 창이 뜹니다. <b>입력 취소</b>를 누르면 아무것도 바뀌지 않고, 큰 모종처럼 바로 데코가 된 경우에는 <b>입력</b>을 누르면 됩니다. <a href="#" data-goto="2">초기 설정</a> 중에는 확인 창이 뜨지 않습니다.</p>
-<h3>불확실 알</h3>
+<h3>불확실한 일반 피크민</h3>
 <p><b>제단과 사찰, 공원, 비 오는 날, 테마파크, 전자제품 매장</b>처럼 어느 분류의 일반 피크민인지 가리기 어려운 카테고리는, 펼치면 맨 위에 <b>불확실</b> 줄이 있습니다. 확실해지기 전까지 이 줄의 <b>🥚</b> 버튼에 색상별 마릿수를 적어 두세요. 옆의 <b>?</b> 버튼을 누르면 구분하는 방법을 볼 수 있습니다.</p>
 <p>분류가 확실해지면 해당 데코 이름 옆의 <b>🥚</b> 버튼에서 맞는 칸을 누릅니다. 늘린 만큼 같은 색이 <b>불확실</b>에서 자동으로 빠지고, 같은 창에서 <b>−</b>로 줄이면 되돌아갑니다. 분류하기 전에 데코가 되었다면 칩을 누르면 됩니다. 그 칸에 일반 피크민이 없으면 <b>불확실</b>에서 하나가 빠지고, 확인 창은 뜨지 않습니다. <a href="#" data-goto="2">초기 설정</a> 중에는 불확실에서 빠지지 않습니다.</p>
 <p>불확실에 적은 피크민은 일반 피크민 수에 포함되지만, 클리어 예정과 희귀 예상 레벨에는 반영되지 않습니다. 검색창에 <b>일반</b>(또는 <b>!데코</b>)을 넣으면, 불확실에 적은 색을 가진 데코가 모두 후보로 함께 나옵니다. 불확실이 있는 카테고리는 남은 칸을 모두 확실한 일반 피크민으로 채울 수 있을 때만 <b>클리어 예정</b>에 나타납니다.</p>
@@ -1142,7 +1180,7 @@
 <div class="note">두 분류의 색과 날짜 순서가 우연히 이어지면 경계가 보이지 않을 수 있습니다.</div>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="4">데코 피크민 기록하기</a><a href="#" data-goto="6">클리어 예정 카테고리</a><a href="#" data-goto="8">검색어</a></nav>
 <h2 id="help-6">6. 완료 표시 확인하기</h2>
-<table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td>✅</td><td>카테고리의 모든 종류를 수집함</td></tr><tr><td>🏅</td><td>카테고리의 모든 종류를 5마리 이상 보유함</td></tr><tr><td>완료까지 N종</td><td>수집을 시작한 <b>위치별</b> 카테고리에서 남은 종류가 3개 이하일 때 안내. 남은 데코가 칩으로 나옴. 희귀 해금 전에는 <b>해금까지 N종</b>으로 표시되며 일반 데코만 셈</td></tr><tr><td>🎁 Lv · P</td><td>카테고리 제목 옆의 희귀 레벨</td></tr><tr><td>🎁 상자 N</td><td>카테고리 제목 아래 줄(총 N마리 …) 끝의 <b>열지 않은 희귀 선물상자</b> 수</td></tr><tr><td>🎫</td><td>모으지 않아도 카테고리 완료로 인정되는 데코</td></tr></tbody></table>
+<table><thead><tr><th>표시</th><th>의미</th></tr></thead><tbody><tr><td>✅</td><td>카테고리의 모든 종류를 수집함</td></tr><tr><td>🏅</td><td>카테고리의 모든 종류를 5마리 이상 보유함</td></tr><tr><td>완료까지 N종</td><td>수집을 시작한 <b>위치별</b> 카테고리에서 남은 종류가 3개 이하일 때 안내. 남은 데코가 칩으로 나옴. 희귀 해금 전에는 <b>해금까지 N종</b>으로 표시되며 일반 데코만 셈. 색상을 고르면 그 색의 남은 데코만 <b>빨강 N종 남음</b>처럼 보여 주고, 그 색을 다 모았으면 띠를 숨김</td></tr><tr><td>🎁 Lv · P</td><td>카테고리 제목 옆의 희귀 레벨</td></tr><tr><td>🎁 상자 N</td><td>카테고리 제목 아래 줄(총 N마리 …) 끝의 <b>열지 않은 희귀 선물상자</b> 수</td></tr><tr><td>🎫</td><td>모으지 않아도 카테고리 완료로 인정되는 데코</td></tr></tbody></table>
 <div class="note">칩 하나가 데코 하나이고, 칩 안의 색 점이 아직 모으지 못한 색입니다. 같은 색이 여러 칸 남았으면 점 옆에 <code>×2</code>처럼 표시되고, 데코가 4개를 넘으면 나머지는 <code>+N</code>으로 줄여 보여 줍니다. 칩을 누르면 카테고리가 펼쳐지고 그 데코로 이동합니다.</div>
 <figure class="help-fig"><img src="assets/help/almost.webp" alt="빨간 테두리 안이 완료까지 남은 데코 칩입니다." loading="lazy" decoding="async" width="382" height="141"><figcaption>빨간 테두리 안이 완료까지 남은 데코 칩입니다.</figcaption></figure>
 <h3>클리어 예정 카테고리</h3>
@@ -1181,7 +1219,7 @@
 <h2 id="help-8">8. 검색과 필터</h2>
 <h3>필터 버튼</h3>
 <table><thead><tr><th>기능</th><th>설명</th></tr></thead><tbody><tr><td><b>색상 버튼</b></td><td>선택한 색상의 칩만 표시합니다. 다시 누르면 해제됩니다.</td></tr><tr><td><b>미완료만</b></td><td>아직 모두 수집하지 않은 데코만 표시합니다.</td></tr><tr><td><b>모두 펼치기 / 접기</b></td><td>화면에 보이는 카테고리를 한 번에 여닫습니다.</td></tr></tbody></table>
-<p>탭 위쪽의 <b>전체 / 데코 / 일반</b> 마릿수와 <b>활성화 종류</b>는 색상 버튼, 검색어, 미완료만을 모두 반영한 결과입니다. 필터를 켜면 해당하는 <b>카테고리 수</b>도 함께 표시됩니다. 맨 위의 <b>총 보유 피크민</b>과 색상 버튼의 숫자는 필터와 상관없이 전체 기록입니다.</p>
+<p>탭 위쪽의 <b>전체 / 데코 / 일반</b> 마릿수와 <b>활성화 종류</b>는 색상 버튼, 검색어, 미완료만을 모두 반영한 결과입니다. 필터를 켜면 해당하는 <b>카테고리 수</b>도 함께 표시됩니다. 맨 위의 <b>총 보유 피크민</b>과 색상 버튼의 숫자는 필터와 상관없이 전체 기록입니다. 색상을 고르면 카테고리 오른쪽의 <b>모은 종류 수와 막대</b>도 그 색만 셉니다(✅·🏅 표시는 카테고리 전체 기준). 화면이 좁으면 ‘활성화 종류’는 <b>종류</b>, ‘개 카테고리’는 <b>곳</b>으로 줄여 한 줄로 보여 줍니다.</p>
 <h3>검색어</h3>
 <p>카테고리 이름이나 데코 이름의 일부만 입력해도 검색됩니다. 색상 이름과 아래 기호를 함께 사용할 수 있습니다.</p>
 <table><thead><tr><th>입력</th><th>의미</th><th>예시</th></tr></thead><tbody><tr><td><code>&amp;</code></td><td>모두 만족</td><td><code>빨강&amp;클로버</code></td></tr><tr><td><code>;</code></td><td>하나라도 만족</td><td><code>클로버;코인</code></td></tr><tr><td><code>!</code></td><td>제외</td><td><code>공원&amp;!빨강</code> (빨강 칩 숨기기)</td></tr><tr><td><code>( )</code></td><td>묶기</td><td><code>(빨강;노랑)&amp;공원</code></td></tr><tr><td><code>=</code></td><td>이름이 정확히 일치</td><td><code>=티켓</code></td></tr><tr><td><code>데코</code></td><td>데코 피크민을 보유한 항목</td><td><code>데코&amp;공원</code></td></tr><tr><td><code>일반</code></td><td>일반 피크민이 있는 항목</td><td><code>일반</code></td></tr><tr><td><code>희귀</code></td><td>희귀를 해금한 카테고리 필터링 (일반 데코도 함께 표시)</td><td><code>희귀&amp;빨강</code></td></tr><tr><td><code>동굴</code></td><td>동굴에 적용되는 카테고리인 레스토랑, 카페, 숲, 물가, 공원, 길거리 필터링</td><td><code>동굴&amp;빨강</code></td></tr></tbody></table>
@@ -1203,13 +1241,13 @@
 <figure class="help-fig"><img src="assets/help/dashboard.webp" alt="현황판의 전체 합계와 미완성 카테고리" loading="lazy" decoding="async" width="300" height="477"><figcaption>현황판의 전체 합계와 미완성 카테고리</figcaption></figure>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="6">완료 표시 확인하기</a><a href="#" data-goto="8">검색과 필터</a></nav>
 <h2 id="help-11">11. 기록 관리하기</h2>
-<table><thead><tr><th>메뉴</th><th>설명</th></tr></thead><tbody><tr><td><b>되돌리기</b></td><td>최근에 수정한 내용을 <b>최대 5번</b>까지 차례로 취소합니다. 버튼의 숫자는 남은 횟수입니다. 새로고침하면 취소할 수 없습니다.</td></tr><tr><td>설정 → <b>백업 내보내기</b></td><td>모든 계정의 기록을 백업 파일(<code>.json</code>) 하나로 저장합니다. 버튼 아래에 마지막 백업 시각이 보입니다.</td></tr><tr><td>설정 → <b>백업 가져오기</b></td><td>백업 파일의 기록을 불러옵니다. 현재 기록은 덮어씁니다.</td></tr><tr><td>설정 → <b>지금 동기화</b></td><td>로그인한 경우에만 보입니다. 버튼 아래에 마지막 동기화 시각이 보입니다.</td></tr><tr><td>설정 → <b>수집 기록 지우기</b></td><td>수집 기록만 지웁니다. 부계정을 사용하면 지울 계정을 고를 수 있습니다.</td></tr><tr><td>설정 → <b>처음 상태로 되돌리기</b></td><td>모든 기록과 설정을 지우고 처음 상태로 되돌립니다.</td></tr></tbody></table>
+<table><thead><tr><th>메뉴</th><th>설명</th></tr></thead><tbody><tr><td><b>되돌리기</b></td><td>최근에 수정한 내용을 <b>최대 10번</b>까지 차례로 취소합니다. 버튼의 숫자는 남은 횟수입니다. 새로고침하면 취소할 수 없습니다.</td></tr><tr><td>설정 → <b>백업 내보내기</b></td><td>모든 계정의 기록을 백업 파일(<code>.json</code>) 하나로 저장합니다. 로그인하지 않은 경우 버튼 아래에 마지막 백업 시각이 보입니다.</td></tr><tr><td>설정 → <b>백업 가져오기</b></td><td>백업 파일의 기록을 불러옵니다. 현재 기록은 덮어씁니다.</td></tr><tr><td>설정 → <b>지금 동기화</b></td><td>로그인한 경우에만 보입니다. <b>백업·동기화</b> 제목 옆에 마지막 동기화 시각이 보입니다.</td></tr><tr><td>설정 → <b>이전 기록 복원</b></td><td>로그인한 경우에만 보입니다. 서버에 남은 예전 기록으로 되돌립니다. (<a href="#" data-goto="13">계정과 동기화</a> 참고)</td></tr><tr><td>설정 → <b>수집 기록 지우기</b></td><td>수집 기록만 지웁니다. 부계정을 사용하면 지울 계정을 고를 수 있습니다.</td></tr><tr><td>설정 → <b>처음 상태로 되돌리기</b></td><td>모든 기록과 설정을 지우고 처음 상태로 되돌립니다.</td></tr></tbody></table>
 <h3>수집 기록을 지울 때</h3>
 <table><thead><tr><th>지워지는 항목</th><th>유지되는 항목</th></tr></thead><tbody><tr><td>보유 마릿수, 수집 기록</td><td>데코 구성</td></tr><tr><td>일반 피크민 수</td><td>상단 고정</td></tr><tr><td>희귀 포인트와 해금 상태</td><td>화면 설정</td></tr></tbody></table>
 <p>설정, 닉네임은 그대로 남습니다. 지금 사용 중인 계정은 직후에 <b>↩ 되돌리기</b>로 취소할 수 있지만, 다른 계정은 되돌릴 수 없습니다. 로그인 중에 지우면 서버의 기록도 함께 비워집니다.</p>
 <h3>부계정</h3>
 <ol><li>상단의 <b>설정</b>에서 <b>부계정 사용</b>을 선택합니다.</li><li><b>+ 부계정 추가</b>로 계정을 늘리고, 원하면 닉네임을 입력한 뒤 <b>저장</b>을 누릅니다.</li><li>상단의 <b>계정 전환(⇄)</b> 버튼이나 설정의 <b>전환</b>으로 계정을 바꿉니다.</li></ol>
-<figure class="help-fig"><img src="assets/help/account.webp" alt="설정의 계정 항목. 빨간 번호는 위 단계 번호입니다." loading="lazy" decoding="async" width="300" height="262"><figcaption>설정의 계정 항목. 빨간 번호는 위 단계 번호입니다.</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/account.webp" alt="설정의 계정 항목. 빨간 번호는 위 단계 번호입니다." loading="lazy" decoding="async" width="300" height="232"><figcaption>설정의 계정 항목. 빨간 번호는 위 단계 번호입니다.</figcaption></figure>
 <ul><li>수집 기록과 일반 피크민은 계정마다 따로 저장됩니다.</li><li>백업 파일에는 모든 계정이 함께 담깁니다. 계정이 여러 개 담긴 파일을 가져오면 담긴 계정을 모두 덮어쓰고, 파일에 없는 계정은 그대로 둡니다. 계정이 하나만 담긴 파일은 지금 사용 중인 계정에 들어갑니다.</li><li><b>부계정 사용</b>을 해제하면 본계정만 보입니다. 부계정 기록은 남아 있습니다.</li><li>설정에서 부계정을 <b>삭제</b>하면 그 계정의 기록도 지워지며 되돌릴 수 없습니다.</li></ul>
 <h3>처음 상태로 되돌리기</h3>
 <p>설정의 <b>초기화</b>에 있는 <b>처음 상태로 되돌리기</b>를 누르면 모든 계정의 기록, 닉네임, 설정이 지워지고 처음 상태가 됩니다. <b>되돌릴 수 없으므로</b> 필요하면 먼저 안내 창의 <b>내보내기</b>로 백업해 주세요. 로그인 중이라면 <b>서버에 저장된 기록과 닉네임, 이전 기록도 함께 지우고</b> 로그아웃합니다. 로그인 계정은 남으며, 계정까지 없애려면 <b>회원 탈퇴</b>를 사용해 주세요. 같은 계정을 쓰던 다른 기기에서는 다음에 맞출 때 그 기기의 기록을 남길지 지울지 묻습니다.</p>
@@ -1225,12 +1263,13 @@
 <h2 id="help-12">12. 화면 설정과 단축키</h2>
 <h3>설정</h3>
 <p>상단의 <b>설정(⚙)</b> 버튼에서 다음 항목을 바꿀 수 있습니다.</p>
-<figure class="help-fig"><img src="assets/help/settings.webp" alt="설정 창" loading="lazy" decoding="async" width="300" height="775"><figcaption>설정 창</figcaption></figure>
-<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td><b>계정</b></td><td>로그인 상태, 로그인·로그아웃, 닉네임, 부계정 사용 (<a href="#" data-goto="11">부계정</a> 참고)</td></tr><tr><td><b>백업·동기화</b></td><td>지금 동기화, 백업 내보내기·가져오기와 마지막 시각</td></tr><tr><td><b>화면 모드</b></td><td>라이트, 다크, 자동</td></tr><tr><td><b>초기 설정</b></td><td>초기 설정 시작, 제목 옆 <b>?</b> 버튼으로 초기 설정 안내 보기</td></tr><tr><td><b>도움말</b></td><td>사용 방법(처음 안내 다시 보기), 도움말</td></tr><tr><td><b>알림</b></td><td>업데이트 소식과 초기 설정 안내 보지 않기</td></tr><tr><td><b>정보</b></td><td>버전, 업데이트 기록, 이용 약관, 개인정보 처리방침, 의견 보내기(설문 폼 또는 이메일)</td></tr><tr><td><b>초기화</b></td><td>수집 기록 지우기, 처음 상태로 되돌리기</td></tr><tr><td><b>계정 관리</b></td><td>로그인한 경우에만 보입니다. 로그인 방법, 이메일 로그인 추가, 수집 기록 통계 활용 동의, 회원 탈퇴</td></tr></tbody></table>
+<figure class="help-fig"><img src="assets/help/settings.webp" alt="설정 창" loading="lazy" decoding="async" width="300" height="746"><figcaption>설정 창</figcaption></figure>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td><b>계정</b></td><td>로그인 상태, 로그인·로그아웃, 닉네임, 부계정 사용 (<a href="#" data-goto="11">부계정</a> 참고)</td></tr><tr><td><b>백업·동기화</b></td><td>지금 동기화, 백업 내보내기·가져오기, 이전 기록 복원, 마지막 동기화 시각(로그인하지 않은 경우 마지막 백업 시각)</td></tr><tr><td><b>화면 모드</b></td><td>라이트, 다크, 자동</td></tr><tr><td><b>초기 설정</b></td><td>초기 설정 시작, 제목 옆 <b>?</b> 버튼으로 초기 설정 안내 보기</td></tr><tr><td><b>도움말</b></td><td>사용 방법(처음 안내 다시 보기), 도움말</td></tr><tr><td><b>알림</b></td><td>업데이트 소식과 초기 설정 안내 보지 않기</td></tr><tr><td><b>정보</b></td><td>버전, 업데이트 기록, 이용 약관, 개인정보 처리방침, 의견 보내기(설문 폼 또는 이메일)</td></tr><tr><td><b>초기화</b></td><td>수집 기록 지우기, 처음 상태로 되돌리기</td></tr><tr><td><b>계정 관리</b></td><td>로그인한 경우에만 보입니다. 로그인 방법, 이메일 로그인 추가, 수집 기록 통계 활용 동의, 회원 탈퇴</td></tr></tbody></table>
 <h3>화면 모드</h3>
 <p>상단의 <b>화면 모드</b> 버튼(달·해·A)을 누를 때마다 <b>라이트(달) → 다크(해) → 자동(A)</b> 순서로 바뀝니다. <b>설정</b>의 <b>화면 모드</b>에서 바로 고를 수도 있습니다. 자동은 기기 설정을 따릅니다.</p>
 <h3>상단 접기 (휴대폰)</h3>
 <p>아래로 스크롤하면 상단이 색상 버튼과 탭만 남도록 접힙니다. 다시 펼치려면 <b>접기</b> 버튼을 누르거나, 맨 위에서 화면을 <b>한 번 더 아래로 당겨</b> 주세요. 접힌 상태에서 되돌릴 내용이 있으면 왼쪽 아래에 되돌리기 버튼이 나타납니다.</p>
+<p>아래로 내려가면 오른쪽 아래에 <b>맨 위로(⌃)</b> 버튼이 나타납니다. 접어 둔 상단은 맨 위로 올라가도 접힌 채로 있습니다.</p>
 <h3>키보드 단축키</h3>
 <table><thead><tr><th>상황</th><th><code>Enter</code></th><th><code>Esc</code></th></tr></thead><tbody><tr><td>입력 창이 열려 있을 때</td><td>저장 / 확인</td><td>취소</td></tr><tr><td>검색창</td><td>입력 마치기</td><td>검색어 지우기</td></tr></tbody></table>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="2">초기 설정</a><a href="#" data-goto="3">화면 구성</a><a href="#" data-goto="11">부계정</a></nav>
@@ -1250,7 +1289,10 @@
 <p>로그인 창에 이메일을 입력하고 <b>비밀번호를 잊었어요</b>를 누릅니다. 메일에 적힌 <b>코드</b>를 앱에 입력하고 <b>다음</b>을 누른 뒤 새 비밀번호를 정합니다. 메일의 링크를 <b>요청한 브라우저에서</b> 열어도 됩니다.</p>
 <h3>동기화</h3>
 <ul><li>로그인하면 기록을 바꿀 때와 앱을 열 때 자동으로 맞춥니다. <b>설정 → 지금 동기화</b>로 바로 맞출 수도 있습니다.</li><li>처음 로그인한 기기와 서버에 서로 다른 기록이 있으면 어느 것을 쓸지 묻는 창이 나타납니다. 고르기 전에 <b>내보내기</b>로 백업해 두면 안전합니다.</li><li>인터넷이 없어도 기록할 수 있고, 연결되면 다시 맞춥니다.</li><li>동기화가 하루 넘게 실패하거나 로그인이 풀리면 상단에 알림이 나타납니다.</li></ul>
-<figure class="help-fig"><img src="assets/help/sync.webp" alt="설정의 계정과 백업·동기화" loading="lazy" decoding="async" width="300" height="328"><figcaption>설정의 계정과 백업·동기화</figcaption></figure>
+<figure class="help-fig"><img src="assets/help/sync.webp" alt="설정의 계정과 백업·동기화" loading="lazy" decoding="async" width="300" height="268"><figcaption>설정의 계정과 백업·동기화</figcaption></figure>
+<h3>이전 기록 복원</h3>
+<p>잘못 고쳤거나 기록이 사라졌을 때 <b>설정 → 이전 기록 복원</b>에서 예전 기록으로 되돌릴 수 있습니다. 로그인한 경우에만 사용할 수 있습니다.</p>
+<ul><li><b>한동안 바뀌지 않은 기록</b>이 남습니다. 입력을 마치고 시간이 지난 뒤 다시 고치면, 고치기 전 기록이 목록에 생깁니다.</li><li>계정(부계정)마다 <b>최근 5개</b>까지 남으며, 지금 사용 중인 계정의 기록을 보여 줍니다. 값이 같은 기록은 하나로 합칩니다.</li><li>날짜와 마릿수를 확인하고 고른 뒤 <b>복원</b>을 누릅니다. 복원하기 전 기록도 목록에 남아 다시 돌아올 수 있습니다.</li><li>방금 누른 것을 취소할 때는 <b>되돌리기(↩)</b>를 사용해 주세요.</li></ul>
 <h3>로그아웃</h3>
 <p><b>설정 → 계정 → 로그아웃</b>을 누르면 <b>이 기기의 기록을 지우고</b> 첫 화면으로 갑니다. 서버에 저장된 기록은 남아 있어 다시 로그인하면 내려받습니다. 서버에 저장됐는지 확인하지 못하면 한 번 더 묻습니다.</p>
 <p>30일 넘게 쓰지 않아 저절로 로그아웃되는 경우에는 기기의 기록을 지우지 않습니다.</p>
@@ -1273,7 +1315,7 @@
 <details class="faq"><summary>Q. 가입 확인 메일이 오지 않습니다.</summary><p>스팸함을 확인해 주세요. 잠시 기다려도 없으면 주소를 확인한 뒤 다시 시도해 주세요.</p></details>
 <details class="faq"><summary>Q. 로그아웃했더니 기록이 없어졌습니다.</summary><p>로그아웃하면 이 기기의 기록을 지웁니다. 같은 계정으로 다시 로그인하면 서버의 기록을 내려받습니다.</p></details>
 <details class="faq"><summary>Q. 다른 기기의 기록이 보이지 않습니다.</summary><p>두 기기가 같은 계정으로 로그인되어 있는지 <b>설정 → 계정</b>에서 확인하고, <b>지금 동기화</b>를 눌러 주세요. Google 로그인과 이메일 로그인은 주소가 다르면 서로 다른 계정입니다.</p></details>
-<details class="faq"><summary>Q. 기록이 사라졌습니다.</summary><p>브라우저의 방문 기록과 사이트 데이터를 삭제했거나, 다른 브라우저나 앱(홈 화면 앱 포함)에서 연 경우 기록이 보이지 않을 수 있습니다. 로그인해서 쓰던 기록은 같은 계정으로 로그인하면 내려받습니다. 백업 파일이 있다면 <b>가져오기</b>로 복구해 주세요. <a href="#" data-goto="11">부계정</a>을 쓴 적이 있다면 다른 계정이 선택되어 있거나 <b>부계정 사용</b>이 해제되어 있지 않은지 확인해 주세요.</p></details>
+<details class="faq"><summary>Q. 기록이 사라졌습니다.</summary><p>브라우저의 방문 기록과 사이트 데이터를 삭제했거나, 다른 브라우저나 앱(홈 화면 앱 포함)에서 연 경우 기록이 보이지 않을 수 있습니다. 로그인해서 쓰던 기록은 같은 계정으로 로그인하면 내려받습니다. 백업 파일이 있다면 <b>가져오기</b>로 복구해 주세요. 로그인해서 쓰던 중 기록이 예전과 달라졌다면 <b>설정 → 이전 기록 복원</b>으로 되돌릴 수 있습니다. (<a href="#" data-goto="13">계정과 동기화</a> 참고) <a href="#" data-goto="11">부계정</a>을 쓴 적이 있다면 다른 계정이 선택되어 있거나 <b>부계정 사용</b>이 해제되어 있지 않은지 확인해 주세요.</p></details>
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="7">희귀 데코</a><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="11">기록 관리하기</a></nav>
 <h2 id="help-15">참고) 블룸 내 피크민 검색 필터링 모음</h2>
 <p>피크민 블룸 <b>게임 안</b>에서 쓰는 검색어입니다. 도감의 검색 방법은 <a href="#" data-goto="8">검색과 필터</a>를 확인해 주세요.</p>
@@ -1303,7 +1345,7 @@
 <nav class="help-links"><b>바로가기</b><a href="#" data-goto="5">일반 피크민 관리하기</a><a href="#" data-goto="8">검색과 필터</a><a href="#" data-goto="14">자주 묻는 질문</a></nav>
 </template>
 
-<script id="catalog-data" type="application/json">{"version":2,"colors":[{"hex":"#e5484d","key":"빨강"},{"hex":"#eab308","key":"노랑"},{"hex":"#3b82f6","key":"파랑"},{"hex":"#a855f7","key":"보라"},{"hex":"#e5e7eb","key":"하양"},{"hex":"#f472b6","key":"날개"},{"hex":"#8a7f6d","key":"바위"},{"hex":"#22d3ee","key":"얼음"}],"goal":5,"locations":[{"id":1,"name":"레스토랑","items":[{"id":"L1-0","name":"셰프 모자(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L1-1","name":"셰프 모자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":2,"name":"카페","items":[{"id":"L2-0","name":"커피 잔(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L2-1","name":"커피 잔","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":3,"name":"디저트가게","items":[{"id":"L3-0","name":"마카롱","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L3-1","name":"도넛","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":4,"name":"영화관","items":[{"id":"L4-0","name":"팝콘","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":5,"name":"약국","items":[{"id":"U-mthcj0a8rljag","name":"칫솔(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L5-0","name":"칫솔","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":6,"name":"동물원","items":[{"id":"L6-0","name":"민들레","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":7,"name":"숲","items":[{"id":"U-mtuvtw58poc3w","name":"사슴벌레(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"U-mtuvtxfdmwmfi","name":"도토리(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L7-0","name":"사슴벌레","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L7-1","name":"도토리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":8,"name":"물가","items":[{"id":"L8-0","name":"루어(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true,"rowLayout":[3,4]},{"id":"L8-1","name":"루어","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":9,"name":"우체국","items":[{"id":"L9-0","name":"우표","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":10,"name":"미술관","items":[{"id":"L10-0","name":"액자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":11,"name":"공항","items":[{"id":"L11-0","name":"장난감 비행기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthcq0rz54njc","name":"공항 수화물 태그","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":12,"name":"역","items":[{"id":"U-mthcqt6yzln8g","name":"티켓(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L12-0","name":"종이기차","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"L12-1","name":"티켓","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mthinlt5cnf0r","name":"골드 티켓","colors":["빨강"],"optional":true}]},{"id":13,"name":"해변","items":[{"id":"L13-0","name":"조개껍데기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":14,"name":"햄버거가게","items":[{"id":"L14-0","name":"햄버거","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":15,"name":"편의점","items":[{"id":"L15-0","name":"병뚜껑","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"L15-1","name":"과자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":16,"name":"슈퍼마켓","items":[{"id":"L16-0","name":"바나나(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L16-1","name":"버섯","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L16-2","name":"바나나","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":17,"name":"베이커리","items":[{"id":"L17-0","name":"바게트(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L17-1","name":"바게트","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mtuvv4600s0b8","name":"페이스트리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":18,"name":"미용실","items":[{"id":"L18-0","name":"가위(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L18-1","name":"가위","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":19,"name":"패션","items":[{"id":"L19-0","name":"머리끈","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":20,"name":"공원","items":[{"id":"U-mthd6231pgm4o","name":"클로버(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"U-mthd6ged4nkp1","name":"네잎클로버(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L20-0","name":"클로버","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L20-1","name":"네잎클로버","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}],"unsure":true},{"id":21,"name":"도서관/서점","items":[{"id":"L21-0","name":"작은 책","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":22,"name":"길거리","items":[{"id":"L22-0","name":"코인(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L22-1","name":"스티커1(녹)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-2","name":"스티커2(청)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-3","name":"스티커3(황)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-4","name":"코인","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":23,"name":"초밥집","items":[{"id":"L23-0","name":"초밥","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":24,"name":"산","items":[{"id":"L24-0","name":"산 배지","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":25,"name":"스타디움","items":[{"id":"U-mthdlbnn0se1d","name":"스타디움 열쇠고리(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L25-0","name":"스타디움 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":26,"name":"비오는날","items":[{"id":"L26-0","name":"잎사귀 모자","colors":["파랑"],"colorTargets":{"파랑":3}}],"unsure":true},{"id":27,"name":"눈오는날","items":[{"id":"L27-0","name":"눈","colors":["파랑","하양","얼음"]}]},{"id":28,"name":"테마파크","items":[{"id":"L28-0","name":"테마파크 입장권","colors":["빨강","노랑","파랑"],"rowLayout":[3,3],"comboOrder":["빨강::0","노랑::0","파랑::0","빨강::1","노랑::1","파랑::1"],"colorTargets":{"노랑":2,"빨강":2,"파랑":2}}],"unsure":true},{"id":29,"name":"버스정류장","items":[{"id":"L29-0","name":"버스 종이모형","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":30,"name":"이탈리안 레스토랑","items":[{"id":"L30-0","name":"피자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L30-1","name":"파스타","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":31,"name":"라멘 가게","items":[{"id":"L31-0","name":"라멘 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":32,"name":"다리","items":[{"id":"L32-0","name":"다리 배지","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":33,"name":"호텔","items":[{"id":"L33-0","name":"호텔 비품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":34,"name":"화장품 가게","items":[{"id":"L34-0","name":"화장품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":35,"name":"제단과 사찰 🇯🇵","items":[{"id":"L35-0","name":"운세(대길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-1","name":"운세(길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-2","name":"운세(중길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-3","name":"운세(소길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-4","name":"운세(말길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}],"unsure":true},{"id":36,"name":"전자제품 매장","items":[{"id":"L36-0","name":"전지","colors":["노랑"],"rowLayout":[3,3],"colorTargets":{"노랑":6}},{"id":"U-mthdw6m9a38sf","name":"장식조명","colors":["노랑"],"colorTargets":{"노랑":2}}],"unsure":true},{"id":37,"name":"카레 레스토랑","items":[{"id":"L37-0","name":"카레 그릇","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":38,"name":"공구점","items":[{"id":"L38-0","name":"공구","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":39,"name":"대학 & 전문대학","items":[{"id":"L39-0","name":"대학 & 전문대학","colors":["빨강","노랑","파랑"]}]},{"id":40,"name":"멕시코 레스토랑","items":[{"id":"L40-0","name":"타코","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":41,"name":"빨레방 & 세탁소","items":[{"id":"L41-0","name":"세탁용품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":42,"name":"한식 레스토랑","items":[{"id":"L42-0","name":"김치","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":43,"name":"문구점","items":[{"id":"U-mthe08skgfsz8","name":"문구","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]}],"specialGroups":[{"id":"sg-mthez4xahm5n6","name":"슈퍼 마리오 열쇠고리","items":[{"id":"S-0","name":"슈퍼 마리오 열쇠고리","colors":["빨강","노랑","파랑","보라"]}]},{"id":"sg-mthez4xatpp32","name":"설날 장식물","items":[{"id":"S-1","name":"설날 장식물: 빨강","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mtheztwn4wxi7","name":"설날 장식물: 금색","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa96a2m","name":"체스 말","items":[{"id":"S-3","name":"체스 말","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4,3,4],"comboOrder":["빨강::0","노랑::0","파랑::0","보라::0","하양::0","날개::0","바위::1","빨강::1","노랑::1","파랑::1","보라::1","하양::1","날개::1","바위::0"],"colorTargets":{"날개":2,"노랑":2,"바위":2,"보라":2,"빨강":2,"파랑":2,"하양":2}}]},{"id":"sg-mthez4xaj1qex","name":"핑거보드","items":[{"id":"S-4","name":"핑거보드","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa20jh3","name":"화투","items":[{"id":"U-mtihbaw2nrwp7","name":"화투(볼륨1)","colors":["빨강","노랑","파랑","보라"],"comboOrder":["빨강","보라","바위","노랑"],"colorTargets":{"노랑":6,"보라":6,"빨강":6,"파랑":6}},{"id":"U-mtihdayo3zgdp","name":"화투(볼륨2)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"comboOrder":["빨강","노랑","파랑"],"colorTargets":{"날개":3,"노랑":2,"바위":3,"보라":2,"빨강":2,"파랑":2,"하양":2}}]},{"id":"sg-mx4psmqwcn00o","name":"핼러윈","items":[{"id":"S-7","name":"잭 오 랜턴","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf5xsjh01ph","name":"핼러윈 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf6exkkzr8l","name":"핼러윈 조명","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mvgsxk3s7kdah","name":"핼러윈 스테인드글라스","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xa115gh","name":"1주년 간식","items":[{"id":"S-10","name":"1주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa4kmnq","name":"코파이 우주복","items":[{"id":"S-11","name":"코파이 우주복","colors":["빨강","노랑","파랑"]}]},{"id":"sg-mthez4xa570ha","name":"손모아장갑","items":[{"id":"S-12","name":"손모아장갑","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xak0enm","name":"안경","items":[{"id":"S-13","name":"2023 안경","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf9rmlbyooo","name":"2024 안경","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q3t4l1lenn","name":"기념 스티커","items":[{"id":"S-15","name":"밸런타인 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfbdkl4enrq","name":"화이트데이 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfbpckfbmvg","name":"선물 스티커(금색)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q522nus4r5","name":"부활절","items":[{"id":"S-18","name":"이스터 에그","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfdeclwrnzf","name":"토끼 달걀","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xauu7pg","name":"운동화 열쇠고리","items":[{"id":"S-20","name":"운동화 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q65zqdh1it","name":"피크민 4","items":[{"id":"S-21","name":"피크민 4 우주선","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfetut1gqg2","name":"피크민 4 장난감","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xa67k2a","name":"마작패","items":[{"id":"S-23","name":"마작패","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[4,4,4,4,4,4,3],"comboOrder":["빨강::0","빨강::1","노랑::0","노랑::1","노랑::2","노랑::3","파랑::0","파랑::1","파랑::2","파랑::3","보라::0","보라::1","보라::2","보라::3","하양::1","하양::2","하양::0","하양::3","하양::4","날개::0","날개::1","날개::2","날개::3","바위::0","바위::1","바위::2","바위::3"],"colorTargets":{"날개":4,"노랑":4,"바위":4,"보라":4,"빨강":2,"파랑":4,"하양":5}}]},{"id":"sg-mx4qdneacepx3","name":"아이스크림","items":[{"id":"S-24","name":"클래식 아이스크림","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfkeitrtcws","name":"2024맛 아이스크림","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfjujpw6159","name":"엑스트라 플레이버 아이스크림","colors":["얼음"]}]},{"id":"sg-mx4qgbew8aw9h","name":"추억 퍼즐","items":[{"id":"S-27","name":"퍼즐: 2021년 가을추억","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfu02dtc2d6","name":"2022년 여름의 추억 퍼즐","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfujeib6ly6","name":"2023 여름의 추억 퍼즐","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfuyvgzb1hi","name":"퍼즐: 2024년 가을 추억","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qjqw4prg31","name":"계절 스티커","items":[{"id":"S-31","name":"봄 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwcm489k55","name":"여름 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwd867jscw","name":"가을 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4],"comboOrder":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"U-mthfwlpvosd7e","name":"겨울 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaxeojp","name":"트럼프 카드","items":[{"id":"U-mx4qnsaqu9gwo","name":"트럼프 카드","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[4,4,4,4,4,4,3],"colorTargets":{"날개":4,"노랑":4,"바위":4,"보라":4,"빨강":4,"파랑":4,"하양":3}}]},{"id":"sg-mthez4xayqnut","name":"치즈","items":[{"id":"S-36","name":"치즈","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xalvvn0","name":"산호","items":[{"id":"S-37","name":"산호","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xab0dy9","name":"페인트","items":[{"id":"S-38","name":"페인트","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xajw06i","name":"로제트","items":[{"id":"S-39","name":"로제트","colors":["빨강","노랑","파랑","보라"]}]},{"id":"sg-mx4pwomsrlm2s","name":"3주년 컵케이크","items":[{"id":"U-mthg8r8nqjh2e","name":"3주년 컵케이크","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qxf44nvbzq","name":"방울 장식","pins":[{"to":"2026-12-31","from":"2026-12-01","slot":"rerun2","label":"홀리데이 이벤트","month":"2026-12"}],"items":[{"id":"S-42","name":"방울 장식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaxnmqi","name":"2025 폭죽","pins":[{"to":"2027-01-31","from":"2027-01-01","slot":"rerun2","label":"화과자 이벤트","month":"2027-01"}],"items":[{"id":"S-43","name":"2025 폭죽","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa04zgc","name":"초콜릿","items":[{"id":"S-44","name":"초콜릿","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xat94sn","name":"리우 카니발","items":[{"id":"S-45","name":"리우 카니발","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa4q5ci","name":"애프터눈 티","items":[{"id":"S-46","name":"애프터눈 티","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa7wp07","name":"닌텐도 콘솔 1980~1995","items":[{"id":"S-47","name":"닌텐도 콘솔 1980~1995","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4r182ykeash","name":"브라스 밴드 미니어처 악기","items":[{"id":"S-48","name":"브라스 밴드 미니어처 악기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaqg2rr","name":"서프보드 열쇠고리","items":[{"id":"S-49","name":"서프보드 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xatcs26","name":"빙수","items":[{"id":"S-50","name":"빙수","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xaynpxl","name":"월병","items":[{"id":"S-51","name":"월병","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xaos079","name":"사진 배지","items":[{"id":"S-52","name":"사진 배지","colors":["빨강"]}]},{"id":"sg-mthez4xaa3tp8","name":"칼라베라","items":[{"id":"S-53","name":"칼라베라","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4pwn6o2903q","name":"4주년 이벤트","items":[{"id":"U-mthgfdclxnmce","name":"4주년 꽃 상자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mthgftsax0lqq","name":"4주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qxdpnnibf8","name":"2025 장식","pins":[{"to":"2026-12-31","from":"2026-12-01","slot":"rerun1","label":"홀리데이 이벤트","month":"2026-12"}],"items":[{"id":"U-mthggutcnrqyx","name":"2025 장식","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xada7y6","name":"쪽쪽이","items":[{"id":"S-57","name":"쪽쪽이","colors":["빨강"]}]},{"id":"sg-mthghxklclsx4","name":"오세치","pins":[{"to":"2027-01-31","from":"2027-01-01","slot":"rerun1","label":"화과자 이벤트","month":"2027-01"}],"items":[{"id":"U-mthgibiqwzzrv","name":"오세치","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4qyr6sstvpn","name":"2026 초콜릿","items":[{"id":"U-mthgiuh4pkiq9","name":"2026 초콜릿","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgjncggtq4z","name":"색색 가루","items":[{"id":"U-mthgjydl3qrhs","name":"색색 가루","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgkrzplmjl2","name":"클롬펜 열쇠고리","items":[{"id":"U-mthgl1vghirj5","name":"클롬펜 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthglplhixlhv","name":"게임 팩","items":[{"id":"U-mthglybo9qqdl","name":"게임 팩","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgmgcrw30gs","name":"화관","items":[{"id":"U-mthgmo489djjr","name":"화관","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4r16yo3ldhr","name":"오케스트라 미니어처 악기","items":[{"id":"U-mthgnbwk25urv","name":"오케스트라 미니어처 악기","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgnyofvd56u","name":"발리 조각물","items":[{"id":"U-mthgo5yq8y039","name":"발리 조각물","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgokbf52x7i","name":"소시지","items":[{"id":"U-mthgot1rqngn6","name":"소시지","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4pwhya1furk","name":"5주년 이벤트","items":[{"id":"U-mvxwwrqioueyn","name":"5주년 토이 주얼리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mwcb9hyckt9ku","name":"5주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4r80ipaj1mm","name":"핸드벨","pins":[{"to":"2026-12-31","from":"2026-12-01","slot":"main","label":"홀리데이 이벤트","month":"2026-12"}],"items":[{"id":"U-mx4r88vwhrvh6","name":"핸드벨","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-my6p36rayye4h","name":"화과자","pins":[{"to":"2027-01-31","from":"2027-01-01","slot":"main","label":"화과자 이벤트","month":"2027-01"}],"items":[{"id":"U-my6p3hqbn51m6","name":"화과자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"hidden":true,"openOn":"2027-01-01"}],"hidden":true,"openOn":"2027-01-01"},{"id":"sg-mthez4xaqegts","name":"금색 장난감 비행기","items":[{"id":"S-59","name":"금색 장난감 비행기","colors":["노랑"]}]}],"rev":1}</script>
+<script id="catalog-data" type="application/json">{"version":2,"colors":[{"hex":"#e5484d","key":"빨강"},{"hex":"#eab308","key":"노랑"},{"hex":"#3b82f6","key":"파랑"},{"hex":"#a855f7","key":"보라"},{"hex":"#e5e7eb","key":"하양"},{"hex":"#f472b6","key":"날개"},{"hex":"#8a7f6d","key":"바위"},{"hex":"#22d3ee","key":"얼음"}],"goal":5,"locations":[{"id":1,"name":"레스토랑","items":[{"id":"L1-0","name":"셰프 모자(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L1-1","name":"셰프 모자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":2,"name":"카페","items":[{"id":"L2-0","name":"커피 잔(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L2-1","name":"커피 잔","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":3,"name":"디저트가게","items":[{"id":"L3-0","name":"마카롱","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L3-1","name":"도넛","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":4,"name":"영화관","items":[{"id":"L4-0","name":"팝콘","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":5,"name":"약국","items":[{"id":"U-mthcj0a8rljag","name":"칫솔(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L5-0","name":"칫솔","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":6,"name":"동물원","items":[{"id":"L6-0","name":"민들레","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":7,"name":"숲","items":[{"id":"U-mtuvtw58poc3w","name":"사슴벌레(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"U-mtuvtxfdmwmfi","name":"도토리(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L7-0","name":"사슴벌레","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L7-1","name":"도토리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":8,"name":"물가","items":[{"id":"L8-0","name":"루어(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true,"rowLayout":[3,4]},{"id":"L8-1","name":"루어","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":9,"name":"우체국","items":[{"id":"L9-0","name":"우표","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":10,"name":"미술관","items":[{"id":"L10-0","name":"액자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":11,"name":"공항","items":[{"id":"L11-0","name":"장난감 비행기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthcq0rz54njc","name":"공항 수하물 태그","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":12,"name":"역","items":[{"id":"U-mthcqt6yzln8g","name":"티켓(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L12-0","name":"종이기차","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"L12-1","name":"티켓","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mthinlt5cnf0r","name":"골드 티켓","colors":["빨강"],"optional":true}]},{"id":13,"name":"해변","items":[{"id":"L13-0","name":"조개껍데기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":14,"name":"햄버거가게","items":[{"id":"L14-0","name":"햄버거","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":15,"name":"편의점","items":[{"id":"L15-0","name":"병뚜껑","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"L15-1","name":"과자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":16,"name":"슈퍼마켓","items":[{"id":"L16-0","name":"바나나(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L16-1","name":"버섯","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L16-2","name":"바나나","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":17,"name":"베이커리","items":[{"id":"L17-0","name":"바게트(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L17-1","name":"바게트","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mtuvv4600s0b8","name":"페이스트리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":18,"name":"미용실","items":[{"id":"L18-0","name":"가위(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"isRare":true},{"id":"L18-1","name":"가위","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":19,"name":"패션","items":[{"id":"L19-0","name":"머리끈","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":20,"name":"공원","items":[{"id":"U-mthd6231pgm4o","name":"클로버(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"U-mthd6ged4nkp1","name":"네잎클로버(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L20-0","name":"클로버","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L20-1","name":"네잎클로버","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}],"unsure":true},{"id":21,"name":"도서관/서점","items":[{"id":"L21-0","name":"작은 책","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":22,"name":"길거리","items":[{"id":"L22-0","name":"코인(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L22-1","name":"스티커1(녹)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-2","name":"스티커2(청)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-3","name":"스티커3(황)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"L22-4","name":"코인","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":23,"name":"초밥집","items":[{"id":"L23-0","name":"초밥","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":24,"name":"산","items":[{"id":"L24-0","name":"산 배지","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":25,"name":"스타디움","items":[{"id":"U-mthdlbnn0se1d","name":"스타디움 열쇠고리(희귀)","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"isRare":true},{"id":"L25-0","name":"스타디움 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":26,"name":"비오는날","items":[{"id":"L26-0","name":"잎사귀 모자","colors":["파랑"],"colorTargets":{"파랑":3}}],"unsure":true},{"id":27,"name":"눈오는날","items":[{"id":"L27-0","name":"눈","colors":["파랑","하양","얼음"]}]},{"id":28,"name":"테마파크","items":[{"id":"L28-0","name":"테마파크 입장권","colors":["빨강","노랑","파랑"],"rowLayout":[3,3],"comboOrder":["빨강::0","노랑::0","파랑::0","빨강::1","노랑::1","파랑::1"],"colorTargets":{"노랑":2,"빨강":2,"파랑":2}}],"unsure":true},{"id":29,"name":"버스정류장","items":[{"id":"L29-0","name":"버스 종이모형","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":30,"name":"이탈리안 레스토랑","items":[{"id":"L30-0","name":"피자","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L30-1","name":"파스타","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":31,"name":"라멘 가게","items":[{"id":"L31-0","name":"라멘 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":32,"name":"다리","items":[{"id":"L32-0","name":"다리 배지","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":33,"name":"호텔","items":[{"id":"L33-0","name":"호텔 비품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":34,"name":"화장품 가게","items":[{"id":"L34-0","name":"화장품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":35,"name":"제단과 사찰 🇯🇵","items":[{"id":"L35-0","name":"운세(대길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-1","name":"운세(길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-2","name":"운세(중길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-3","name":"운세(소길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"L35-4","name":"운세(말길)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}],"unsure":true},{"id":36,"name":"전자제품 매장","items":[{"id":"L36-0","name":"전지","colors":["노랑"],"rowLayout":[3,3],"colorTargets":{"노랑":6}},{"id":"U-mthdw6m9a38sf","name":"장식조명","colors":["노랑"],"colorTargets":{"노랑":2}}],"unsure":true},{"id":37,"name":"카레 레스토랑","items":[{"id":"L37-0","name":"카레 그릇","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":38,"name":"공구점","items":[{"id":"L38-0","name":"공구","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":39,"name":"대학 & 전문대학","items":[{"id":"L39-0","name":"대학 & 전문대학","colors":["빨강","노랑","파랑"]}]},{"id":40,"name":"멕시코 레스토랑","items":[{"id":"L40-0","name":"타코","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":41,"name":"빨레방 & 세탁소","items":[{"id":"L41-0","name":"세탁용품","colors":["빨강","노랑","파랑","보라","하양","날개","바위"]}]},{"id":42,"name":"한식 레스토랑","items":[{"id":"L42-0","name":"김치","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":43,"name":"문구점","items":[{"id":"U-mthe08skgfsz8","name":"문구","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]}],"specialGroups":[{"id":"sg-mthez4xahm5n6","name":"슈퍼 마리오 열쇠고리","items":[{"id":"S-0","name":"슈퍼 마리오 열쇠고리","colors":["빨강","노랑","파랑","보라"]}]},{"id":"sg-mthez4xatpp32","name":"설날 장식물","items":[{"id":"S-1","name":"설날 장식물: 빨강","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mtheztwn4wxi7","name":"설날 장식물: 금색","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa96a2m","name":"체스 말","items":[{"id":"S-3","name":"체스 말","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4,3,4],"comboOrder":["빨강::0","노랑::0","파랑::0","보라::0","하양::0","날개::0","바위::1","빨강::1","노랑::1","파랑::1","보라::1","하양::1","날개::1","바위::0"],"colorTargets":{"날개":2,"노랑":2,"바위":2,"보라":2,"빨강":2,"파랑":2,"하양":2}}]},{"id":"sg-mthez4xaj1qex","name":"핑거보드","items":[{"id":"S-4","name":"핑거보드","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa20jh3","name":"화투","items":[{"id":"U-mtihbaw2nrwp7","name":"화투(볼륨1)","colors":["빨강","노랑","파랑","보라"],"comboOrder":["빨강","보라","바위","노랑"],"colorTargets":{"노랑":6,"보라":6,"빨강":6,"파랑":6}},{"id":"U-mtihdayo3zgdp","name":"화투(볼륨2)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"comboOrder":["빨강","노랑","파랑"],"colorTargets":{"날개":3,"노랑":2,"바위":3,"보라":2,"빨강":2,"파랑":2,"하양":2}}]},{"id":"sg-mx4psmqwcn00o","name":"핼러윈","items":[{"id":"S-7","name":"잭 오 랜턴","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf5xsjh01ph","name":"핼러윈 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf6exkkzr8l","name":"핼러윈 조명","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mvgsxk3s7kdah","name":"핼러윈 스테인드글라스","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xa115gh","name":"1주년 간식","items":[{"id":"S-10","name":"1주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa4kmnq","name":"코파이 우주복","items":[{"id":"S-11","name":"코파이 우주복","colors":["빨강","노랑","파랑"]}]},{"id":"sg-mthez4xa570ha","name":"손모아장갑","items":[{"id":"S-12","name":"손모아장갑","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xak0enm","name":"안경","items":[{"id":"S-13","name":"2023 안경","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthf9rmlbyooo","name":"2024 안경","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q3t4l1lenn","name":"기념 스티커","items":[{"id":"S-15","name":"밸런타인 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfbdkl4enrq","name":"화이트데이 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfbpckfbmvg","name":"선물 스티커(금색)","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q522nus4r5","name":"부활절","items":[{"id":"S-18","name":"이스터 에그","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfdeclwrnzf","name":"토끼 달걀","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xauu7pg","name":"운동화 열쇠고리","items":[{"id":"S-20","name":"운동화 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4q65zqdh1it","name":"피크민 4","items":[{"id":"S-21","name":"피크민 4 우주선","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfetut1gqg2","name":"피크민 4 장난감","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xa67k2a","name":"마작패","items":[{"id":"S-23","name":"마작패","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[4,4,4,4,4,4,3],"comboOrder":["빨강::0","빨강::1","노랑::0","노랑::1","노랑::2","노랑::3","파랑::0","파랑::1","파랑::2","파랑::3","보라::0","보라::1","보라::2","보라::3","하양::1","하양::2","하양::0","하양::3","하양::4","날개::0","날개::1","날개::2","날개::3","바위::0","바위::1","바위::2","바위::3"],"colorTargets":{"날개":4,"노랑":4,"바위":4,"보라":4,"빨강":2,"파랑":4,"하양":5}}]},{"id":"sg-mx4qdneacepx3","name":"아이스크림","items":[{"id":"S-24","name":"클래식 아이스크림","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfkeitrtcws","name":"2024맛 아이스크림","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfjujpw6159","name":"엑스트라 플레이버 아이스크림","colors":["얼음"]}]},{"id":"sg-mx4qgbew8aw9h","name":"추억 퍼즐","items":[{"id":"S-27","name":"퍼즐: 2021년 가을추억","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfu02dtc2d6","name":"2022년 여름의 추억 퍼즐","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfujeib6ly6","name":"2023 여름의 추억 퍼즐","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfuyvgzb1hi","name":"퍼즐: 2024년 가을 추억","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qjqw4prg31","name":"계절 스티커","items":[{"id":"S-31","name":"봄 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwcm489k55","name":"여름 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]},{"id":"U-mthfwd867jscw","name":"가을 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4],"comboOrder":["빨강","노랑","파랑","보라","하양","날개","바위"]},{"id":"U-mthfwlpvosd7e","name":"겨울 스티커","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaxeojp","name":"트럼프 카드","items":[{"id":"U-mx4qnsaqu9gwo","name":"트럼프 카드","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[4,4,4,4,4,4,3],"colorTargets":{"날개":4,"노랑":4,"바위":4,"보라":4,"빨강":4,"파랑":4,"하양":3}}]},{"id":"sg-mthez4xayqnut","name":"치즈","items":[{"id":"S-36","name":"치즈","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xalvvn0","name":"산호","items":[{"id":"S-37","name":"산호","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xab0dy9","name":"페인트","items":[{"id":"S-38","name":"페인트","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xajw06i","name":"로제트","items":[{"id":"S-39","name":"로제트","colors":["빨강","노랑","파랑","보라"]}]},{"id":"sg-mx4pwomsrlm2s","name":"3주년 컵케이크","items":[{"id":"U-mthg8r8nqjh2e","name":"3주년 컵케이크","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qxf44nvbzq","name":"방울 장식","pins":[{"to":"2026-12-31","from":"2026-12-01","slot":"rerun2","label":"홀리데이 이벤트","month":"2026-12"}],"items":[{"id":"S-42","name":"방울 장식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaxnmqi","name":"2025 폭죽","pins":[{"to":"2027-01-31","from":"2027-01-01","slot":"rerun2","label":"화과자 이벤트","month":"2027-01"}],"items":[{"id":"S-43","name":"2025 폭죽","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa04zgc","name":"초콜릿","items":[{"id":"S-44","name":"초콜릿","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xat94sn","name":"리우 카니발","items":[{"id":"S-45","name":"리우 카니발","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa4q5ci","name":"애프터눈 티","items":[{"id":"S-46","name":"애프터눈 티","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xa7wp07","name":"닌텐도 콘솔 1980~1995","items":[{"id":"S-47","name":"닌텐도 콘솔 1980~1995","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4r182ykeash","name":"브라스 밴드 미니어처 악기","items":[{"id":"S-48","name":"브라스 밴드 미니어처 악기","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xaqg2rr","name":"서프보드 열쇠고리","items":[{"id":"S-49","name":"서프보드 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mthez4xatcs26","name":"빙수","items":[{"id":"S-50","name":"빙수","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xaynpxl","name":"월병","items":[{"id":"S-51","name":"월병","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xaos079","name":"사진 배지","items":[{"id":"S-52","name":"사진 배지","colors":["빨강"]}]},{"id":"sg-mthez4xaa3tp8","name":"칼라베라","items":[{"id":"S-53","name":"칼라베라","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4pwn6o2903q","name":"4주년 이벤트","items":[{"id":"U-mthgfdclxnmce","name":"4주년 꽃 상자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mthgftsax0lqq","name":"4주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4qxdpnnibf8","name":"2025 장식","pins":[{"to":"2026-12-31","from":"2026-12-01","slot":"rerun1","label":"홀리데이 이벤트","month":"2026-12"}],"items":[{"id":"U-mthggutcnrqyx","name":"2025 장식","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthez4xada7y6","name":"쪽쪽이","items":[{"id":"S-57","name":"쪽쪽이","colors":["빨강"]}]},{"id":"sg-mthghxklclsx4","name":"오세치","pins":[{"to":"2027-01-31","from":"2027-01-01","slot":"rerun1","label":"화과자 이벤트","month":"2027-01"}],"items":[{"id":"U-mthgibiqwzzrv","name":"오세치","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4qyr6sstvpn","name":"2026 초콜릿","items":[{"id":"U-mthgiuh4pkiq9","name":"2026 초콜릿","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgjncggtq4z","name":"색색 가루","items":[{"id":"U-mthgjydl3qrhs","name":"색색 가루","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgkrzplmjl2","name":"클롬펜 열쇠고리","items":[{"id":"U-mthgl1vghirj5","name":"클롬펜 열쇠고리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthglplhixlhv","name":"게임 팩","items":[{"id":"U-mthglybo9qqdl","name":"게임 팩","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgmgcrw30gs","name":"화관","items":[{"id":"U-mthgmo489djjr","name":"화관","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4r16yo3ldhr","name":"오케스트라 미니어처 악기","items":[{"id":"U-mthgnbwk25urv","name":"오케스트라 미니어처 악기","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgnyofvd56u","name":"발리 조각물","items":[{"id":"U-mthgo5yq8y039","name":"발리 조각물","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mthgokbf52x7i","name":"소시지","items":[{"id":"U-mthgot1rqngn6","name":"소시지","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-mx4pwhya1furk","name":"5주년 이벤트","items":[{"id":"U-mvxwwrqioueyn","name":"5주년 토이 주얼리","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]},{"id":"U-mwcb9hyckt9ku","name":"5주년 간식","colors":["빨강","노랑","파랑","보라","하양","날개","바위"],"rowLayout":[3,4]}]},{"id":"sg-mx4r80ipaj1mm","name":"핸드벨","pins":[{"to":"2026-12-31","from":"2026-12-01","slot":"main","label":"홀리데이 이벤트","month":"2026-12"}],"items":[{"id":"U-mx4r88vwhrvh6","name":"핸드벨","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"]}]},{"id":"sg-my6p36rayye4h","name":"화과자","pins":[{"to":"2027-01-31","from":"2027-01-01","slot":"main","label":"화과자 이벤트","month":"2027-01"}],"items":[{"id":"U-my6p3hqbn51m6","name":"화과자","colors":["빨강","노랑","파랑","보라","하양","날개","바위","얼음"],"hidden":true,"openOn":"2027-01-01"}],"hidden":true,"openOn":"2027-01-01"},{"id":"sg-mthez4xaqegts","name":"금색 장난감 비행기","items":[{"id":"S-59","name":"금색 장난감 비행기","colors":["노랑"]}]}],"rev":1}</script>
 <script>
 (function(){
   "use strict";
@@ -1409,7 +1451,7 @@
     });
     return moved;
   }
-  // 저장해 둔 구성에 불확실 알 설정이 아직 없으면 기본 구성을 따른다(편집에서 끄면 false로 남는다)
+  // 저장해 둔 구성에 불확실한 일반 피크민 설정이 아직 없으면 기본 구성을 따른다(편집에서 끄면 false로 남는다)
   function defaultUnsure(){
     var set = false;
     CATALOG.locations.forEach(function(g){
@@ -1424,13 +1466,29 @@
     var fixed = false;
     (CATALOG.locations || []).forEach(function(g){
       if(g.name === '맥시코 레스토랑'){ g.name = '멕시코 레스토랑'; fixed = true; }
+      (g.items || []).forEach(function(it){
+        if(it.name === '공항 수화물 태그'){ it.name = '공항 수하물 태그'; fixed = true; }
+      });
     });
     return fixed;
   }
   if([stripCatalogImages(), migrateReleaseDates(), defaultUnsure(), fixCatalogTypos()].indexOf(true) !== -1) saveCatalog();
 
+  // 기록 값은 화면의 HTML에 들어가므로 숫자, 참/거짓, 문자 목록만 받는다. 가져온 백업이나 서버 기록에
+  // 태그가 든 문자열이 있으면 버린다(실행되면 저장된 로그인을 읽을 수 있다)
+  function cleanRecord(obj){
+    var out = {};
+    if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    Object.keys(obj).forEach(function(k){
+      var v = obj[k];
+      if(typeof v === 'string' && /^\d+$/.test(v)) v = Number(v);
+      if(typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) out[k] = v;
+      else if(Array.isArray(v)) out[k] = v.filter(function(x){ return typeof x === 'string' && !/[<>"'&]/.test(x); });
+    });
+    return out;
+  }
   var state = {};
-  try { state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch(e){ state = {}; }
+  try { state = cleanRecord(JSON.parse(localStorage.getItem(STATE_KEY) || '{}')); } catch(e){ state = {}; }
   // 예전(색상별 전역) 대기 피크민 기록은 아이템 단위 구조로 대체됐으니 정리한다
   (function(){
     var hadOld = false;
@@ -1583,7 +1641,7 @@
   // 위치 데코 제작 재료 개념이라 위치 탭 아이템에서만 관리한다.
   var WAIT_KEY = 'pikminDecoWait_v1' + ACC_SUFFIX;
   var waitState = {};
-  try { waitState = JSON.parse(localStorage.getItem(WAIT_KEY) || '{}'); } catch(e){ waitState = {}; }
+  try { waitState = cleanRecord(JSON.parse(localStorage.getItem(WAIT_KEY) || '{}')); } catch(e){ waitState = {}; }
   function saveWaitState(){ try{ localStorage.setItem(WAIT_KEY, JSON.stringify(waitState)); }catch(e){} noteChange(); }
   // 일반 피크민은 칩(콤보)마다 따로 적고 키는 콤보 키와 같다. 한 색이 여러 칸이면
   // color 자리에 comboToken(색::번호)을 넣는다. 색 전체의 합은 itemWait.
@@ -1600,7 +1658,7 @@
     Object.keys(waitState).forEach(function(k){ if(k === plain || k.indexOf(plain + '::') === 0) delete waitState[k]; });
   }
   // 칸 구성과 맞지 않는 일반 피크민(예전의 색별 기록, 분할 알 개수를 바꾼 데코)을 옮긴다.
-  // 어느 칸인지 알 수 없으므로 불확실을 쓰는 곳은 불확실 알로, 아니면 첫 칸에 둔다.
+  // 어느 칸인지 알 수 없으므로 불확실을 쓰는 곳은 불확실한 일반 피크민으로, 아니면 첫 칸에 둔다.
   function normalizeSlotWaits(){
     var changed = false;
     CATALOG.locations.forEach(function(g){
@@ -1807,7 +1865,7 @@
     if(mode === 'wait') return '<div class="headcount-line">총 ' + (deco+wait) + '마리 <span class="hc-wait">일반 ' + wait + '</span></div>';
     return '<div class="headcount-line">총 ' + (deco+wait) + '마리 <span class="hc-deco">데코 ' + deco + '</span> · <span class="hc-wait">일반 ' + wait + '</span></div>';
   }
-  // ---------- 불확실 알 ----------
+  // ---------- 불확실한 일반 피크민 ----------
   // 어느 분류인지 가리기 어려운 일반 피크민을 카테고리(group.unsure)에 임시로 적어 둔다. 일반 피크민과
   // 같은 저장소에 'unsure-카테고리::색'으로 두어 백업·초기화·되돌리기에 함께 담긴다.
   // 마릿수에는 넣지만, 어느 데코가 될지 모르므로 클리어 예정과 희귀 예상 레벨에서는 뺀다.
@@ -1823,7 +1881,7 @@
       return filtered && !colorPassesFilters(c) ? s : s + getWait(unsureId(group), c);
     }, 0);
   }
-  // 불확실 알은 어느 데코가 될지 모르므로, "일반" 검색에서는 그 색을 가진 데코를 모두 후보로 친다
+  // 불확실한 일반 피크민은 어느 데코가 될지 모르므로, "일반" 검색에서는 그 색을 가진 데코를 모두 후보로 친다
   function itemMayBeUnsure(item, group){
     if(!group.unsure || !itemHasWait(item, 'loc')) return false;
     return item.colors.some(function(c){
@@ -1887,8 +1945,8 @@
       '<span class="inner" style="background:' + bg + '"><span class="dot" style="--dotcolor:' + hex + '"><i></i></span></span></button>' +
       '<span class="n">' + n + '</span></div>';
   }
-  // from: 늘린 만큼 빼 올 불확실 알의 카테고리. session.borrowed에 이 창에서 빼 온 수를 적어,
-  // 줄일 때는 그만큼 돌려놓는다(잘못 눌러도 불확실 알이 줄지 않게).
+  // from: 늘린 만큼 빼 올 불확실한 일반 피크민의 카테고리. session.borrowed에 이 창에서 빼 온 수를 적어,
+  // 줄일 때는 그만큼 돌려놓는다(잘못 눌러도 불확실한 일반 피크민이 줄지 않게).
   function setEggCount(cb, val, from, session){
     var id = cb.key.split('::')[0], slot = comboToken(cb), before = getWait(id, slot);
     setWait(id, slot, val);
@@ -1972,7 +2030,7 @@
   }
   function openItemWaitModal(item){
     var found = findItemAndList(item.id);
-    // 초기 설정(옮겨 적는 중)에는 불확실 알에서 빼지 않는다
+    // 초기 설정(옮겨 적는 중)에는 불확실한 일반 피크민에서 빼지 않는다
     var from = !setupMode && found && found.kind === 'loc' && found.group.unsure ? found.group : null;
     openEggModal({title: '일반 피크민 · ' + item.name, combos: itemCombos(item), rowLayout: item.rowLayout, from: from,
       hint: '이 데코로 태어나기로 정해졌지만 아직 데코를 입지 않은 일반 피크민이에요.' +
@@ -1999,7 +2057,7 @@
   function unsureEggText(group){ return '🥚' + (unsureTotal(group, true) || ''); }
   function unsureRowHtml(group){
     return '<div class="unsure-row"><span class="unsure-name">불확실</span>' +
-      '<button type="button" class="unsureBtn" data-group="' + group.id + '" title="불확실 일반 피크민" aria-label="불확실 일반 피크민">' + unsureEggText(group) + '</button>' +
+      '<button type="button" class="unsureBtn" data-group="' + group.id + '" title="불확실한 일반 피크민" aria-label="불확실한 일반 피크민">' + unsureEggText(group) + '</button>' +
       '<button type="button" class="unsureHelpBtn" title="' + UNSURE_GUIDE_TITLE + '" aria-label="' + UNSURE_GUIDE_TITLE + '">?</button></div>';
   }
 
@@ -2625,7 +2683,7 @@
   function groupsFor(kind){ return kind==='special' ? CATALOG.specialGroups : CATALOG.locations; }
   function unsureCheckboxHtml(checked){
     return '<label class="customToggleRow"><input type="checkbox" id="fUnsure"' + (checked?' checked':'') +
-      '> 불확실 알 사용 (어느 분류인지 가리기 어려운 일반 피크민을 임시로 적는 칸)</label>';
+      '> 불확실한 일반 피크민 사용 (어느 분류인지 가리기 어려운 일반 피크민을 임시로 적는 칸)</label>';
   }
   function addGroup(kind){
     var label = kind==='special' ? '스페셜 카테고리' : '위치(카테고리)';
@@ -3260,7 +3318,8 @@
   // 클리어 안내: "완료까지 N종"(희귀 해금 전에는 "해금까지 N종") 아래에 남은 데코를 칩으로 보여 준다(칩 하나 = 데코 하나, 안의 점 = 남은 색).
   // 칩을 누르면 그 카테고리를 펼치고 해당 데코로 이동한다. 칩은 최대 4개까지, 나머지는 +N으로 줄인다.
   var ALMOST_CHIP_MAX = 4;
-  function almostBannerHtml(missingList, toUnlock){
+  // colorLabel이 있으면 색 필터 중이라 그 색만 넘겨받은 것이다
+  function almostBannerHtml(missingList, toUnlock, colorLabel){
     if(!missingList || !missingList.length) return '';
     var meta = colorMeta(missingList[0].color);
     var order = [], byItem = {}, remaining = 0;
@@ -3281,7 +3340,8 @@
         '<span class="la-name">' + esc(d.name) + '</span>' + dots + '</button>';
     }).join('');
     var more = order.length > ALMOST_CHIP_MAX ? '<span class="la-more">+' + (order.length - ALMOST_CHIP_MAX) + '</span>' : '';
-    return '<div class="loc-almost" style="--ac:' + meta.hex + '"><div class="la-label">' + (toUnlock ? '해금까지' : '완료까지') + ' <b>' + remaining + '종</b></div>' +
+    return '<div class="loc-almost" style="--ac:' + meta.hex + '"><div class="la-label">' + (!colorLabel ? (toUnlock ? '해금까지' : '완료까지') :
+        (toUnlock ? '해금까지 ' : '') + esc(colorLabel)) + ' <b>' + remaining + '종</b>' + (colorLabel && !toUnlock ? ' 남음' : '') + '</div>' +
       '<div class="la-chips">' + shown + more + '</div></div>';
   }
 
@@ -3569,14 +3629,37 @@
     if(curTab === 'dashboard') return;
     var st = filteredTabStats();
     // 전체 → 데코 → 일반 순서, 활성화 종류는 구분선 뒤에 따로 두고, 필터 중에는 카테고리 수를 붙인다
-    document.getElementById('tabStats').innerHTML = (curTab === 'special' ?
-      '<span>데코 <b class="ts-deco">' + st.deco + '</b>마리</span>' :
-      '<span>전체 <b>' + (st.deco + st.wait) + '</b>마리</span>' +
+    // ts-long은 좁아서 한 줄에 안 들어갈 때 감추고, ts-short는 그때만 보인다
+    function long(text){ return '<span class="ts-long">' + text + '</span>'; }
+    var el = document.getElementById('tabStats');
+    el.innerHTML = (curTab === 'special' ?
+      '<span>데코 <b class="ts-deco">' + st.deco + '</b>' + long('마리') + '</span>' :
+      '<span>전체 <b>' + (st.deco + st.wait) + '</b>' + long('마리') + '</span>' +
       '<span>데코 <b class="ts-deco">' + st.deco + '</b></span>' +
       '<span>일반 <b class="ts-wait">' + st.wait + '</b></span>') +
-      '<span class="ts-sep">활성화 종류 <b>' + st.existOwned + '/' + st.existTotal + '</b></span>' +
-      (filterActive() ? '<span><b>' + st.groups + '</b>개 카테고리</span>' : '');
+      '<span class="ts-sep">' + long('활성화 ') + '종류 <b>' + st.existOwned + '/' + st.existTotal + '</b></span>' +
+      (filterActive() ? '<span><b>' + st.groups + '</b>' + long('개 카테고리') + '<span class="ts-short">곳</span></span>' : '');
+    fitTabStats();
   }
+  // 요약 줄은 한 줄로 둔다: 넘치면 문구를 줄이고, 그래도 넘치면(큰 글자 설정 등) 글자를 줄인다
+  function fitTabStats(){
+    var el = document.getElementById('tabStats');
+    el.classList.remove('short', 'wrap');
+    el.style.fontSize = '';
+    function over(){ return el.scrollWidth > el.clientWidth + 1; }
+    if(!el.clientWidth || !over()) return;
+    el.classList.add('short');
+    for(var size = 11; over() && size >= 9.5; size -= 0.5) el.style.fontSize = size + 'px';
+    if(over()) el.classList.add('wrap');
+  }
+  // 창 크기나 옆의 "클리어 예정" 칸 때문에 폭이 바뀌면 다시 맞춘다
+  var tabStatsWidth = 0;
+  new ResizeObserver(function(entries){
+    var width = entries[0].contentRect.width;
+    if(width === tabStatsWidth) return;
+    tabStatsWidth = width;
+    fitTabStats();
+  }).observe(document.getElementById('tabStats'));
   // 클리어 예정: 수집을 시작했고 남은 종류가 10개 이하인 위치 카테고리 중 3곳.
   // 일반 피크민으로 바로 채울 수 있는 종류가 있는 곳이 먼저, 그다음은 남은 종류가 적은 순이다.
   var ALMOST_LIST_MAX = 10;
@@ -4252,6 +4335,35 @@
     return true;
   }
 
+  // 카테고리 카드의 "모은 종류/전체"와 막대는 색 필터를 켜면 그 색만 센다(✅·🏅와 테두리는 전체 기준)
+  function updateLocCount(locEl, group){
+    var owned = 0, total = 0;
+    releasedItems(group).forEach(function(it){
+      if(it.optional) return;
+      itemCombos(it).forEach(function(cb){
+        if(!colorPassesFilters(cb.color)) return;
+        total += 1;
+        if(isCollected(cb.key)) owned += 1;
+      });
+    });
+    locEl.querySelector('.loc-count').textContent = owned + '/' + total;
+    locEl.querySelector('.loc-progress > div').style.width = (total ? Math.round(owned / total * 100) : 0) + '%';
+  }
+  // "완료까지" 띠도 색 필터를 켜면 그 색의 남은 데코만 보여 준다. 띠가 뜨는 기준은 카테고리 전체다.
+  function updateLocAlmost(locEl, group, kind){
+    Array.prototype.forEach.call(locEl.querySelectorAll('.loc-almost'), function(el){ el.remove(); });
+    if(kind !== 'loc') return;
+    var gap = groupClearGap(group);
+    var include = searchQuery ? Object.keys(searchQuery.includeColors) : [];
+    var narrowed = !!(colorFilter || include.length || (searchQuery && Object.keys(searchQuery.excludeColors).length));
+    var label = narrowed ? (colorFilter || (include.length === 1 ? include[0] : '고른 색')) : '';
+    var missing = (gap.missing || []).filter(function(m){ return colorPassesFilters(m.color); });
+    var wrap = document.createElement('div');
+    wrap.innerHTML = almostBannerHtml(missing, gap.locked, label);
+    if(!wrap.firstChild) return;
+    locEl.insertBefore(wrap.firstChild.cloneNode(true), locEl.querySelector('.items'));
+    locEl.querySelector('summary').insertBefore(wrap.firstChild, locEl.querySelector('.loc-progress'));
+  }
   function applyFilters(){
     var main = document.getElementById('main');
     searchQuery = parseSearchQuery(searchTerm);
@@ -4308,6 +4420,8 @@
         if(group){
           var locHcEl = loc.querySelector('summary > .headcount-line');
           if(locHcEl) locHcEl.outerHTML = groupHeadcountHtml(group, loc.getAttribute('data-kind'));
+          updateLocCount(loc, group);
+          updateLocAlmost(loc, group, loc.getAttribute('data-kind'));
         }
       }
     });
@@ -4424,7 +4538,7 @@
     var lockedGroup = preFound && preFound.kind === 'loc' && rareLocked(preFound.group) ? preFound.group : null;
     // 데코는 보통 일반 피크민이 자라서 생긴다. 같은 색 일반 피크민이 없으면 잘못 누른 것일 수 있어 한 번 묻는다.
     // 큰 모종은 바로 데코가 되므로 "입력"을 고르면 그대로 올린다. 초기 설정(옮겨 적는 중)에서는 묻지 않는다.
-    // 그 데코에는 없어도 불확실 알에 같은 색이 있으면 그 피크민이 데코를 입은 것으로 본다(초기 설정 제외)
+    // 그 데코에는 없어도 불확실한 일반 피크민에 같은 색이 있으면 그 피크민이 데코를 입은 것으로 본다(초기 설정 제외)
     var unsureFrom = !setupMode && preFound && itemHasWait(preFound.item, preFound.kind) && preFound.group.unsure &&
       getWait(unsureId(preFound.group), clickedColor) > 0 ? preFound.group : null;
     if(plusBtn && !setupMode && !unsureFrom && noWaitOkKey !== key && preFound && itemHasWait(preFound.item, preFound.kind) &&
@@ -4516,9 +4630,7 @@
         var n = getCount(cb.key);
         lMet += (n>=CATALOG.goal ? 1 : 0); lGoalTotal += 1;
       }); });
-      locEl.querySelector('.loc-count').textContent = lOwned + '/' + lTotal;
-      var pct = lTotal? Math.round(lOwned/lTotal*100):0;
-      locEl.querySelector('.loc-progress > div').style.width = pct + '%';
+      updateLocCount(locEl, loc);
       var lComplete = lTotal>0 && lOwned>=lTotal;
       var lGoalComplete = lGoalTotal>0 && lMet>=lGoalTotal;
       locEl.classList.toggle('loc-complete', lComplete);
@@ -4532,13 +4644,7 @@
         span.textContent = lGoalComplete ? '🏅' : '✅';
         locEl.querySelector('.loc-title').appendChild(span);
       }
-      Array.prototype.forEach.call(locEl.querySelectorAll('.loc-almost'), function(el){ el.remove(); });
-      if(loKind === 'loc' && gap.missing){
-        var wrap = document.createElement('div');
-        wrap.innerHTML = almostBannerHtml(gap.missing, gap.locked);
-        locEl.insertBefore(wrap.firstChild.cloneNode(true), locEl.querySelector('.items'));
-        locEl.querySelector('summary').insertBefore(wrap.firstChild, locEl.querySelector('.loc-progress'));
-      }
+      updateLocAlmost(locEl, loc, loKind);
       // 일반 데코 완성/대기 마릿수 변화로 희귀 레벨 배지(잔여 포인트·예상 레벨)가
       // 바뀌었을 수 있으니 다시 그린다
       var rareEl = locEl.querySelector('summary .loc-title > .rare-badge');
@@ -5187,7 +5293,7 @@
   function accountRecords(id){
     if(id === accounts.current) return {state:state, wait:waitState};
     function read(k){
-      try{ return JSON.parse(localStorage.getItem(k + accountSuffix(id)) || '{}') || {}; }catch(e){ return {}; }
+      try{ return cleanRecord(JSON.parse(localStorage.getItem(k + accountSuffix(id)) || '{}')); }catch(e){ return {}; }
     }
     return {state:read('pikminDecoState_v2'), wait:read('pikminDecoWait_v1')};
   }
@@ -5229,12 +5335,14 @@
     return d.getFullYear() + '.' + two(d.getMonth()+1) + '.' + two(d.getDate()) + ' ' +
       two(d.getHours()) + ':' + two(d.getMinutes());
   }
-  // 제목 아래 줄: 계정 이름 • 마지막 백업 시각. 백업한 뒤 기록이 바뀌면 시각 자리에 "백업 필요"가 뜬다
+  // 제목 아래 줄: 계정 이름 • 마지막 백업 시각. 백업한 뒤 기록이 바뀌면 시각 자리에 "백업 필요"가 뜬다.
+  // 동기화가 잘 되는 동안에는 백업 시각이 필요 없어 이름만 보여 준다
   function updateAccountLine(){
     var me = currentAccount(), parts = [], right = '';
     if(accounts.multi || me.name) parts.push('<span class="al-name">' + esc(accountName(me)) + '</span>');
-    if(!syncCovers() && (backupInfo.last || hasRecord()) && backupInfo.sig !== recordSignature()) right = '<span class="need">백업 필요</span>';
-    else if(backupInfo.last) right = '<span>' + stampText(backupInfo.last).replace(/^(\d{4}\.)/, '<span class="yr">$1</span>') + '</span>';
+    var synced = syncCovers();
+    if(!synced && (backupInfo.last || hasRecord()) && backupInfo.sig !== recordSignature()) right = '<span class="need">백업 필요</span>';
+    else if(!synced && backupInfo.last) right = '<span>' + stampText(backupInfo.last).replace(/^(\d{4}\.)/, '<span class="yr">$1</span>') + '</span>';
     if(right) parts.push(right);
     document.getElementById('accountLine').innerHTML = parts.join('<span class="al-sep">•</span>');
   }
@@ -5303,8 +5411,8 @@
         var keptData = kept.some(function(a){ return hasData(accountRecords(a.id)); });
         function put(key, value){ localStorage.setItem(key, JSON.stringify(value || {})); }
         files.forEach(function(f){
-          put('pikminDecoState_v2' + accountSuffix(f.id), f.id === 1 ? data.state : f.state);
-          put('pikminDecoWait_v1' + accountSuffix(f.id), f.id === 1 ? data.wait : f.wait);
+          put('pikminDecoState_v2' + accountSuffix(f.id), cleanRecord(f.id === 1 ? data.state : f.state));
+          put('pikminDecoWait_v1' + accountSuffix(f.id), cleanRecord(f.id === 1 ? data.wait : f.wait));
         });
         if(data.catalog && !IS_USER) put(CATALOG_KEY, data.catalog);
         accounts.list = files.map(function(f){ return {id:f.id, name:String(f.name || '').slice(0, 12)}; }).concat(kept)
@@ -5339,8 +5447,8 @@
           '덮어쓸까요?\n(' + (data.savedAt || '알 수 없는 시각') + ' 백업)';
         askConfirm(msg, function(){
           try{
-          state = incomingState;
-          if(incomingWait) waitState = incomingWait;
+          state = cleanRecord(incomingState);
+          if(incomingWait) waitState = cleanRecord(incomingWait);
           // 유저용은 구성을 바꾸지 않고 기록만 가져온다
           if(incomingCatalog && !IS_USER) CATALOG = incomingCatalog;
           // migrate an older backup's flat/lumped special data into per-deco categories
@@ -5428,11 +5536,11 @@
     });
   }
 
-  // ---------- 되돌리기(최근 수정 5번까지) ----------
+  // ---------- 되돌리기(최근 수정 10번까지) ----------
   // 저장 함수(saveState/saveCatalog/saveWaitState)가 불릴 때마다 "저장 직전의 전체
   // 상태"를 기억해 둔다. 한 번의 동작이 저장 함수를 여러 번 불러도(칩 탭 = 데코+대기+
   // 희귀 포인트) 같은 틱 안이면 하나의 수정으로 묶는다. 새로고침하면 사라진다.
-  var UNDO_MAX = 5;
+  var UNDO_MAX = 10;
   var lastSnap, undoStack = [], pendingPre = null, restoringSnap = false;
   function snapshotAll(){ return JSON.stringify({state:state, wait:waitState, catalog:CATALOG}); }
   function noteChange(){
@@ -5624,6 +5732,14 @@
   }, {passive:true});
   new ResizeObserver(syncHdrHeight).observe(hdr, {box:'border-box'});
   window.addEventListener('scroll', onScroll, {passive:true});
+  // 맨 위로 버튼. 접어 둔 상단은 올라가도 펼치지 않는다
+  var TOP_FAB_AFTER = 300;
+  var topFab = document.getElementById('topFab');
+  window.addEventListener('scroll', function(){ topFab.classList.toggle('on', window.scrollY > TOP_FAB_AFTER); }, {passive:true});
+  topFab.addEventListener('click', function(){
+    applyHoldPad(); // 접힌 상태면 목록 시작 위치를 먼저 맞춘다. 올라가는 도중에 맞추면 스크롤이 끊긴다
+    window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
   compactQuery.addEventListener('change', function(){ setCompact(false); syncHdrHeight(); syncHoldClass(); });
   syncFoldBtn();
   hdr.classList.add('no-anim'); // 처음 접을 때는 애니메이션 없이(첫 렌더 뒤에 푼다)
@@ -5676,6 +5792,7 @@
     if(!document.hidden && !previewDay && shownDay && todayKey() !== shownDay && !document.getElementById('ovl')) render();
   }
   document.addEventListener('visibilitychange', refreshOnNewDay);
+  document.getElementById('creditVersion').textContent = '버전 ' + APP_VERSION; // 맨 아래 표시
   setInterval(refreshOnNewDay, 60000);
 
   // ---------- 도움말 ----------
@@ -5879,6 +5996,67 @@
     if(e.key === 'Escape' && !helpPanel.hidden) setHelp(false);
   });
 
+  // ---------- 탭 좌우 넘기기 ----------
+  // 목록 부분을 옆으로 밀면 위치별 ↔ 스페셜 ↔ 현황판을 넘긴다(끝에서는 멈춘다).
+  // 현황판 안의 구분(전체·위치·희귀·스페셜)은 넘기지 않는다.
+  var SWIPE_TABS = [['loc','tabLoc'], ['special','tabSpecial'], ['dashboard','tabDashboard']];
+  var SWIPE_PX = 60, SWIPE_MS = 700;
+  var SWIPE_EDGE = 30; // 화면 가장자리는 휴대폰의 뒤로 가기가 쓴다
+  var swipeFrom = null;
+  // 원래 좌우로 밀어 보는 곳(가로로 넘치는 표, 요약 줄)에서는 넘기지 않는다
+  function scrollsSideways(el){
+    for(; el && el !== document.body; el = el.parentElement){
+      if(el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    }
+    return false;
+  }
+  function swipeAllowed(target){
+    // 상단과 창(설정·도움말 등) 위에서는 넘기지 않는다
+    if(!(target === document.body || target === document.documentElement || target.closest('main, .credit'))) return false;
+    if(document.getElementById('ovl') || document.getElementById('cfm') || editMode || drag) return false;
+    if(window.visualViewport && window.visualViewport.scale > 1.01) return false; // 확대해서 보는 중
+    return !target.closest('input, textarea, select') && !scrollsSideways(target);
+  }
+  document.addEventListener('touchstart', function(e){
+    swipeFrom = null;
+    var t = e.touches[0];
+    if(e.touches.length !== 1 || t.clientX < SWIPE_EDGE || t.clientX > window.innerWidth - SWIPE_EDGE) return;
+    if(swipeAllowed(e.target)) swipeFrom = {x: t.clientX, y: t.clientY, at: Date.now(), sideways: false};
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if(!swipeFrom) return;
+    if(e.touches.length !== 1){ swipeFrom = null; return; }
+    if(swipeFrom.sideways) return;
+    var dx = Math.abs(e.touches[0].clientX - swipeFrom.x), dy = Math.abs(e.touches[0].clientY - swipeFrom.y);
+    // 처음 움직인 방향이 위아래면 스크롤이다
+    if(dy > 10 && dy >= dx) swipeFrom = null;
+    else if(dx > 10 && dx > dy) swipeFrom.sideways = true;
+  }, {passive:true});
+  document.addEventListener('touchcancel', function(){ swipeFrom = null; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    var from = swipeFrom;
+    swipeFrom = null;
+    if(!from || Date.now() - from.at > SWIPE_MS || document.getElementById('ovl')) return;
+    var dx = e.changedTouches[0].clientX - from.x, dy = e.changedTouches[0].clientY - from.y;
+    if(Math.abs(dx) < SWIPE_PX || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    var now = SWIPE_TABS.findIndex(function(t){ return t[0] === curTab; });
+    var next = SWIPE_TABS[now + (dx < 0 ? 1 : -1)];
+    if(!next) return;
+    document.getElementById(next[1]).click();
+    // 옆 탭은 처음부터 보여 준다
+    if(window.scrollY > 0){ applyHoldPad(); window.scrollTo(0, 0); }
+    slideIn(dx < 0 ? 'swipe-next' : 'swipe-prev');
+  }, {passive:true});
+  var slideTimer = null;
+  function slideIn(name){
+    var main = document.getElementById('main'), root = document.documentElement;
+    main.classList.remove('swipe-next', 'swipe-prev');
+    void main.offsetWidth; // 이어서 넘겨도 처음부터 움직이게
+    root.classList.add('swiping');
+    main.classList.add(name);
+    clearTimeout(slideTimer);
+    slideTimer = setTimeout(function(){ main.classList.remove(name); root.classList.remove('swiping'); }, 260);
+  }
   // ---------- 로그인 ----------
   // AUTH_CONFIG는 build.py가 채운다. 비어 있으면(유저용·관리자용) 로그인 화면이 아예 없다.
   // Supabase 인증 API를 직접 부른다(외부 라이브러리 없음). 기록 동기화는 11-sync.js.
@@ -6561,24 +6739,32 @@
       showStatsConsent();
       var when = new Date().toLocaleString('ko-KR', {dateStyle: 'long', timeStyle: 'short'});
       toast(when + (agreed ? '에 통계 활용에 동의했어요.' : '에 통계 활용 동의를 철회했어요.'));
-    }, function(err){ showStatsConsent(); authError(err); });
+    }, function(err){
+      showStatsConsent();
+      if(err.message === 'too_many_changes') toast('오늘은 더 바꿀 수 없어요. 내일 다시 해 주세요.');
+      else authError(err);
+    });
+  }
+  function toggleStatsInfo(button){
+    var doc = button.parentNode.nextElementSibling;
+    doc.hidden = !doc.hidden;
+    button.setAttribute('aria-expanded', String(!doc.hidden));
   }
   function manageSectionHtml(){
     if(!AUTH_CONFIG || !authSession) return '';
     return '<div class="set-sec"><h4>계정 관리</h4>' +
       '<div class="login-id">' + (authSession.google ? '<span class="login-via">Google</span>' : '') +
         (authSession.password ? '<span class="login-via">이메일</span>' : '') + '<b>' + esc(authSession.email) + '</b></div>' +
-      '<p class="set-note">' + (authSession.google && authSession.password ? 'Google과 이메일+비밀번호, 둘 다로 로그인할 수 있어요.'
-        : authSession.google ? '다음에도 <b>Google로 계속하기</b>로 로그인해 주세요.' : '이메일과 비밀번호로 로그인해요.') + '</p>' +
       (authMember !== false && authSession.google && !authSession.password
         ? '<div class="set-row">' + authButton('addpw', '이메일 로그인 추가') + '</div>' : '') +
       (authMember === true
-        ? '<label class="switch-row stats-row"><span><b>수집 기록 통계 활용 동의 (선택)</b><small>' + STATS_AGREE + '</small></span>' +
-          '<input type="checkbox" role="switch" id="statsToggle"' + (statsAgreed() === null ? ' disabled' : statsAgreed() ? ' checked' : '') + '></label>' +
-          '<details class="consent-doc stats-doc"><summary>통계 활용 안내</summary><ul class="terms">' + STATS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></details>'
+        ? '<div class="switch-row stats-row"><button type="button" class="stats-more" data-act="statsInfo" aria-expanded="false">' +
+            '수집 기록 통계 활용 동의 (선택)<i aria-hidden="true"></i></button>' +
+          '<input type="checkbox" role="switch" id="statsToggle" aria-label="수집 기록 통계 활용 동의"' +
+            (statsAgreed() === null ? ' disabled' : statsAgreed() ? ' checked' : '') + '></div>' +
+          '<div class="consent-doc stats-doc" hidden><ul class="terms">' + STATS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></div>'
         : '') +
-      '<div class="set-row">' + authButton('leave', '회원 탈퇴', ' danger') + '</div>' +
-      '<p class="set-note">탈퇴하면 서버의 계정과 정보, 이 기기의 기록을 모두 지워요.</p></div>';
+      '<div class="set-row">' + authButton('leave', '회원 탈퇴', ' danger') + '</div></div>';
   }
   // 로그아웃하면 이 기기의 기록을 지운다. 서버에 저장된 것을 확인하지 못하면 한 번 더 묻는다
   function askLogout(back){
@@ -6749,9 +6935,24 @@
       if(news) showCatalogBar(news);
     }).catch(function(){}); // 연결이 없거나 서버에 함수가 없으면 지금 구성을 그대로 쓴다
   }
+  // 새 판 알림: 켜 둔 화면에는 새 코드가 적용되지 않으므로, 다시 볼 때 확인해 새로고침을 권한다(저절로 새로고침하지 않는다)
+  var BUILD_ID = '';  // build.py가 넣는다. 관리자 파일처럼 비어 있으면 확인하지 않는다
+  var buildCheckedAt = 0, buildFound = '', buildLater = '';
+  function checkBuild(){
+    if(!BUILD_ID || Date.now() - buildCheckedAt < CATALOG_CHECK_MS) return;
+    buildCheckedAt = Date.now();
+    fetch(APP_MODE === 'user' ? 'version.json' : 'version_beta.json', {cache: 'no-store'}).then(function(res){
+      return res.ok ? res.json() : null;
+    }).then(function(latest){
+      if(!latest || !latest.build || latest.build === BUILD_ID || latest.build === buildLater) return;
+      buildFound = latest.build;
+      showCatalogBar('새 버전이 나왔어요');
+    }).catch(function(){}); // 연결이 없으면 다음에 다시 본다
+  }
   document.getElementById('catalogBarAct').addEventListener('click', function(){ location.reload(); });
   document.getElementById('catalogBarLater').addEventListener('click', function(){
     document.getElementById('catalogBar').hidden = true;
+    buildLater = buildFound; // 이 판은 다시 묻지 않는다
   });
   // ---------- 데코 관리 (deco.html, 설계_데코관리.md) ----------
   // 편집 화면은 관리자용과 같고, 고친 구성(초안)을 서버에 게시한다. 초안은 고치기 시작한 판(rev)을 함께 갖는다.
@@ -6994,7 +7195,7 @@
   function gateOpen(){ return !document.getElementById('gate').hidden; }
   function gateBackground(on){
     document.documentElement.classList.toggle('gate-open', on);
-    document.querySelectorAll('body > header, body > main, body > .credit, #undoFab, #catFab').forEach(function(el){ el.inert = on; });
+    document.querySelectorAll('body > header, body > main, body > .credit, #undoFab, #catFab, #topFab').forEach(function(el){ el.inert = on; });
   }
   function showGate(notice){
     if(!AUTH_CONFIG) return;
@@ -7097,6 +7298,100 @@
     if(!document.hidden && authSession && gateIdle(loadGate())){ location.reload(); return; }
     saveGate({seen: Date.now()});
   });
+  // ---------- 이전 기록 복원 ----------
+  // 서버는 30분 넘게 바뀌지 않은 기록만 이전 기록으로 남긴다(supabase/08_restore.sql). 로그인한 사람만 쓴다.
+  var RESTORED_KEY = 'pikminRestored'; // 새로 연 뒤 "복원했어요"를 알린다
+
+  function historySummary(row){
+    var waiting = Object.keys(row.wait || {}).reduce(function(sum, k){
+      return sum + (typeof row.wait[k] === 'number' && row.wait[k] > 0 ? row.wait[k] : 0);
+    }, 0);
+    return recordSummary(row) + ' · 일반 ' + waiting + '마리';
+  }
+  // 지금과 같은 기록과 빈 기록(0종·0마리)은 빼고, 값이 같은 것은 처음 만든 때 하나만 보여 준다.
+  // 분까지 같고 마릿수도 같으면 눈으로 구별할 수 없으므로 그것도 하나만 남긴다
+  function historyList(rows, currentHash){
+    var seen = {}, list = [], shown = {}, empty = historySummary({state: {}, wait: {}});
+    rows.forEach(function(r){
+      var hash = serverHash(r), at = Date.parse(r.written_at || r.saved_at);
+      if(hash === currentHash || historySummary(r) === empty) return;
+      if(seen[hash]) seen[hash].at = Math.min(seen[hash].at, at);
+      else list.push(seen[hash] = {id: Number(r.id), at: at, summary: historySummary(r)});
+    });
+    return list.sort(function(a, b){ return b.at - a.at; }).filter(function(x){
+      x.when = stampText(x.at);
+      var key = x.when + '|' + x.summary;
+      if(shown[key]) return false;
+      return (shown[key] = true);
+    });
+  }
+  function openHistory(back){
+    var slot = accounts.current;
+    openModal('이전 기록 복원', '<div id="historyBox"><p class="set-note">불러오는 중…</p></div>', {
+      okLabel: '닫기', onSubmit: function(){}, back: back,
+      note: accounts.multi ? accountName(currentAccount()) : '',
+      afterOpen: function(){
+        document.getElementById('mCancel').style.display = 'none';
+        loadHistory(slot, document.getElementById('historyBox'));
+      }
+    });
+  }
+  function loadHistory(slot, box){
+    function show(html){ if(box.isConnected) box.innerHTML = html; }
+    function note(text){ show('<p class="set-note">' + text + '</p>'); }
+    // 지금 기록을 먼저 올려야 "지금과 같은 기록"을 가려내고, 복원해도 잃는 것이 없다
+    savedOnServer().then(function(saved){
+      if(!box.isConnected) return;
+      if(!saved){ note('지금 기록을 서버에 저장하지 못해 열 수 없어요. 연결을 확인해 주세요.'); return; }
+      return userFetch('/rest/v1/record_history?select=id,state,wait,written_at,saved_at&slot=eq.' + slot + '&order=id.desc&limit=5',
+        {method: 'GET'}).then(function(rows){
+        var list = historyList(rows, serverHash(toServer(accountRecords(slot))));
+        if(!list.length){ note('복원할 기록이 없어요.'); return; }
+        show('<p class="set-note">최근 5개까지 보관</p><div class="acc-pick history-pick">' +
+          list.map(function(r){
+            return '<button type="button" class="set-btn" data-hid="' + r.id + '" data-when="' + r.when + '"><b>' + r.when +
+              '</b><small>' + r.summary + '</small></button>';
+          }).join('') + '</div>');
+        box.querySelector('.history-pick').addEventListener('click', function(e){
+          var el = e.target.closest('button[data-hid]');
+          if(!el) return;
+          var id = Number(el.getAttribute('data-hid'));
+          askConfirm(el.getAttribute('data-when') + ' 기록으로 복원할까요? 지금 기록도 목록에 남아요.',
+            function(){ restoreHistory(slot, id); }, {okLabel: '복원', danger: false});
+        });
+      });
+    }).catch(function(){ note('이전 기록을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
+  }
+  function restoreHistory(slot, id){
+    // 바꾸는 동안 다른 입력이 끼지 않게 닫을 수 없는 창을 띄운다
+    openModal('이전 기록 복원', '<div class="waiting-hint">복원하는 중…</div>', {
+      locked: true, afterOpen: function(){
+        document.getElementById('mCancel').style.display = 'none';
+        document.getElementById('mOk').style.display = 'none';
+      }
+    });
+    var waiting = document.querySelector('#modalBody .waiting-hint');
+    function stop(message){
+      try{ sessionStorage.removeItem(RESTORED_KEY); }catch(e){}
+      if(waiting.isConnected) closeModal(); // 그사이 "기록 고르기" 창이 떴으면 그 창은 둔다
+      toast(message);
+    }
+    savedOnServer().then(function(saved){
+      if(!saved){ stop('지금 기록을 서버에 저장하지 못해 복원하지 않았어요.'); return; }
+      return rpc('restore_record', {p_history_id: id, p_expected_rev: loadMeta().slots[slot].rev}).then(function(){
+        try{ sessionStorage.setItem(RESTORED_KEY, '1'); }catch(e){}
+        // 서버만 바뀐 상태이므로 동기화가 내려받고 새로 연다
+        (function pull(){
+          if(syncing){ setTimeout(pull, 300); return; }
+          syncNow({force: true}).then(function(){
+            if(syncStatus !== 'ok') stop('복원했지만 내려받지 못했어요. 연결되면 받아 와요.');
+          });
+        })();
+      });
+    }).catch(function(err){
+      stop(err && err.message === 'rev_conflict' ? '다른 곳에서 기록이 바뀌었어요. 다시 시도해 주세요.' : '복원하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    });
+  }
   // ---------- 설정 ----------
   function switchAccount(id){
     accounts.current = id;
@@ -7285,17 +7580,18 @@
     }
     var shown = accounts.multi ? accounts.list : [accounts.list[0]];
     var canSync = AUTH_CONFIG && authSession && authMember !== false;
-    var backupSection = '<div class="set-sec"><h4>' + (AUTH_CONFIG ? '백업·동기화' : '백업') + '</h4>' +
-      (canSync ? '<div class="set-row">' + btn('sync', syncStatus === 'choose' ? '기록 고르기' : '지금 동기화') + '</div>' +
-        '<p class="set-note" id="syncLine">' + esc(syncStatusText()) + '</p>'
-        : AUTH_CONFIG ? '<p class="set-note">로그인하면 기록을 서버에도 저장해 다른 기기에서 이어 쓸 수 있어요.</p>' : '') +
+    // 로그인한 사람은 서버에 저장되므로 백업 시각 대신 동기화 시각만 제목 옆에 보여 준다
+    var backupSection = '<div class="set-sec"><h4>' + (AUTH_CONFIG ? '백업·동기화' : '백업') +
+      (canSync ? '<span class="sync-line" id="syncLine">' + esc(syncStatusText()) + '</span>' : '') + '</h4>' +
+      (!canSync && AUTH_CONFIG ? '<p class="set-note">로그인하면 기록을 서버에도 저장해 다른 기기에서 이어 쓸 수 있어요.</p>' : '') +
+      (canSync ? '<div class="set-row">' + btn('sync', syncStatus === 'choose' ? '🔄 기록 고르기' : '🔄 지금 동기화') +
+        btn('history', '🕘 이전 기록 복원') + '</div>' : '') +
       '<div class="set-row">' + btn('export', '📤 백업 내보내기') + btn('import', '📥 백업 가져오기') + '</div>' +
-      '<p class="set-note">' + (backupInfo.last ? '마지막 백업 ' + stampText(backupInfo.last) : '아직 백업한 적이 없어요.') + '</p></div>';
+      (canSync ? '' : '<p class="set-note">' + (backupInfo.last ? '마지막 백업 ' + stampText(backupInfo.last) : '아직 백업한 적이 없어요.') + '</p>') + '</div>';
     var themes = [['light','라이트'], ['dark','다크'], ['auto','자동']];
     return '<div class="set-sec"><h4>계정</h4>' + loginStatusHtml() + shown.map(nameRow).join('') +
         (accounts.multi ? '<div class="set-row">' + btn('add', '+ 부계정 추가') + '</div>' : '') +
-        '<label class="customToggleRow"><input type="checkbox" class="multiToggle"' + (accounts.multi ? ' checked' : '') + '> 부계정 사용</label>' +
-        '<p class="set-note">계정마다 기록을 따로 관리해요. 내보내기에는 모든 계정이 함께 담겨요. 끄면 본계정만 보이고, 부계정 기록은 남아 있어요.</p></div>' +
+        '<label class="customToggleRow"><input type="checkbox" class="multiToggle"' + (accounts.multi ? ' checked' : '') + '> 부계정 사용</label></div>' +
       devSectionHtml() +
       backupSection +
       '<div class="set-sec"><h4>화면 모드</h4><div class="set-row">' + themes.map(function(t){
@@ -7412,6 +7708,8 @@
         if(act === 'saveName') saved(el.closest('.set-row'));
         else if(act === 'wipe') openWipe(again);
         else if(act === 'sync') syncAgainNow();
+        else if(act === 'statsInfo') toggleStatsInfo(el);
+        else if(act === 'history') openHistory(again);
         else if(act === 'reset') resetRecords(again, function(message){ toast(message); });
         else if(act === 'export'){ exportBackup(); redraw(); }
         else if(act === 'import'){ closeModal(); document.getElementById('importFile').click(); }
@@ -7718,7 +8016,7 @@
       [['pikminDecoState_v2', 'state'], ['pikminDecoWait_v1', 'wait']].forEach(function(x){
         var next = {};
         Object.keys(mine[x[1]]).forEach(function(k){ if(k.indexOf('::') < 0) next[k] = mine[x[1]][k]; });
-        Object.assign(next, convertRecord(srv[x[1]], COLOR_NAMES));
+        Object.assign(next, cleanRecord(convertRecord(srv[x[1]], COLOR_NAMES)));
         localStorage.setItem(x[0] + accountSuffix(id), JSON.stringify(next));
         // 지금 계정은 메모리의 값도 바꿔야 새로 열기 전에 옛 값이 다시 저장되지 않는다
         if(id === accounts.current){ if(x[1] === 'state') state = next; else waitState = next; }
@@ -8313,14 +8611,15 @@
   if(!IS_DECO){
     afterGate(firstGuide);
     checkCatalog();
-    document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkCatalog(); });
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden){ checkCatalog(); checkBuild(); } });
   }
   gateReady.then(startAuth);
   startDeco();
   try{
     if(sessionStorage.getItem('pikminSynced')){
       sessionStorage.removeItem('pikminSynced');
-      toast('서버의 기록을 받아 왔어요.');
+      toast(sessionStorage.getItem(RESTORED_KEY) ? '이전 기록으로 복원했어요.' : '서버의 기록을 받아 왔어요.');
+      sessionStorage.removeItem(RESTORED_KEY);
     }
     if(sessionStorage.getItem('pikminLoggedOut')){
       sessionStorage.removeItem('pikminLoggedOut');
