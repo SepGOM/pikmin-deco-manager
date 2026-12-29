@@ -360,6 +360,10 @@ def with_csp(page, url):
 
 def ops_page(config, auth_key, app_page):
     page = (SRC / 'ops.html').read_text(encoding='utf-8')
+    # 앱과 같은 모양: 스타일과 앱 아이콘을 앱 원본에서 가져온다
+    icon = re.search(r'<img class="app-icon" src="([^"]+)"', (SRC / 'template.html').read_text(encoding='utf-8')).group(1)
+    page = replace_exact(page, '/*__APP_CSS__*/', (SRC / 'css' / 'style.css').read_text(encoding='utf-8'), 1)
+    page = replace_exact(page, '__ICON__', icon, 1)
     for old, new in (('__CONNECT__', config['url']),
                      ('var AUTH_CONFIG = null;', 'var AUTH_CONFIG = %s;' % json.dumps({k: config[k] for k in ('url', 'key')})),
                      ("var AUTH_KEY = 'pikminDecoAuth_v1_beta';", "var AUTH_KEY = '%s';" % auth_key),

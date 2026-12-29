@@ -12,6 +12,9 @@ declare
   n int;
   res jsonb;
   q text;
+  u uuid;
+  i int;
+  st jsonb;
 begin
   oauth_a    := json_build_object('sub', a, 'role', 'authenticated', 'amr', json_build_array(json_build_object('method', 'oauth')))::text;
   password_a := json_build_object('sub', a, 'role', 'authenticated', 'amr', json_build_array(json_build_object('method', 'password')))::text;
@@ -56,7 +59,8 @@ begin
     'select * from private.admins',
     format('insert into private.admins (user_id) values (%L)', b),
     'select * from private.stats_daily',
-    'select private.aggregate_members()'
+    'select private.aggregate_members()',
+    'select private.aggregate_collection()'
   ] loop
     begin
       execute q;
@@ -108,6 +112,76 @@ begin
   -- 응답에 사용자 ID와 이메일이 없다
   if res::text ~ '[0-9a-f]{8}-[0-9a-f]{4}-' or res::text like '%@%' then
     raise exception 'FAIL: 응답에 개인 정보가 있음';
+  end if;
+  passed := passed + 1;
+
+  -- 대시보드: 동의하고 본계정 기록이 있는 5명(한 명은 전부 모음)과 동의하지 않은 1명
+  select jsonb_object_agg(c.item_id || '::' || c.color ||
+           case when exists (select 1 from private.catalog_combos x
+                             where x.item_id = c.item_id and x.color = c.color and x.slot > 0)
+                then '::' || c.slot else '' end, 1) into st
+  from private.catalog_combos c;
+  for i in 1..6 loop
+    u := ('00000000-0000-4000-8000-00000000010' || i)::uuid;
+    insert into auth.users (id, email) values (u, 'ops-' || i || '@example.invalid');
+    insert into public.profiles (user_id, created_at) values (u, now() - interval '30 days');
+    insert into public.consents (user_id, kind, version, agreed) values (u, 'stats', 'test', i <= 5);
+    insert into public.game_accounts (user_id, slot) values (u, 1);
+    insert into public.records (user_id, slot, state)
+    values (u, 1, case when i = 1 then st else jsonb_build_object('none', 1) end);
+  end loop;
+  update public.profiles set last_seen_at = now() - interval '20 days' where user_id = u; -- 6번은 요즘 안 들어옴
+  delete from private.stats_daily;
+  insert into private.stats_daily (day, metric, value, sample_size)
+  values ((now() at time zone 'Asia/Seoul')::date - 7, 'members', 3, 3);
+  perform private.aggregate_members();
+  perform private.aggregate_collection();
+  perform private.aggregate_collection(); -- 같은 날 두 번 불러도 된다
+
+  set local role authenticated;
+  res := public.admin_dashboard();
+  reset role;
+
+  if (res #>> '{completion,sample_size}')::int < 5
+     or (select sum(v::numeric) from jsonb_array_elements_text(res #> '{completion,buckets}') v)
+        <> (res #>> '{completion,sample_size}')::int
+     or (res #>> '{completion,buckets,4}')::int < 1 or (res #>> '{completion,buckets,0}')::int < 4 then
+    raise exception 'FAIL: 완성률 구간 %', res -> 'completion';
+  end if;
+  passed := passed + 1;
+  select count(*) into n from (select distinct section, group_name from private.catalog_combos) g;
+  if jsonb_array_length(res -> 'groups') <> n
+     or exists (select 1 from jsonb_array_elements(res -> 'groups') g
+                where (g ->> 'value')::numeric not between 0 and 1 or g ->> 'section' not in ('locations', 'specialGroups')) then
+    raise exception 'FAIL: 분류별 평균';
+  end if;
+  passed := passed + 1;
+  if (res #>> '{week_ago,members}')::int <> 3 then raise exception 'FAIL: 7일 전 값'; end if;
+  passed := passed + 1;
+  if (res #>> '{funnel,joined}')::int < (res #>> '{funnel,saved}')::int
+     or (res #>> '{funnel,saved}')::int < (res #>> '{funnel,active}')::int
+     or (res #>> '{funnel,saved}')::int - (res #>> '{funnel,active}')::int < 1 then
+    raise exception 'FAIL: 이탈 단계 %', res -> 'funnel';
+  end if;
+  passed := passed + 1;
+  -- 30일 전에 가입한 6명의 주만 나오고, 방금 가입한 a·b의 이번 주는 빠진다
+  if not exists (select 1 from jsonb_array_elements(res -> 'cohorts') c
+                 where (c ->> 'size')::int >= 6 and (c ->> 'size')::int > (c ->> 'active')::int)
+     or exists (select 1 from jsonb_array_elements(res -> 'cohorts') c
+                where (now() at time zone 'Asia/Seoul')::date - ((c ->> 'week')::date + 6) <= 7) then
+    raise exception 'FAIL: 가입 주별 %', res -> 'cohorts';
+  end if;
+  passed := passed + 1;
+  if res::text ~ '[0-9a-f]{8}-[0-9a-f]{4}-' or res::text like '%@%' then
+    raise exception 'FAIL: 응답에 개인 정보가 있음';
+  end if;
+  passed := passed + 1;
+  update private.stats_daily set sample_size = 4 where metric in ('completion_bucket', 'group_rate');
+  set local role authenticated;
+  res := public.admin_dashboard();
+  reset role;
+  if jsonb_array_length(res -> 'groups') <> 0 or jsonb_array_length(res #> '{completion,buckets}') <> 0 then
+    raise exception 'FAIL: 대상 5명 미만인데 수집 통계가 나옴';
   end if;
   passed := passed + 1;
 

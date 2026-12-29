@@ -2,64 +2,93 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src __CONNECT__">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src __CONNECT__">
 <title>데코 도감 사용자 통계</title>
 <style>
-  :root{color-scheme:light dark;--bg:#f5f2eb;--card:#fff;--text:#2b2a26;--dim:#77736a;--border:#e2ded3;--c1:#2a78d6;--c2:#d9601f;--c3:#14875c;}
-  @media (prefers-color-scheme:dark){:root{--bg:#171714;--card:#22221e;--text:#eceae3;--dim:#a19d92;--border:#383731;--c1:#5b9ff0;--c2:#f0854f;--c3:#3cc492;}}
-  *{box-sizing:border-box;}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;}
-  main{max-width:860px;margin:0 auto;padding:20px 14px 48px;}
-  nav{display:flex;align-items:center;gap:10px;} a{color:var(--c1);}
-  h1{font-size:20px;margin:0;} h2{font-size:14px;margin:0 0 8px;}
-  header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;}
-  button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:7px 10px;}
-  button[aria-pressed="true"]{border-color:var(--c1);color:var(--c1);font-weight:700;}
-  section,.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;}
-  section{margin-top:12px;}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
-  .card small{color:var(--dim);display:block;} .card b{font-size:24px;}
-  .note{color:var(--dim);font-size:12px;margin:6px 0 0;}
+/*__APP_CSS__*/
+</style>
+<style>
+  /* 이 화면은 앱과 달리 상단 높이를 재지 않아 휴대폰에서도 sticky로 둔다 */
+  header{position:sticky;left:auto;right:auto;}
+  body{padding-top:0;}
+  [hidden]{display:none !important;}
+  .deco-back{display:inline-flex;}
+  .st-wide{grid-column:1/-1;min-width:0;}
+  .st-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+  .st-card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;min-width:0;}
+  .st-card h2{font-size:14.5px;font-weight:700;margin:0 0 2px;}
+  .st-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .st-row b{font-size:22px;font-variant-numeric:tabular-nums;}
+  .st-note{color:var(--text-dim);font-size:11.5px;margin:0 0 8px;}
+  .st-empty{color:var(--text-dim);font-size:12.5px;margin:4px 0;}
+  .delta{font-size:11.5px;font-weight:700;color:var(--text-dim);}
+  .delta.up{color:var(--accent);} .delta.down{color:var(--danger);}
+  .st-bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;margin:6px 0;}
+  .st-track{height:8px;border-radius:4px;background:var(--chip-off);overflow:hidden;}
+  .st-track i{display:block;height:100%;border-radius:4px;background:var(--accent);}
+  .st-bar em{font-style:normal;color:var(--text-dim);text-align:right;min-width:4.5em;font-variant-numeric:tabular-nums;}
+  .st-card .tabs{margin:0 0 8px;max-width:180px;}
   .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-bottom:4px;}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;}
-  svg{width:100%;height:auto;display:block;} svg text{fill:var(--dim);font-size:11px;} svg .grid{stroke:var(--border);}
-  .controls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
-  table{width:100%;border-collapse:collapse;} th,td{text-align:left;padding:6px 4px;border-top:1px solid var(--border);}
-  th{font-size:12px;color:var(--dim);font-weight:600;} td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
-  td small{color:var(--dim);display:block;}
-  #message{margin-top:24px;text-align:center;}
-  [hidden]{display:none !important;}
+  .st-card svg.chart{display:block;width:100%;max-width:860px;height:auto;margin:0 auto;}
+  svg.chart text{fill:var(--text-dim);font-size:11px;} svg.chart .grid{stroke:var(--border);}
+  @media (max-width:500px){ svg.chart text{font-size:18px;} }
+  select{font:inherit;font-size:12.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-elev);color:var(--text);}
+  table{width:100%;border-collapse:collapse;font-size:13px;} th,td{text-align:left;padding:7px 4px;border-top:1px solid var(--border);}
+  th{font-size:11.5px;color:var(--text-dim);} td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  td small{color:var(--text-dim);display:block;font-size:11px;}
+  #more{margin-top:8px;}
+  #message{margin:32px 16px;text-align:center;line-height:1.6;}
+  #message a{color:var(--accent);font-weight:700;}
 </style>
 </head>
 <body>
-<main>
-  <header><h1>사용자 통계</h1><nav><a id="back">← 앱으로</a> <button type="button" id="reload">새로고침</button></nav></header>
-  <p id="message" role="status">불러오는 중…</p>
-  <div id="board" hidden>
-    <div class="cards" id="cards"></div>
-    <section><h2>활성 사용자 (최근 30일)</h2><div id="activeChart"></div></section>
-    <section><h2>가입자와 통계 동의 (최근 30일)</h2><div id="memberChart"></div></section>
-    <section><h2>날짜별 새 가입 (최근 30일)</h2><div id="signupChart"></div>
-      <p class="note">탈퇴한 계정은 빠져서 지난 날짜의 수가 줄 수 있어요.</p></section>
-    <section>
-      <h2>데코 통계</h2>
-      <p class="note" id="statsNote"></p>
-      <div id="items">
-        <div class="controls">
-          <button type="button" data-metric="own_rate" aria-pressed="true">보유율</button>
-          <button type="button" data-metric="rare_rate" aria-pressed="false">희귀 획득률</button>
-          <button type="button" data-metric="remaining_avg" aria-pressed="false">평균 남은 수</button>
-          <select id="order" aria-label="정렬"><option value="low">낮은 순</option><option value="high">높은 순</option></select>
-          <select id="group" aria-label="분류"></select>
-          <input type="search" id="search" placeholder="데코 이름" aria-label="데코 이름 검색">
-        </div>
-        <table><thead><tr><th>데코</th><th class="num" id="valueHead">보유율</th></tr></thead><tbody id="rows"></tbody></table>
-        <p class="note"><button type="button" id="more">더 보기</button></p>
-      </div>
-    </section>
+<header>
+  <h1>
+    <span class="title"><img class="app-icon" src="__ICON__" alt="" width="40" height="40"><span class="title-text"><span class="app-name">데코 도감</span><span class="sub-line"><small class="mode-tag">사용자 통계</small></span></span></span>
+    <span class="head-btns"><a class="deco-back" id="back">← 앱으로</a><button type="button" class="round-btn" id="themeToggle"></button><button type="button" class="round-btn" id="reload" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></span>
+  </h1>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="summary" aria-pressed="true">요약</button>
+    <button type="button" class="tab-btn" data-tab="deco" aria-pressed="false">데코</button>
+    <button type="button" class="tab-btn" data-tab="trend" aria-pressed="false">추이</button>
   </div>
+</header>
+<p id="message" role="status">불러오는 중…</p>
+<main id="board" hidden>
+  <div class="st-wide st-nums" id="cards" data-page="summary"></div>
+  <section class="st-card" data-page="summary"><h2>어디서 빠질까?</h2><p class="st-note">가입자 기준</p><div id="funnel"></div></section>
+  <section class="st-card" data-page="summary"><h2>계속 들어올까?</h2><p class="st-note">가입한 주별 · 최근 7일에 접속한 비율</p><div id="cohorts"></div></section>
+
+  <section class="st-card" data-page="deco"><h2>얼마나 모았을까?</h2><p class="st-note" id="completionNote"></p><div id="completion"></div></section>
+  <section class="st-card" data-page="deco"><h2>어느 분류가 어려울까?</h2><p class="st-note">평균 완성률 낮은 순</p>
+    <div class="tabs"><button type="button" class="tab-btn active" data-section="locations" aria-pressed="true">위치</button><button type="button" class="tab-btn" data-section="specialGroups" aria-pressed="false">스페셜</button></div>
+    <div id="groups"></div></section>
+  <section class="st-card" data-page="deco"><h2>가장 못 모은 데코</h2><p class="st-note">일반 데코 보유율</p><div id="lowest"></div></section>
+  <section class="st-card" data-page="deco"><h2>가장 많이 모은 데코</h2><p class="st-note">일반 데코 보유율</p><div id="highest"></div></section>
+  <section class="st-card st-wide" data-page="deco">
+    <h2>데코 상세</h2>
+    <p class="st-note" id="statsNote"></p>
+    <div id="items">
+      <div class="toolbar">
+        <button type="button" class="icon-btn on" data-metric="own_rate" aria-pressed="true">보유율</button>
+        <button type="button" class="icon-btn" data-metric="rare_rate" aria-pressed="false">희귀 획득률</button>
+        <button type="button" class="icon-btn" data-metric="remaining_avg" aria-pressed="false">평균 남은 수</button>
+        <select id="order" aria-label="정렬"><option value="low">낮은 순</option><option value="high">높은 순</option></select>
+        <select id="group" aria-label="분류"></select>
+        <input type="search" class="search" id="search" placeholder="데코 이름" aria-label="데코 이름 검색">
+      </div>
+      <table><thead><tr><th>데코</th><th class="num" id="valueHead">보유율</th></tr></thead><tbody id="rows"></tbody></table>
+      <button type="button" class="addLocBtn" id="more">더 보기</button>
+    </div>
+  </section>
+
+  <section class="st-card st-wide" data-page="trend"><h2>활성 사용자 (최근 30일)</h2><div id="activeChart"></div></section>
+  <section class="st-card st-wide" data-page="trend"><h2>가입자와 통계 동의 (최근 30일)</h2><div id="memberChart"></div></section>
+  <section class="st-card st-wide" data-page="trend"><h2>날짜별 새 가입 (최근 30일)</h2><div id="signupChart"></div>
+    <p class="st-note">탈퇴한 계정은 빠져서 지난 날짜의 수가 줄 수 있어요.</p></section>
 </main>
 <script>
   // build.py가 채운다. 앱이 저장한 로그인을 읽기만 한다(갱신·저장하면 앱의 로그인이 풀릴 수 있다)
@@ -68,11 +97,45 @@
   var APP_PAGE = './index_beta.html';
   var COLORS = {red:'빨강', yellow:'노랑', blue:'파랑', purple:'보라', white:'하양', wing:'날개', rock:'바위', ice:'얼음'};
   var PAGE = 50;
-  var data = null, metric = 'own_rate', limit = PAGE;
+  var data = null, metric = 'own_rate', limit = PAGE, section = 'locations', page = 'summary';
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
   function message(html){ $('message').innerHTML = html; $('message').hidden = false; $('board').hidden = true; }
+  // 상단 탭에 맞는 카드만 보인다
+  function showPage(){
+    document.querySelectorAll('[data-page]').forEach(function(el){ el.hidden = el.getAttribute('data-page') !== page; });
+    document.querySelectorAll('[data-tab]').forEach(function(b){
+      var on = b.getAttribute('data-tab') === page;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  // 화면 모드는 앱과 같은 값을 읽고 쓴다(라이트 → 다크 → 자동)
+  var THEME_KEY = AUTH_KEY.replace('Auth', 'Theme');
+  var themeBtn = document.getElementById('themeToggle'), darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  var themeMode = 'light';
+  try{ var savedTheme = localStorage.getItem(THEME_KEY); if(savedTheme === 'dark' || savedTheme === 'auto') themeMode = savedTheme; }catch(e){}
+  var THEME_ICON = {
+    light: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    dark: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2 12h2M20 12h2M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/>',
+    auto: '<path d="M5.5 19.5 12 4.5l6.5 15M8.2 14h7.6"/>'};
+  var THEME_NEXT = {light:'dark', dark:'auto', auto:'light'};
+  var THEME_LABEL = {light:'다크 모드로 바꾸기', dark:'자동 모드(기기 설정)로 바꾸기', auto:'자동 모드 사용 중 · 라이트 모드로 바꾸기'};
+  function applyTheme(){
+    if(themeMode === 'dark' || (themeMode === 'auto' && darkQuery.matches)) document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    themeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + THEME_ICON[themeMode] + '</svg>';
+    themeBtn.title = THEME_LABEL[themeMode];
+    themeBtn.setAttribute('aria-label', THEME_LABEL[themeMode]);
+  }
+  themeBtn.addEventListener('click', function(){
+    themeMode = THEME_NEXT[themeMode];
+    try{ localStorage.setItem(THEME_KEY, themeMode); }catch(e){}
+    applyTheme();
+  });
+  if(darkQuery.addEventListener) darkQuery.addEventListener('change', applyTheme);
+  applyTheme();
   var OPEN_APP = '<a href="' + APP_PAGE + '">앱</a>에서 Google로 로그인한 뒤 이 화면을 새로고침해 주세요.';
 
   function load(){
@@ -110,11 +173,11 @@
     var step = (W - L - R) / axis.length;
     var x = function(i){ return L + step * (i + .5); };
     var y = function(v){ return T + (H - T - B) * (1 - v / max); };
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(series.map(function(s){ return s.name; }).join(', ')) + ' 그래프">';
+    var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(series.map(function(s){ return s.name; }).join(', ')) + ' 그래프">';
     (max > 1 ? [0, Math.round(max / 2), max] : [0, max]).forEach(function(v){
       svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
     });
-    [0, 7, 14, 21, 29].forEach(function(i){ svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + short(axis[i]) + '</text>'; });
+    [0, 7, 14, 21, 29].forEach(function(i){ svg += '<text x="' + (i === 0 ? L : i === 29 ? W - R : x(i)) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === 29 ? 'end' : 'middle') + '">' + short(axis[i]) + '</text>'; });
     series.forEach(function(s){
       var path = '', pen = false;
       s.values.forEach(function(v, i){
@@ -136,24 +199,82 @@
     return legend + svg + '</svg>';
   }
 
+  function count(n){ return Number(n).toLocaleString('ko-KR'); }
+  // rows: [{label, ratio(0~1, 막대 길이), text}]
+  function bars(id, rows, empty){
+    $(id).innerHTML = rows.length ? rows.map(function(r){
+      return '<div class="st-bar" title="' + esc(r.label + ' ' + r.text) + '"><span>' + esc(r.label) + '</span><span class="st-track"><i style="width:' +
+        (Math.max(0, Math.min(1, r.ratio)) * 100).toFixed(1) + '%"></i></span><em>' + esc(r.text) + '</em></div>';
+    }).join('') : '<p class="st-empty">' + esc(empty) + '</p>';
+  }
+  function percent(value){ return Math.round(value * 100) + '%'; }
+  function tooFew(){ return '대상이 ' + data.min_sample + '명 미만이라 표시하지 않아요.'; }
+  function delta(value, before){
+    if(before === undefined) return '<span class="delta">지난주 값 없음</span>';
+    var d = value - before;
+    return '<span class="delta' + (d > 0 ? ' up' : d < 0 ? ' down' : '') + '">' +
+      (d > 0 ? '▲ ' + count(d) : d < 0 ? '▼ ' + count(-d) : '변화 없음') + ' · 지난주보다</span>';
+  }
+  function showGroups(){
+    var list = data.groups.filter(function(g){ return g.section === section; }).slice(0, 5);
+    bars('groups', list.map(function(g){ return {label: g.name, ratio: Number(g.value), text: percent(g.value)}; }),
+      data.completion.buckets.length ? '해당하는 분류가 없어요.' : data.completion.day ? tooFew() : '매일 새벽에 계산해요. 아직 결과가 없어요.');
+  }
+  // 가장 낮은(높은) 일반 데코 3개. 같은 값이 3개를 넘으면 이름 대신 개수를 적는다
+  function extreme(id, high){
+    var list = data.own_rate.filter(function(r){ return !r.rare; })
+      .sort(function(a, b){ return high ? b.value - a.value : a.value - b.value; });
+    var empty = !data.stats_day ? '매일 새벽에 계산해요. 아직 결과가 없어요.' : tooFew();
+    if(!list.length){ bars(id, [], empty); return; }
+    var top = Number(list[0].value), tied = list.filter(function(r){ return Number(r.value) === top; }).length;
+    if(tied > 3){
+      $(id).innerHTML = '<p class="st-empty">' + esc(percent(top)) + '인 칸이 <b>' + count(tied) + '개</b>예요. 아래 상세 표에서 볼 수 있어요.</p>';
+      return;
+    }
+    bars(id, list.slice(0, 3).map(function(r){
+      return {label: r.name + ' · ' + (COLORS[r.color] || r.color) + (r.slot ? ' ' + r.slot : ''), ratio: Number(r.value), text: percent(r.value)};
+    }), empty);
+  }
+  function questions(){
+    var f = data.funnel;
+    bars('funnel', f.joined ? [['가입', f.joined], ['기록 저장', f.saved], ['7일 내 접속', f.active]].map(function(x, i){
+      return {label: x[0], ratio: x[1] / f.joined, text: count(x[1]) + '명' + (i ? ' · ' + percent(x[1] / f.joined) : '')};
+    }) : [], '아직 가입자가 없어요.');
+    bars('cohorts', data.cohorts.map(function(c){
+      return {label: short(c.week) + ' 주 (' + count(c.size) + '명)', ratio: c.active / c.size, text: percent(c.active / c.size)};
+    }), '가입한 주가 끝나고 7일이 넘게 지나면 보여요.');
+    var done = data.completion, most = Math.max.apply(null, done.buckets.concat(1));
+    $('completionNote').textContent = done.day ? done.day + ' 집계 · 통계에 동의하고 기록이 있는 ' + done.sample_size + '명' : '완성률 구간별 인원';
+    bars('completion', done.buckets.map(function(n, i){
+      return {label: i * 20 + '–' + (i + 1) * 20 + '%', ratio: n / most, text: count(n) + '명'};
+    }), done.day ? tooFew() : '매일 새벽에 계산해요. 아직 결과가 없어요.');
+    showGroups();
+    extreme('lowest', false);
+    extreme('highest', true);
+  }
+
   function show(result){
     data = result;
+    if(!data.funnel){ message('서버 함수가 이전 버전이에요. <b>supabase/05_admin.sql</b>을 다시 실행해 주세요.'); return; }
     var now = data.now;
-    $('cards').innerHTML = [['가입자', now.members], ['통계 동의', now.stats_agreed], ['기록 저장', now.saved],
-      ['1일 활성', now.active_1d], ['7일 활성', now.active_7d], ['30일 활성', now.active_30d]].map(function(x){
-        return '<div class="card"><small>' + x[0] + '</small><b>' + Number(x[1]).toLocaleString('ko-KR') + '</b></div>';
+    $('cards').innerHTML = [['가입자', 'members'], ['최근 7일 접속', 'active_7d'], ['기록 저장한 사람', 'saved'], ['통계 동의', 'stats_agreed']]
+      .map(function(x){
+        var before = data.week_ago[x[1]];
+        return '<div class="st-card"><h2>' + x[0] + '</h2><div class="st-row"><b>' + count(now[x[1]]) + '</b>' +
+          delta(Number(now[x[1]]), before === undefined ? undefined : Number(before)) + '</div></div>';
       }).join('');
+    questions();
     var axis = days(data.today);
     function line(name, color, key){
       var by = {};
       data.daily.forEach(function(r){ if(r.metric === key) by[r.day] = Number(r.value); });
       return {name: name, color: color, values: axis.map(function(d){ return d in by ? by[d] : null; })};
     }
-    $('activeChart').innerHTML = chart(axis, [line('1일', '--c1', 'active_1d'), line('7일', '--c2', 'active_7d'), line('30일', '--c3', 'active_30d')]);
-    $('memberChart').innerHTML = chart(axis, [line('가입자', '--c1', 'members'), line('통계 동의', '--c2', 'stats_agreed')]);
+    $('activeChart').innerHTML = chart(axis, [line('1일', '--accent', 'active_1d'), line('7일', '--met', 'active_7d'), line('30일', '--pin', 'active_30d')]);
+    $('memberChart').innerHTML = chart(axis, [line('가입자', '--accent', 'members'), line('통계 동의', '--met', 'stats_agreed')]);
     var joined = {};
     data.signups.forEach(function(r){ joined[r.day] = Number(r.value); });
-    $('signupChart').innerHTML = chart(axis, [{name: '새 가입', color: '--c1', values: axis.map(function(d){ return joined[d] || 0; })}], true);
+    $('signupChart').innerHTML = chart(axis, [{name: '새 가입', color: '--accent', values: axis.map(function(d){ return joined[d] || 0; })}], true);
 
     var groups = [];
     data.own_rate.concat(data.items).forEach(function(r){ if(groups.indexOf(r.group) < 0) groups.push(r.group); });
@@ -166,6 +287,7 @@
     $('items').hidden = few;
     $('message').hidden = true;
     $('board').hidden = false;
+    showPage();
     table();
   }
 
@@ -183,6 +305,18 @@
     $('more').hidden = list.length <= limit;
   }
 
+  document.querySelectorAll('[data-section]').forEach(function(button){
+    button.addEventListener('click', function(){
+      section = button.getAttribute('data-section');
+      document.querySelectorAll('[data-section]').forEach(function(b){
+        b.setAttribute('aria-pressed', String(b === button)); b.classList.toggle('active', b === button);
+      });
+      showGroups();
+    });
+  });
+  document.querySelectorAll('[data-tab]').forEach(function(button){
+    button.addEventListener('click', function(){ page = button.getAttribute('data-tab'); showPage(); window.scrollTo(0, 0); });
+  });
   $('back').href = APP_PAGE;
   $('reload').addEventListener('click', load);
   $('more').addEventListener('click', function(){ limit += PAGE; table(); });
@@ -193,7 +327,9 @@
     button.addEventListener('click', function(){
       metric = button.getAttribute('data-metric');
       limit = PAGE;
-      document.querySelectorAll('[data-metric]').forEach(function(b){ b.setAttribute('aria-pressed', String(b === button)); });
+      document.querySelectorAll('[data-metric]').forEach(function(b){
+        b.setAttribute('aria-pressed', String(b === button)); b.classList.toggle('on', b === button);
+      });
       table();
     });
   });
