@@ -120,7 +120,7 @@ begin
     'daily', (select coalesce(jsonb_agg(jsonb_build_object('day', s.day, 'metric', s.metric, 'value', s.value)
                 order by s.day, s.metric), '[]'::jsonb)
               from private.stats_daily s
-              where s.metric in ('active_1d', 'active_7d', 'active_30d', 'members', 'stats_agreed')
+              where s.metric in ('active_1d', 'active_7d', 'active_30d', 'members', 'saved', 'stats_agreed')
                 and s.day > today - 30),
     'signups', (select coalesce(jsonb_agg(jsonb_build_object('day', x.day, 'value', x.n) order by x.day), '[]'::jsonb)
                 from (select (created_at at time zone 'Asia/Seoul')::date as day, count(*) as n

@@ -17,6 +17,11 @@
   .deco-back{display:inline-flex;}
   .st-wide{grid-column:1/-1;min-width:0;}
   .st-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+  /* 탭마다 열 수를 정해 둔다. 앱의 분류 카드처럼 320px 열을 늘리면 넓은 화면에서 오른쪽이 비고 그래프가 가운데 몰린다 */
+  .st-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+  @media (min-width:700px){ .st-two, .st-four{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (min-width:1000px){ .st-charts{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (min-width:1400px){ .st-four{grid-template-columns:repeat(4,minmax(0,1fr));} .st-charts{grid-template-columns:repeat(3,minmax(0,1fr));} }
   .st-card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;min-width:0;}
   .st-card h2{font-size:14.5px;font-weight:700;margin:0 0 2px;}
   .st-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;}
@@ -32,9 +37,9 @@
   .st-card .tabs{margin:0 0 8px;max-width:180px;}
   .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-bottom:4px;}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;}
-  .st-card svg.chart{display:block;width:100%;max-width:860px;height:auto;margin:0 auto;}
+  .st-card svg.chart{display:block;width:100%;height:auto;}
   svg.chart text{fill:var(--text-dim);font-size:11px;} svg.chart .grid{stroke:var(--border);}
-  @media (max-width:500px){ svg.chart text{font-size:18px;} }
+  @media (max-width:500px){ svg.chart text{font-size:16px;} }
   select{font:inherit;font-size:12.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-elev);color:var(--text);}
   table{width:100%;border-collapse:collapse;font-size:13px;} th,td{text-align:left;padding:7px 4px;border-top:1px solid var(--border);}
   th{font-size:11.5px;color:var(--text-dim);} td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
@@ -59,15 +64,19 @@
 <p id="message" role="status">불러오는 중…</p>
 <main id="board" hidden>
   <div class="st-wide st-nums" id="cards" data-page="summary"></div>
-  <section class="st-card" data-page="summary"><h2>어디서 빠질까?</h2><p class="st-note">가입자 기준</p><div id="funnel"></div></section>
+  <div class="st-wide st-grid st-two" data-page="summary">
+  <section class="st-card"><h2>어디서 빠질까?</h2><p class="st-note">가입자 기준</p><div id="funnel"></div></section>
   <section class="st-card" data-page="summary"><h2>계속 들어올까?</h2><p class="st-note">가입한 주별 · 최근 7일에 접속한 비율</p><div id="cohorts"></div></section>
+  </div>
 
-  <section class="st-card" data-page="deco"><h2>얼마나 모았을까?</h2><p class="st-note" id="completionNote"></p><div id="completion"></div></section>
-  <section class="st-card" data-page="deco"><h2>어느 분류가 어려울까?</h2><p class="st-note">평균 완성률 낮은 순</p>
+  <div class="st-wide st-grid st-four" data-page="deco">
+  <section class="st-card"><h2>얼마나 모았을까?</h2><p class="st-note" id="completionNote"></p><div id="completion"></div></section>
+  <section class="st-card"><h2>어느 분류가 어려울까?</h2><p class="st-note">평균 완성률 낮은 순</p>
     <div class="tabs"><button type="button" class="tab-btn active" data-section="locations" aria-pressed="true">위치</button><button type="button" class="tab-btn" data-section="specialGroups" aria-pressed="false">스페셜</button></div>
     <div id="groups"></div></section>
-  <section class="st-card" data-page="deco"><h2>가장 못 모은 데코</h2><p class="st-note">일반 데코 보유율</p><div id="lowest"></div></section>
-  <section class="st-card" data-page="deco"><h2>가장 많이 모은 데코</h2><p class="st-note">일반 데코 보유율</p><div id="highest"></div></section>
+  <section class="st-card"><h2>가장 못 모은 데코</h2><p class="st-note">일반 데코 보유율</p><div id="lowest"></div></section>
+  <section class="st-card"><h2>가장 많이 모은 데코</h2><p class="st-note">일반 데코 보유율</p><div id="highest"></div></section>
+  </div>
   <section class="st-card st-wide" data-page="deco">
     <h2>데코 상세</h2>
     <p class="st-note" id="statsNote"></p>
@@ -85,10 +94,12 @@
     </div>
   </section>
 
-  <section class="st-card st-wide" data-page="trend"><h2>활성 사용자 (최근 30일)</h2><div id="activeChart"></div></section>
-  <section class="st-card st-wide" data-page="trend"><h2>가입자와 통계 동의 (최근 30일)</h2><div id="memberChart"></div></section>
-  <section class="st-card st-wide" data-page="trend"><h2>날짜별 새 가입 (최근 30일)</h2><div id="signupChart"></div>
+  <div class="st-wide st-grid st-charts" data-page="trend">
+  <section class="st-card"><h2>활성 사용자 (최근 30일)</h2><div id="activeChart"></div></section>
+  <section class="st-card"><h2>가입자, 기록 저장, 통계 동의 (최근 30일)</h2><div id="memberChart"></div></section>
+  <section class="st-card"><h2>날짜별 새 가입 (최근 30일)</h2><div id="signupChart"></div>
     <p class="st-note">탈퇴한 계정은 빠져서 지난 날짜의 수가 줄 수 있어요.</p></section>
+  </div>
 </main>
 <script>
   // build.py가 채운다. 앱이 저장한 로그인을 읽기만 한다(갱신·저장하면 앱의 로그인이 풀릴 수 있다)
@@ -167,7 +178,7 @@
   function short(day){ return Number(day.slice(5, 7)) + '/' + Number(day.slice(8)); }
   // series: [{name, color, values: 날짜별 값(없으면 null)}]. bars면 막대로 그린다
   function chart(axis, series, bars){
-    var W = 640, H = 180, L = 34, R = 6, T = 8, B = 22;
+    var W = 480, H = 250, L = 34, R = 6, T = 8, B = 22;
     var max = 1;
     series.forEach(function(s){ s.values.forEach(function(v){ if(v > max) max = v; }); });
     var step = (W - L - R) / axis.length;
@@ -271,7 +282,7 @@
       return {name: name, color: color, values: axis.map(function(d){ return d in by ? by[d] : null; })};
     }
     $('activeChart').innerHTML = chart(axis, [line('1일', '--accent', 'active_1d'), line('7일', '--met', 'active_7d'), line('30일', '--pin', 'active_30d')]);
-    $('memberChart').innerHTML = chart(axis, [line('가입자', '--accent', 'members'), line('통계 동의', '--met', 'stats_agreed')]);
+    $('memberChart').innerHTML = chart(axis, [line('가입자', '--accent', 'members'), line('기록 저장', '--pin', 'saved'), line('통계 동의', '--met', 'stats_agreed')]);
     var joined = {};
     data.signups.forEach(function(r){ joined[r.day] = Number(r.value); });
     $('signupChart').innerHTML = chart(axis, [{name: '새 가입', color: '--accent', values: axis.map(function(d){ return joined[d] || 0; })}], true);

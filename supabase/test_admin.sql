@@ -176,6 +176,10 @@ begin
     raise exception 'FAIL: 응답에 개인 정보가 있음';
   end if;
   passed := passed + 1;
+  if not exists (select 1 from jsonb_array_elements(res -> 'daily') d where d ->> 'metric' = 'saved' and (d ->> 'value')::int >= 6) then
+    raise exception 'FAIL: 기록 저장 추이가 없음';
+  end if;
+  passed := passed + 1;
   update private.stats_daily set sample_size = 4 where metric in ('completion_bucket', 'group_rate');
   set local role authenticated;
   res := public.admin_dashboard();
