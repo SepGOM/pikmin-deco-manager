@@ -1,4 +1,4 @@
--- 운영자 함수 접근 시험. 01, 02, 05를 넣은 dev에서만 실행한다.
+-- 운영자 함수 접근 시험. 01, 02, 08, 05를 넣은 dev에서만 실행한다.
 -- 끝은 항상 "오류"로 끝난다. 그래야 시험용 사용자와 통계가 모두 되돌려진다.
 --   성공: ERROR: ALL_PASSED (n개 통과)
 --   실패: ERROR: FAIL: 어떤 항목
@@ -60,6 +60,7 @@ begin
     format('insert into private.admins (user_id) values (%L)', b),
     'select * from private.stats_daily',
     'select private.aggregate_members()',
+    'select private.saved_on(current_date)',
     'select private.aggregate_collection()'
   ] loop
     begin
@@ -176,9 +177,27 @@ begin
     raise exception 'FAIL: 응답에 개인 정보가 있음';
   end if;
   passed := passed + 1;
-  if not exists (select 1 from jsonb_array_elements(res -> 'daily') d where d ->> 'metric' = 'saved' and (d ->> 'value')::int >= 6) then
-    raise exception 'FAIL: 기록 저장 추이가 없음';
+  if not exists (select 1 from jsonb_array_elements(res -> 'daily') d
+                 where d ->> 'metric' = 'saved_1d' and (d ->> 'day')::date = (now() at time zone 'Asia/Seoul')::date
+                   and (d ->> 'value')::int >= 6) then
+    raise exception 'FAIL: 오늘 저장한 사람';
   end if;
+  passed := passed + 1;
+  -- 어제 저장: 1번은 그 뒤 저장이 없고, 2번은 오늘 또 저장해 어제 것이 이전 기록에 남았다
+  update public.records set updated_at = now() - interval '1 day' where user_id = '00000000-0000-4000-8000-000000000101';
+  insert into public.record_history (user_id, slot, state, wait, rev, schema_version, written_at)
+  select user_id, slot, state, wait, rev, schema_version, now() - interval '1 day'
+  from public.records where user_id = '00000000-0000-4000-8000-000000000102';
+  perform private.aggregate_members();
+  select value into n from private.stats_daily
+  where metric = 'saved_1d' and day = (now() at time zone 'Asia/Seoul')::date - 1;
+  if n is distinct from 2 then raise exception 'FAIL: 어제 저장한 사람 %', n; end if;
+  passed := passed + 1;
+  delete from public.record_history where user_id = '00000000-0000-4000-8000-000000000102';
+  perform private.aggregate_members();
+  select value into n from private.stats_daily
+  where metric = 'saved_1d' and day = (now() at time zone 'Asia/Seoul')::date - 1;
+  if n is distinct from 2 then raise exception 'FAIL: 센 값이 줄어듦 %', n; end if;
   passed := passed + 1;
   update private.stats_daily set sample_size = 4 where metric in ('completion_bucket', 'group_rate');
   set local role authenticated;

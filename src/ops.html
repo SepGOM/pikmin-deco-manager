@@ -21,7 +21,7 @@
   .st-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
   @media (min-width:700px){ .st-two, .st-four{grid-template-columns:repeat(2,minmax(0,1fr));} }
   @media (min-width:1000px){ .st-charts{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  @media (min-width:1400px){ .st-four{grid-template-columns:repeat(4,minmax(0,1fr));} .st-charts{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  @media (min-width:1400px){ .st-four{grid-template-columns:repeat(4,minmax(0,1fr));} }
   .st-card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;min-width:0;}
   .st-card h2{font-size:14.5px;font-weight:700;margin:0 0 2px;}
   .st-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;}
@@ -96,7 +96,8 @@
 
   <div class="st-wide st-grid st-charts" data-page="trend">
   <section class="st-card"><h2>활성 사용자 (최근 30일)</h2><div id="activeChart"></div></section>
-  <section class="st-card"><h2>가입자, 기록 저장, 통계 동의 (최근 30일)</h2><div id="memberChart"></div></section>
+  <section class="st-card"><h2>가입자와 통계 동의 (최근 30일)</h2><div id="memberChart"></div></section>
+  <section class="st-card"><h2>날짜별 기록 저장한 사람 (최근 30일)</h2><div id="savedChart"></div><p class="st-note">오늘은 지금까지의 수예요.</p></section>
   <section class="st-card"><h2>날짜별 새 가입 (최근 30일)</h2><div id="signupChart"></div>
     <p class="st-note">탈퇴한 계정은 빠져서 지난 날짜의 수가 줄 수 있어요.</p></section>
   </div>
@@ -178,7 +179,7 @@
   function short(day){ return Number(day.slice(5, 7)) + '/' + Number(day.slice(8)); }
   // series: [{name, color, values: 날짜별 값(없으면 null)}]. bars면 막대로 그린다
   function chart(axis, series, bars){
-    var W = 480, H = 250, L = 34, R = 6, T = 8, B = 22;
+    var W = window.innerWidth >= 1400 ? 720 : 480, H = 250, L = 34, R = 6, T = 8, B = 22;
     var max = 1;
     series.forEach(function(s){ s.values.forEach(function(v){ if(v > max) max = v; }); });
     var step = (W - L - R) / axis.length;
@@ -282,7 +283,8 @@
       return {name: name, color: color, values: axis.map(function(d){ return d in by ? by[d] : null; })};
     }
     $('activeChart').innerHTML = chart(axis, [line('1일', '--accent', 'active_1d'), line('7일', '--met', 'active_7d'), line('30일', '--pin', 'active_30d')]);
-    $('memberChart').innerHTML = chart(axis, [line('가입자', '--accent', 'members'), line('기록 저장', '--pin', 'saved'), line('통계 동의', '--met', 'stats_agreed')]);
+    $('memberChart').innerHTML = chart(axis, [line('가입자', '--accent', 'members'), line('통계 동의', '--met', 'stats_agreed')]);
+    $('savedChart').innerHTML = chart(axis, [line('기록 저장', '--pin', 'saved_1d')], true);
     var joined = {};
     data.signups.forEach(function(r){ joined[r.day] = Number(r.value); });
     $('signupChart').innerHTML = chart(axis, [{name: '새 가입', color: '--accent', values: axis.map(function(d){ return joined[d] || 0; })}], true);

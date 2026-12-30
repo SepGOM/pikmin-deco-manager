@@ -1,5 +1,5 @@
 -- 운영자 화면(ops.html)이 읽는 함수. 설계_운영자화면.md
--- 01~03 다음에 SQL Editor에서 실행한다(다시 실행해도 된다).
+-- 01~03과 08 다음에 SQL Editor에서 실행한다(다시 실행해도 된다).
 --
 -- 운영자 등록은 따로 한다. 본인 Google 계정으로 가입한 뒤:
 --   insert into private.admins (user_id) select id from auth.users where email = '운영자 이메일';
@@ -14,6 +14,21 @@ create table if not exists private.admins (
 );
 alter table private.admins enable row level security;
 revoke all on private.admins from public, anon, authenticated;
+
+-- 그날(한국 날짜) 기록을 저장한 사람 수. 따로 적어 두지 않고 이미 남아 있는 저장 시각에서 센다.
+-- 기록에는 마지막 저장 시각만 있지만, 다음 날 또 저장하면 그전 상태가 이전 기록에 남아 그날도 셀 수 있다
+create or replace function private.saved_on(p_day date) returns bigint
+language sql stable security definer set search_path = '' as $$
+  select count(distinct t.user_id) from (
+    select r.user_id, r.updated_at as at from public.records r
+    union all
+    select h.user_id, h.written_at from public.record_history h
+    union all
+    select h.user_id, h.saved_at from public.record_history h
+  ) t
+  where (t.at at time zone 'Asia/Seoul')::date = p_day;
+$$;
+revoke execute on function private.saved_on(date) from public, anon, authenticated;
 
 -- 가입자, 통계 동의, 기록 저장한 사람 수의 추이. aggregate_daily가 그날 행을 지우고 다시 쓰므로 그 뒤에 돌린다
 create or replace function private.aggregate_members() returns void
@@ -33,6 +48,14 @@ language sql security definer set search_path = '' as $$
   ) m
   on conflict (day, metric, item_id, color, slot)
   do update set value = excluded.value, sample_size = excluded.sample_size;
+
+  -- 날짜별 저장한 사람(오늘은 빼고, 첫 가입일부터). 이전 기록은 오래되면 정리되므로 이미 센 값보다 줄이지 않는다
+  insert into private.stats_daily (day, metric, value, sample_size)
+  select g.day, 'saved_1d', private.saved_on(g.day), (select count(*) from public.profiles)
+  from (select (now() at time zone 'Asia/Seoul')::date - n as day from generate_series(1, 30) n) g
+  where g.day >= (select min(p.created_at at time zone 'Asia/Seoul')::date from public.profiles p)
+  on conflict (day, metric, item_id, color, slot)
+  do update set value = greatest(private.stats_daily.value, excluded.value), sample_size = excluded.sample_size;
 $$;
 revoke execute on function private.aggregate_members() from public, anon, authenticated;
 
@@ -117,11 +140,14 @@ begin
       'active_1d', (select count(*) from public.profiles where last_seen_at > now() - interval '1 day'),
       'active_7d', (select count(*) from public.profiles where last_seen_at > now() - interval '7 days'),
       'active_30d', (select count(*) from public.profiles where last_seen_at > now() - interval '30 days')),
+    -- 'saved_1d'의 오늘 값은 지금까지의 수
     'daily', (select coalesce(jsonb_agg(jsonb_build_object('day', s.day, 'metric', s.metric, 'value', s.value)
                 order by s.day, s.metric), '[]'::jsonb)
-              from private.stats_daily s
-              where s.metric in ('active_1d', 'active_7d', 'active_30d', 'members', 'saved', 'stats_agreed')
-                and s.day > today - 30),
+              from (select day, metric, value from private.stats_daily
+                    where metric in ('active_1d', 'active_7d', 'active_30d', 'members', 'saved_1d', 'stats_agreed')
+                      and day > today - 30 and not (metric = 'saved_1d' and day = today)
+                    union all
+                    select today, 'saved_1d', private.saved_on(today)) s),
     'signups', (select coalesce(jsonb_agg(jsonb_build_object('day', x.day, 'value', x.n) order by x.day), '[]'::jsonb)
                 from (select (created_at at time zone 'Asia/Seoul')::date as day, count(*) as n
                       from public.profiles group by 1) x
